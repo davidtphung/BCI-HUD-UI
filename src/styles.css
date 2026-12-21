@@ -30,6 +30,7 @@ button {
     border-color 0.15s;
 }
 button:focus-visible,
+a:focus-visible,
 select:focus-visible,
 input:focus-visible,
 canvas:focus-visible {
@@ -604,11 +605,32 @@ footer {
 }
 footer {
   display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 20px;
   justify-content: space-between;
   padding: 18px 0 30px;
 }
-footer span,
-.micro,
+.research-credit {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font: 550 12px var(--mono);
+  color: #343646;
+}
+.research-credit strong {
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+.research-credit a {
+  color: #663de8;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.research-credit a:hover {
+  color: #4722ad;
+}
 .constraint b {
   font: 550 11px var(--mono);
   letter-spacing: 1px;
@@ -695,7 +717,7 @@ footer span,
   background: #f4f2ff;
 }
 .constraint b,
-.micro {
+dialog .research-credit {
   color: #6842e6;
 }
 .side p,
@@ -1235,8 +1257,8 @@ dialog .toggle {
     padding: 20px 18px;
   }
   footer,
-  footer span {
-    font-size: 10px;
+  .research-credit {
+    font-size: 11px;
   }
   .scopeBtn {
     gap: 3px;

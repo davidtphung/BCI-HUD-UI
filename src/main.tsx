@@ -31,6 +31,7 @@ import { eras } from './eras/eras'
 import { paint, scope, timeline } from './ui/paint'
 import { Settings, Sidebar, Report, Drawer, Study, type Panel } from './ui/Controls'
 import { DailyLife } from './ui/DailyLife'
+import { ResearchCredit } from './ui/ResearchCredit'
 import { Scoreboard } from './ui/Scoreboard'
 import { stats } from './engine/scoring'
 import type { ZeroHapticReticle } from './shaders/ZeroHapticReticle'
@@ -160,6 +161,7 @@ function App() {
         if (sourceMenu.current) sourceMenu.current.open = false
       }
       if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || r.panel) return
+      if (e.target instanceof HTMLAnchorElement) return
       if (e.key === 'Enter' && r.opts.scan) {
         e.preventDefault()
         enableAudio()
@@ -539,7 +541,7 @@ function App() {
           </section>
         )}
         <footer>
-          <span>NLT143 &nbsp; / &nbsp; RESEARCH</span>
+          <ResearchCredit />
           <button onClick={() => setPanel('Case study')}>Independent design concept</button>
         </footer>
       </main>

@@ -17,6 +17,14 @@ page.on('pageerror', (e) => failures.push(e.message))
 const button = (name: string) => page.getByRole('button', { name, exact: true })
 const click = (name: string) => button(name).click()
 const scan = () => page.getByRole('switch', { name: 'Single-switch scan' }).click()
+const checkCredit = async (container: 'footer' | 'dialog') => {
+  const root = page.locator(container)
+  const name = root.getByText('NLT143 RESEARCH', { exact: true })
+  assert.ok((await name.evaluate((el) => Number(getComputedStyle(el).fontWeight))) >= 700)
+  const link = root.getByRole('link', { name: '@davidtphung', exact: true })
+  assert.equal(await link.getAttribute('href'), 'https://x.com/davidtphung')
+  assert.equal(await link.getAttribute('target'), '_blank')
+}
 const exportData = async (name: string) => {
   const downloading = page.waitForEvent('download')
   await click(name)
@@ -27,6 +35,7 @@ try {
   page.setDefaultTimeout(15000)
   await page.goto(process.env.TEST_URL ?? 'http://127.0.0.1:5173/')
   await page.waitForSelector('.field')
+  await checkCredit('footer')
   const b = await page.locator('.field').boundingBox()
   assert.ok(b)
   const select = async (x: number, y: number) => {
@@ -36,6 +45,7 @@ try {
   await select(0.737, 0.365)
   await click('Undo')
   await click('Signal settings')
+  await checkCredit('dialog')
   if (process.env.TEST_BRIDGE) {
     await click('Ganglion')
     await page.locator('dialog').getByText('Synthetic board · live').waitFor()

@@ -1,4 +1,5 @@
 import { stats, type Run } from '../engine/scoring'
+import { researchHandle, researchName } from './ResearchCredit'
 export function Scoreboard({ runs }: { runs: Run[] }) {
   const done = runs.filter((r) => r.complete)
   const max = Math.max(0.1, ...done.map((r) => stats(r).effectiveBPS))
@@ -97,18 +98,16 @@ export function savePNG(runs: Run[]) {
   g.scale(2, 2)
   g.fillStyle = 'white'
   g.fillRect(0, 0, c.width, c.height)
-  const txt = (s: string, x: number, y: number, size = 16, color = '#161727') => {
+  const txt = (s: string, x: number, y: number, size = 16, color = '#161727', weight = 550) => {
     g.fillStyle = color
-    g.font = '550 ' + size + 'px Inter Variable, sans-serif'
+    g.font = `${weight} ${size}px "Inter Variable", sans-serif`
     g.fillText(s, x, y)
   }
-  txt(
-    'NLT143   /   RESEARCH                                         TELEPATHY STUDIO',
-    50,
-    55,
-    15,
-    '#6544ed',
-  )
+  txt(researchName, 50, 55, 15, '#6544ed', 800)
+  txt(researchHandle, 50 + g.measureText(researchName).width + 16, 55, 15, '#6544ed')
+  g.textAlign = 'right'
+  txt('TELEPATHY STUDIO', 910, 55, 15, '#6544ed')
+  g.textAlign = 'left'
   txt('Trial comparison', 50, 116, 38)
   ;['Experiment', 'Effective BPS', 'Hits', 'Errors', 'Median', 'Travel'].forEach((s, i) =>
     txt(s, [50, 305, 516, 596, 694, 813][i], 177, 15, '#727487'),

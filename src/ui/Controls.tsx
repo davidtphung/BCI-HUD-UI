@@ -6,6 +6,7 @@ import { defaults, type Source } from '../adapters/SignalAdapter'
 import { saveJSON, savePNG, Scoreboard } from './Scoreboard'
 import { enableAudio } from '../engine/audio'
 import { scenes } from './DailyLife'
+import { ResearchCredit } from './ResearchCredit'
 
 export function Slider({
   name,
@@ -278,9 +279,11 @@ export function Drawer({
   children: ReactNode
 }) {
   const ref = useRef<HTMLDialogElement>(null)
+  const closeButton = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     const d = ref.current!
     d.showModal()
+    closeButton.current?.focus({ preventScroll: true })
     return () => d.close()
   }, [])
   return (
@@ -294,8 +297,8 @@ export function Drawer({
     >
       <article>
         <div className="row">
-          <b className="micro">NLT143 &nbsp; / &nbsp; RESEARCH</b>
-          <button aria-label="Close" className="icon" onClick={close}>
+          <ResearchCredit />
+          <button ref={closeButton} aria-label="Close" className="icon" onClick={close}>
             <X />
           </button>
         </div>

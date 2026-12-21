@@ -7,7 +7,7 @@ Download [Telepathy-Studio.fig](Telepathy-Studio.fig) and import it into Figma. 
 | 00 · Studio guide | Story, palette and typography |
 | 01 · Screens | 21 captured references from the browser at desktop and phone widths |
 | 02 · Editable layouts | Corresponding frame trees, editable labels, grouping, layout and surface treatments |
-| 03 · Components | 224 component nodes including signal controls, toggles, navigation, music controls and activity panels |
+| 03 · Components | 233 component nodes including signal controls, toggles, navigation, music controls and activity panels |
 | 04 · Process | Concept sketch, wireframe and working prototype |
 
 The document was generated from actual rendered layouts using OpenPencil’s scene graph and Kiwi exporter. It was read back using OpenPencil and openfig-core. Figma desktop import has not been tested. Some visual details, including GPU surfaces, scope traces, rendered icons, complex controls and charts, are raster layers. Reference screenshots preserve exact appearance where font metrics, clipping or gradients in the editable frames differ. The audio player example uses a generated melody. Hardware screens represent synthetic input.
