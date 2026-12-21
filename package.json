@@ -1,0 +1,39 @@
+{
+  "name": "telepathy-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "tsx --test tests/*.test.ts",
+    "wasm": "sh cpp/build.sh",
+    "test:cpp": "c++ -std=c++20 cpp/bci_dsp.cpp cpp/test.cpp -o node_modules/.dsp-test && node_modules/.dsp-test"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "5.3.2",
+    "@fontsource-variable/jetbrains-mono": "5.3.1",
+    "@mediapipe/tasks-vision": "0.10.35",
+    "@types/three": "^0.180.0",
+    "lucide-react": "0.577.0",
+    "ptmaker-vision-models": "1.1.0",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.2.4",
+    "@types/node": "^24.10.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "5.2.0",
+    "tailwindcss": "4.2.4",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  }
+}

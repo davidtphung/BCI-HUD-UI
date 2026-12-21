@@ -1,0 +1,11 @@
+import json
+import math
+from websockets.sync.client import connect
+with connect("ws://127.0.0.1:8765", origin="http://localhost:5173", proxy=None) as ws:
+    data = []
+    while len(data) < 200:
+        data.extend(json.loads(ws.recv(timeout=3)))
+    assert all(len(p['ch']) == 4 and all(map(math.isfinite,p['ch'])) for p in data)
+    assert data[199]['t_ms'] - data[0]['t_ms'] == 995
+    assert len({p['ch'][0] for p in data}) > 10
+    print("200 sequential frames, 4 varying channels,", data[0]['board'])
