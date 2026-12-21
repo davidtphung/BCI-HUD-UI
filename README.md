@@ -1,5 +1,7 @@
 # Telepathy Studio
 
+[Open the web app](https://sere.davidtphung.com/BCI-HUD-UI/) · [Music maker](https://sere.davidtphung.com/BCI-HUD-UI/#music) · [Figma and design guide](docs/design/README.md)
+
 A playable design study of what happens between intention, feedback and selection. Try the spring cursor, compare four feedback recipes, compose a loop using one switch, or take a 60-second tour of five BCI interface concepts.
 
 ## Run locally
@@ -33,3 +35,20 @@ Use the web app locally on the same computer as the board. This is an experiment
 ## Data and privacy
 
 Use **Export** for local JSON or PNG. Timed trials include raw four-channel samples. Free play stores selection snapshots. Avoid identifying information and share only with permission. A refresh clears the in-memory session. No patient measurements, performance benchmarks or validation studies are bundled.
+
+## Try a workflow
+
+- [Make or play music](https://sere.davidtphung.com/BCI-HUD-UI/#music). Choose **Listen to songs** to open a local playlist. Turn on Single-switch scan and press Enter when the desired action is highlighted. In Create mode, pick Glass, Pluck or Warm chord, press Record, choose eight notes and play the loop. Tap a step to replace it. Save WAV exports one pass and its release tail. Audio and playlists stay local.
+- [Take the guided tour](https://sere.davidtphung.com/BCI-HUD-UI/#atlas). The first five seconds introduce the task. The next five ten-second rounds each prompt A, E, C. The comparison opens at 55 seconds and remains available for reading. A stopped trial is discarded.
+- [Compare feedback recipes](https://sere.davidtphung.com/BCI-HUD-UI/#webgrid). Choose one grid size and keep it constant through all four conditions.
+- To try playback without a recording, run `python3 analysis/synthetic.py` and choose the generated synthetic.json in Signal settings → Playback. The built-in playback stream is also synthetic.
+
+## Portfolio and study materials
+
+[Case study](docs/case-study.md) · [Download the Figma file](https://github.com/davidtphung/BCI-HUD-UI/raw/refs/heads/claw/docs/design/Telepathy-Studio.fig) · [Design, personas and journeys](docs/design/README.md) · [Iterations](docs/iterations/README.md) · [Daily Life briefs](docs/briefs/README.md) · [Study kit](docs/study/README.md) · [Analysis notebook](analysis/session.ipynb) · [60-second script](docs/demo.md) · [Interview notes](docs/interview.md) · [Assumptions](docs/assumptions.md)
+
+## Browser tests and deployment
+
+With Vite running on port 5173, run `npx playwright install chromium` once or set CHROMIUM_PATH to an existing compatible browser executable. Run `npm run test:browser`. TEST_URL can select a production build. Set TEST_BRIDGE=1 only while the synthetic Python bridge is active. Playwright uses a fake camera for the model initialization check. The suite exercises real browser downloads, a WAV round trip, scanning, navigation and a 20-second trial. It does not measure physical device latency.
+
+Run `./deploy.sh` only when intentionally publishing to the configured origin. It builds the app, stages dist with an isolated Git index and fast-forwards gh-pages without changing the source checkout. The Pages source is the root of gh-pages. The website uses the account’s existing custom domain. GitHub stores the editable project on claw.

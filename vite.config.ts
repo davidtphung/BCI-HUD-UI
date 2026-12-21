@@ -5,5 +5,5 @@ import tailwind from '@tailwindcss/vite'
 export default defineConfig({
   base: './',
   plugins: [react(), tailwind()],
-  optimizeDeps: { exclude: ['@mediapipe/tasks-vision'] }
+  optimizeDeps: { exclude: ['@mediapipe/tasks-vision'] },
 })

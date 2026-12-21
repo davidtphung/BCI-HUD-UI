@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "test": "tsx --test tests/*.test.ts",
     "wasm": "sh cpp/build.sh",
-    "test:cpp": "c++ -std=c++20 cpp/bci_dsp.cpp cpp/test.cpp -o node_modules/.dsp-test && node_modules/.dsp-test"
+    "test:cpp": "c++ -std=c++20 cpp/bci_dsp.cpp cpp/test.cpp -o node_modules/.dsp-test && node_modules/.dsp-test",
+    "test:browser": "tsx tests/browser.ts"
   },
   "dependencies": {
     "@fontsource-variable/inter": "5.3.2",
@@ -31,6 +32,8 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "5.2.0",
+    "playwright": "1.62.1",
+    "prettier": "3.8.1",
     "tailwindcss": "4.2.4",
     "tsx": "4.23.16",
     "typescript": "5.9.3",
