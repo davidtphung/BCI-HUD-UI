@@ -94,6 +94,7 @@ export class Runtime {
   private noisePower = 0
   private previousSample = 0
   private count = 0
+  private sourceRequest = 0
   refresh = () => {}
   finish = () => {}
   constructor() {
@@ -170,7 +171,9 @@ export class Runtime {
       missed: 0,
     }
   }
-  async source(source: Source, rows?: Frame[]) {
+  async source(source: Source, recording?: Playback) {
+    if (!window.isSecureContext && source !== 'Simulator') return
+    const request = ++this.sourceRequest
     this.adapter.dispose?.()
     this.adapter = this.sim
     this.chosen = source
@@ -185,12 +188,12 @@ export class Runtime {
           this.sourceMessage = s
           this.refresh()
         })
-      if (source === 'Playback') this.adapter = new Playback(rows)
+      if (source === 'Playback') this.adapter = recording ?? new Playback()
       if (source === 'Webcam') {
         this.sourceMessage = 'Starting local face tracking…'
         this.refresh()
         const { WebcamMediaPipe } = await import('../adapters/WebcamMediaPipe')
-        if (this.chosen !== source) return
+        if (request !== this.sourceRequest) return
         const cam = new WebcamMediaPipe()
         this.adapter = cam
         await cam.start()
@@ -198,7 +201,7 @@ export class Runtime {
         this.sourceMessage = 'Local face tracking'
       }
     } catch {
-      if (this.chosen !== source) return
+      if (request !== this.sourceRequest) return
       this.adapter.dispose?.()
       this.adapter = this.sim
       this.chosen = 'Simulator'

@@ -35,6 +35,7 @@ export function Player({ locked }: { locked: boolean }) {
         hidden
         ref={file}
         type="file"
+        disabled={!window.isSecureContext}
         multiple
         accept="audio/*"
         onChange={(e) => {
@@ -52,7 +53,7 @@ export function Player({ locked }: { locked: boolean }) {
         onTimeUpdate={(e) => setTime(Math.floor(e.currentTarget.currentTime))}
         onError={() => setError('Choose an audio file this browser can play.')}
       />
-      <button onClick={() => file.current?.click()}>
+      <button disabled={!window.isSecureContext} onClick={() => file.current?.click()}>
         <FileAudio />
         Choose local songs
       </button>

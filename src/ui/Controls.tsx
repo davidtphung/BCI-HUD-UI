@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode, type CSSProperties } from 
 import { X, RotateCcw, SlidersHorizontal, Play, Square, FileDown, Image, ArrowRight } from 'lucide-react'
 import type { Runtime } from '../engine/Runtime'
 import { defaultOptions, labels } from '../engine/Runtime'
-import { defaults, type Source } from '../adapters/SignalAdapter'
+import { defaults, Playback, type Source } from '../adapters/SignalAdapter'
 import { saveJSON, savePNG, Scoreboard } from './Scoreboard'
 import { enableAudio } from '../engine/audio'
 import { scenes } from './DailyLife'
@@ -330,7 +330,12 @@ export function Settings({ r }: { r: Runtime }) {
       <h3>Input source</h3>
       <div className="choices wrap">
         {(['Simulator', 'Webcam', 'Ganglion', 'Playback'] as Source[]).map((v) => (
-          <button key={v} aria-pressed={r.chosen === v} onClick={() => void r.source(v)}>
+          <button
+            key={v}
+            disabled={!window.isSecureContext && v !== 'Simulator'}
+            aria-pressed={r.chosen === v}
+            onClick={() => void r.source(v)}
+          >
             {v}
           </button>
         ))}
@@ -374,14 +379,21 @@ export function Settings({ r }: { r: Runtime }) {
             type="file"
             accept=".json"
             onChange={async (e) => {
-              const f = e.target.files?.[0]
+              const input = e.currentTarget
+              const f = input.files?.[0]
               if (!f) return
+              if (f.size > 64 * 1024 * 1024) {
+                setError('Choose a session file of 64 MiB or less.')
+                return
+              }
               try {
-                const rows = JSON.parse(await f.text()).runs.findLast(
-                  (v: { complete: boolean }) => v.complete,
+                const text = await f.text()
+                if (!input.isConnected || input.files?.[0] !== f) return
+                const rows = JSON.parse(text).runs.findLast(
+                  (v: { complete: boolean }) => v?.complete === true,
                 )?.frames
                 if (!rows) throw Error()
-                void r.source('Playback', rows)
+                void r.source('Playback', new Playback(rows))
                 setError('Recording loaded')
               } catch {
                 setError('Choose a session JSON with a completed trial.')

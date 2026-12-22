@@ -3,7 +3,6 @@ import argparse
 import asyncio
 import json
 import math
-import re
 
 from brainflow.board_shim import BoardShim, BoardIds, BrainFlowInputParams
 from websockets.asyncio.server import serve
@@ -30,7 +29,9 @@ async def run(options):
         finally:
             peers.discard(ws)
 
-    origins = [re.compile(r"https?://(localhost|127\.0\.0\.1)(:\d+)?")]
+    # Permit the two local Vite servers without trusting every service on the Mac.
+    origins = [f"http://{host}:{port}" for host in ("localhost", "127.0.0.1")
+               for port in (5173, 4173)]
     origins.extend(options.origin)
     board.prepare_session()
     try:

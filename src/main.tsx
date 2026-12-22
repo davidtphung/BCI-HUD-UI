@@ -281,6 +281,14 @@ function App() {
         </div>
       </header>
       <main className="shell">
+        {!window.isSecureContext && (
+          <p role="status" className="mt-4 rounded-lg bg-amber-100 p-3 text-sm text-amber-950">
+            Simulator only. Camera, board and file inputs require a secure connection.{' '}
+            <a className="underline" href={secureURL()}>
+              Open with HTTPS
+            </a>
+          </p>
+        )}
         <section className="heading">
           <div>
             <div className="flex items-center gap-2">
@@ -302,6 +310,7 @@ function App() {
                 {(['Simulator', 'Webcam', 'Ganglion', 'Playback'] as const).map((v) => (
                   <button
                     key={v}
+                    disabled={!window.isSecureContext && v !== 'Simulator'}
                     aria-pressed={r.chosen === v}
                     onClick={() => {
                       if (sourceMenu.current) sourceMenu.current.open = false
@@ -581,4 +590,32 @@ function App() {
     </div>
   )
 }
-createRoot(document.getElementById('root')!).render(<App />)
+
+function secureURL() {
+  const url = new URL(location.href)
+  url.protocol = 'https:'
+  return url.href
+}
+
+async function start() {
+  // Only upgrade our Pages host. Check a known image first so visitors can
+  // still try the simulator while GitHub provisions the TLS certificate.
+  if (location.protocol === 'http:' && location.host === import.meta.env.PAGES_HOST) {
+    const target = secureURL()
+    const icon = new Image()
+    icon.src = new URL('/apple-touch-icon.png', target).href
+    const available = await Promise.race([
+      icon.decode().then(
+        () => true,
+        () => false,
+      ),
+      new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 2500)),
+    ])
+    if (available) {
+      location.replace(target)
+      return
+    }
+  }
+  createRoot(document.getElementById('root')!).render(<App />)
+}
+void start()

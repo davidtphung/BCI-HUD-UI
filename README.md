@@ -26,7 +26,7 @@ Use the web app locally on the same computer as the board. This is an experiment
 1. First confirm the board and four traces in OpenBCI GUI. Quit the GUI before starting BrainFlow. On macOS inspect `ls /dev/cu.*` before and after plugging in the dongle. Match the new serial device. This bridge assumes the BrainFlow Ganglion Board ID 1 and the supported serial BLE dongle. Some dongle revisions use different drivers or require native BLE. Verify the model with OpenBCI.
 2. With Python 3.11 or 3.12, run `python3 -m venv .venv` and `.venv/bin/python -m pip install -r bridge/requirements.txt`. Try `.venv/bin/python bridge/stream.py --synthetic` first. In a second terminal run `.venv/bin/python bridge/smoke.py`. Stop the synthetic process before connecting hardware.
 3. Run `.venv/bin/python bridge/stream.py --port /dev/cu.YOUR_DONGLE`, substituting the device just identified. Optional `--native` selects Ganglion Native ID 46 instead of serial, subject to OS Bluetooth permission. `--address` is a BrainFlow BLE identifier if needed.
-4. Choose **Signal settings → Ganglion**. The loopback-only bridge accepts local browser origins. The client retries after disconnects and continues in Simulator. A hosted HTTPS page may block local websockets. Use the local Vite app for the hardware test. No raw signal is uploaded to GitHub.
+4. Choose **Signal settings → Ganglion**. The bridge listens only on loopback and accepts HTTP origins on `localhost` or `127.0.0.1` at Vite ports 5173 and 4173. If Vite selects another port, pass its exact trusted origin to the bridge, for example `--origin http://localhost:5174`. Every allowed origin can read the signal while the bridge runs. The client retries after disconnects and continues in Simulator. Use the local Vite app for hardware tests. No raw signal is uploaded to GitHub.
 5. For a voluntary forearm contraction, follow the manufacturer's bipolar EMG placement diagram with the pair along the forearm muscle belly. For jaw EMG, use the recommended pair over the masseter instead. Choose one for CH1. For vertical blink EOG follow the manufacturer's diagram for CH2 on surrounding skin above and below one eye, away from eyelids. Follow their reference and bias instructions. Leave CH3/4 for additional observation. Do not place electrodes on broken skin. Do not proceed if placement or wiring is unclear.
 6. Pick local mains frequency, expand the scope, and calibrate. Rest five seconds, then gently activate the chosen muscle for five seconds. A weak separation requires a retry. CH1 RMS crossing the calibrated threshold or a large CH2 excursion can confirm. Verify false activations in free play before any timed run. Aim by pointer or enable single-switch scanning. These are simple EMG/EOG heuristics, not thought decoding.
 
@@ -35,6 +35,8 @@ Use the web app locally on the same computer as the board. This is an experiment
 ## Data and privacy
 
 Use **Export** for local JSON or PNG. Timed trials include raw four-channel samples. Free play stores selection snapshots. Avoid identifying information and share only with permission. A refresh clears the in-memory session. No patient measurements, performance benchmarks or validation studies are bundled.
+
+Camera, board input and local file selection require a secure browser context such as HTTPS or localhost. Playback checks frame values, keeps only supported fields and accepts session files up to 64 MiB. The production site uses a Content Security Policy for local assets, browser audio and the loopback bridge. It sends no referring URL.
 
 ## Try a workflow
 
@@ -62,3 +64,5 @@ The project uses `linked.davidtphung.com`. The published `CNAME` file contains t
 | CNAME | `linked` | `davidtphung.github.io` | 1 hour |
 
 Leave the apex, www and sere records alone. Check that `dig +short linked.davidtphung.com CNAME` returns `davidtphung.github.io.` and that GitHub approves the certificate. Enable **Enforce HTTPS** in [GitHub Pages settings](https://github.com/davidtphung/BCI-HUD-UI/settings/pages) once available and verify both the home page and `/#music`.
+
+While the server still allows HTTP, the app checks its icon over HTTPS and switches to the secure URL if it loads. The simulator stays available if the check fails. The first HTTP response is still unprotected, so keep **Enforce HTTPS** enabled. Run `npm run build` and `npm run test:pages` for an offline browser test of both paths. Check the deployed certificate separately.

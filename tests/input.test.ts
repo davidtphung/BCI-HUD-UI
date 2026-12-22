@@ -25,3 +25,22 @@ test('playback validates and loops four channels', () => {
   assert.equal(new Playback([f]).sample(25).t_ms, 25)
   assert.equal(f.ch.length, 4)
 })
+
+test('playback rejects malformed controls and strips unrelated metadata', () => {
+  const frame = new Playback().sample(50)
+  for (const invalid of [
+    { x: -0.1 },
+    { y: 1.2 },
+    { ch: [1, 2, 3, Infinity] },
+    { confidence: null },
+    { latencyMs: 'slow' },
+    { noiseLevel: -1 },
+    { packet_dropped: 0 },
+    { trigger_state: 'invalid' },
+    { commit_pulse: 'false' },
+  ]) {
+    assert.throws(() => new Playback([frame, { ...frame, ...invalid }]))
+  }
+  const replay = new Playback([{ ...frame, extra: 'private' }])
+  assert.deepEqual(replay.sample(50), frame)
+})

@@ -114,18 +114,47 @@ export class ConstraintSim implements InputAdapter {
 export { ConstraintSim as MouseNoiseSim }
 
 export const channelsValid = (a: unknown): a is Channels =>
-  Array.isArray(a) && a.length === 4 && a.every(Number.isFinite)
+  Array.isArray(a) && a.length === 4 && a.every((n) => Number.isFinite(n) && Math.abs(n) <= 1e9)
+
+// Files are untrusted. Copy only fields used for playback, never arbitrary
+// metadata that could otherwise end up in a later session export.
+function playbackFrame(value: unknown): Frame {
+  const f = value as Partial<Frame> | null
+  const unit = (v: unknown): v is number => typeof v === 'number' && v >= 0 && v <= 1
+  if (
+    !f ||
+    !channelsValid(f.ch) ||
+    !unit(f.x) ||
+    !unit(f.y) ||
+    !unit(f.confidence) ||
+    !unit(f.intent_energy) ||
+    ![f.noiseLevel, f.latencyMs].every((v) => v === undefined || (Number.isFinite(v) && v >= 0)) ||
+    ![f.commit_pulse, f.packet_dropped].every((v) => v === undefined || typeof v === 'boolean') ||
+    ![undefined, null, 'commit', 'cancel', 'undo'].includes(f.trigger_state)
+  )
+    throw new Error('Choose a session with valid four-channel frames.')
+  return {
+    ...blank('Playback'),
+    x: f.x,
+    y: f.y,
+    ch: [...f.ch],
+    intent_energy: f.intent_energy,
+    confidence: f.confidence,
+    latencyMs: f.latencyMs ?? 0,
+    noiseLevel: f.noiseLevel ?? 0,
+    packet_dropped: f.packet_dropped ?? false,
+    trigger_state: f.trigger_state ?? null,
+    commit_pulse: f.commit_pulse ?? false,
+  }
+}
+
 export class Playback implements InputAdapter {
   index = 0
-  constructor(private rows?: Frame[]) {
-    if (
-      rows &&
-      (!rows.length ||
-        !rows.every(
-          (f) => channelsValid(f.ch) && [f.x, f.y, f.intent_energy, f.confidence].every(Number.isFinite),
-        ))
-    )
-      throw new Error('Choose a session with valid four-channel frames.')
+  private rows?: Frame[]
+  constructor(rows?: unknown) {
+    if (rows === undefined) return
+    if (!Array.isArray(rows) || !rows.length) throw new Error('Choose a nonempty recording.')
+    this.rows = rows.map(playbackFrame)
   }
   sample(t: number): Frame {
     const i = this.index++
@@ -171,6 +200,7 @@ export class GanglionWS implements InputAdapter {
       return
     }
     socket.onmessage = ({ data }) => {
+      if (this.stopped || typeof data !== 'string' || data.length > 65536) return
       let msg
       try {
         msg = JSON.parse(data)
@@ -179,7 +209,7 @@ export class GanglionWS implements InputAdapter {
       }
       for (const p of Array.isArray(msg) ? msg : [msg]) {
         if (!p || !channelsValid(p.ch)) continue
-        if (typeof p.board === 'string') this.board = p.board
+        if (typeof p.board === 'string') this.board = p.board.slice(0, 64)
         if (performance.now() - this.lastData > 350)
           this.status(this.board === 'Synthetic' ? 'Synthetic board · live' : 'Ganglion · live')
         this.lastData = performance.now()
@@ -215,7 +245,7 @@ export class GanglionWS implements InputAdapter {
         commit_pulse: false,
         packet_dropped: true,
       } as Frame
-    const pulse = p.trigger_state === 'undo' ? 'undo' : p.commit_pulse ? 'commit' : null
+    const pulse = p.trigger_state === 'undo' ? 'undo' : p.commit_pulse === true ? 'commit' : null
     const axis = (v: unknown, fallback: number) =>
       typeof v === 'number' && Number.isFinite(v) ? clamp(v) : fallback
     const row: Frame = {

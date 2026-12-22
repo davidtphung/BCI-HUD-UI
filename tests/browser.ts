@@ -14,6 +14,9 @@ const browser = await chromium.launch({
 const page = await browser.newPage({ viewport: { width: 1280, height: 850 } })
 const failures: string[] = []
 page.on('pageerror', (e) => failures.push(e.message))
+page.on('console', (message) => {
+  if (/content security policy/i.test(message.text())) failures.push(message.text())
+})
 const button = (name: string) => page.getByRole('button', { name, exact: true })
 const click = (name: string) => button(name).click()
 const scan = () => page.getByRole('switch', { name: 'Single-switch scan' }).click()
@@ -51,8 +54,15 @@ try {
     await page.locator('dialog').getByText('Synthetic board · live').waitFor()
   }
   await click('Playback')
+  const playback = page.locator('dialog input[type=file]')
+  await playback.setInputFiles({
+    name: 'invalid.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({ runs: [{ complete: true, frames: [{}] }] })),
+  })
+  await page.locator('dialog').getByText('Choose a session JSON with a completed trial.').waitFor()
   await click('Webcam')
-  await page.locator('dialog').getByText('Local face tracking').waitFor()
+  await page.locator('dialog').getByText('Local face tracking', { exact: true }).waitFor()
   await click('Simulator')
   await click('Close')
   await click('WebGrid')
@@ -126,6 +136,16 @@ try {
   assert.ok(run.events.every((e) => e.commit_ms >= e.intent_onset_ms))
   const png = await exportData('Summary PNG')
   assert.ok(png.readUInt32BE(16) === 1920)
+  await click('Close')
+  await click('Signal settings')
+  await click('Playback')
+  await playback.setInputFiles({
+    name: 'session.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(session)),
+  })
+  await page.locator('dialog').getByText('Recording loaded').waitFor()
+  await click('Simulator')
   await click('Close')
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 850 })
