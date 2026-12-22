@@ -1,6 +1,6 @@
 # Telepathy Studio design file
 
-Download [Telepathy-Studio.fig](Telepathy-Studio.fig) and import it into Figma. The [web prototype](https://link.davidtphung.com/) is the interactive implementation. The file contains design references and editable components. Use Inter and JetBrains Mono.
+Download [Telepathy-Studio.fig](Telepathy-Studio.fig) and import it into Figma. The [web prototype](https://linked.davidtphung.com/) is the interactive implementation. The file contains design references and editable components. Use Inter and JetBrains Mono.
 
 | Page | Use |
 |---|---|

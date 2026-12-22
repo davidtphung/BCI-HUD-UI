@@ -1,6 +1,6 @@
 # Telepathy Studio
 
-[Open the web app](https://link.davidtphung.com/) · [Music maker](https://link.davidtphung.com/#music) · [Figma and design guide](docs/design/README.md)
+[Open the web app](https://linked.davidtphung.com/) · [Music maker](https://linked.davidtphung.com/#music) · [Figma and design guide](docs/design/README.md)
 
 A playable design study of what happens between intention, feedback and selection. Try the spring cursor, compare four feedback recipes, compose a loop using one switch, or take a 60-second tour of five BCI interface concepts.
 
@@ -38,9 +38,9 @@ Use **Export** for local JSON or PNG. Timed trials include raw four-channel samp
 
 ## Try a workflow
 
-- [Make or play music](https://link.davidtphung.com/#music). Choose **Listen to songs** to open a local playlist. Turn on Single-switch scan and press Enter when the desired action is highlighted. In Create mode, pick Glass, Pluck or Warm chord, press Record, choose eight notes and play the loop. Tap a step to replace it. Save WAV exports one pass and its release tail. Audio and playlists stay local.
-- [Take the guided tour](https://link.davidtphung.com/#atlas). The first five seconds introduce the task. The next five ten-second rounds each prompt A, E, C. The comparison opens at 55 seconds and remains available for reading. A stopped trial is discarded.
-- [Compare feedback recipes](https://link.davidtphung.com/#webgrid). Choose one grid size and keep it constant through all four conditions.
+- [Make or play music](https://linked.davidtphung.com/#music). Choose **Listen to songs** to open a local playlist. Turn on Single-switch scan and press Enter when the desired action is highlighted. In Create mode, pick Glass, Pluck or Warm chord, press Record, choose eight notes and play the loop. Tap a step to replace it. Save WAV exports one pass and its release tail. Audio and playlists stay local.
+- [Take the guided tour](https://linked.davidtphung.com/#atlas). The first five seconds introduce the task. The next five ten-second rounds each prompt A, E, C. The comparison opens at 55 seconds and remains available for reading. A stopped trial is discarded.
+- [Compare feedback recipes](https://linked.davidtphung.com/#webgrid). Choose one grid size and keep it constant through all four conditions.
 - To try playback without a recording, run `python3 analysis/synthetic.py` and choose the generated synthetic.json in Signal settings → Playback. The built-in playback stream is also synthetic.
 
 ## Portfolio and study materials
@@ -55,10 +55,10 @@ Run `./deploy.sh` only when intentionally publishing to the configured origin. I
 
 ### GitHub Pages and GoDaddy
 
-The project uses `link.davidtphung.com`. The published `CNAME` file contains this hostname. The DNS record in the `davidtphung.com` zone points to the GitHub Pages account host.
+The project uses `linked.davidtphung.com`. The published `CNAME` file contains this hostname. The DNS record in the `davidtphung.com` zone points to the GitHub Pages account host.
 
 | Type | Name | Value | TTL |
 | --- | --- | --- | --- |
-| CNAME | `link` | `davidtphung.github.io` | 1 hour |
+| CNAME | `linked` | `davidtphung.github.io` | 1 hour |
 
-Leave the apex, www and sere records alone. Check that `dig +short link.davidtphung.com CNAME` returns `davidtphung.github.io.` and that GitHub approves the certificate. Enable **Enforce HTTPS** in [GitHub Pages settings](https://github.com/davidtphung/BCI-HUD-UI/settings/pages) once available and verify both the home page and `/#music`.
+Leave the apex, www and sere records alone. Check that `dig +short linked.davidtphung.com CNAME` returns `davidtphung.github.io.` and that GitHub approves the certificate. Enable **Enforce HTTPS** in [GitHub Pages settings](https://github.com/davidtphung/BCI-HUD-UI/settings/pages) once available and verify both the home page and `/#music`.
