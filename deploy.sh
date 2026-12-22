@@ -15,6 +15,10 @@ prev=()
 if git ls-remote --exit-code origin refs/heads/gh-pages >/dev/null; then
   git fetch --no-tags origin refs/heads/gh-pages
   prev=(-p "$(git rev-parse FETCH_HEAD)")
+  # Keep a project domain configured in GitHub Pages across fresh Vite builds.
+  if [[ ! -e dist/CNAME ]] && git cat-file -e FETCH_HEAD:CNAME 2>/dev/null; then
+    git show FETCH_HEAD:CNAME > dist/CNAME
+  fi
 fi
 (
   cd dist

@@ -52,3 +52,11 @@ Use **Export** for local JSON or PNG. Timed trials include raw four-channel samp
 With Vite running on port 5173, run `npx playwright install chromium` once or set CHROMIUM_PATH to an existing compatible browser executable. Run `npm run test:browser`. TEST_URL can select a production build. Set TEST_BRIDGE=1 only while the synthetic Python bridge is active. Playwright uses a fake camera for the model initialization check. The suite exercises real browser downloads, a WAV round trip, scanning, navigation and a 20-second trial. It does not measure physical device latency.
 
 Run `./deploy.sh` only when intentionally publishing to the configured origin. It builds the app, stages dist with an isolated Git index and fast-forwards gh-pages without changing the source checkout. The Pages source is the root of gh-pages. The website uses the account’s existing custom domain. GitHub stores the editable project on claw.
+
+### Short address on GoDaddy
+
+The proposed project address is `bci.davidtphung.com`. Verify that the host is unused in the authoritative DNS zone before switching. GitHub will redirect the project URL to the custom host.
+
+1. In [GitHub Pages settings](https://github.com/davidtphung/BCI-HUD-UI/settings/pages), save `bci.davidtphung.com` as this project's custom domain. GitHub writes a CNAME file to gh-pages. The deploy script preserves that file on future builds.
+2. In GoDaddy DNS for `davidtphung.com`, add a CNAME with name `bci`, value `davidtphung.github.io` and default TTL. Leave the apex, www and sere records alone.
+3. Check that `dig +short bci.davidtphung.com CNAME` returns `davidtphung.github.io.` and that GitHub approves the certificate. Enable **Enforce HTTPS** and verify both the home page and `/#music`.
