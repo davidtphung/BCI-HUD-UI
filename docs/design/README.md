@@ -1,6 +1,6 @@
 # Telepathy Studio design file
 
-Download [Telepathy-Studio.fig](Telepathy-Studio.fig) and import it into Figma. The [web prototype](https://sere.davidtphung.com/BCI-HUD-UI/) is the interactive implementation. The file contains design references and editable components. Use Inter and JetBrains Mono.
+Download [Telepathy-Studio.fig](Telepathy-Studio.fig) and import it into Figma. The [web prototype](https://bci.davidtphung.com/) is the interactive implementation. The file contains design references and editable components. Use Inter and JetBrains Mono.
 
 | Page | Use |
 |---|---|

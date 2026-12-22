@@ -1,6 +1,6 @@
 # Telepathy Studio
 
-[Open the web app](https://sere.davidtphung.com/BCI-HUD-UI/) · [Music maker](https://sere.davidtphung.com/BCI-HUD-UI/#music) · [Figma and design guide](docs/design/README.md)
+[Open the web app](https://bci.davidtphung.com/) · [Music maker](https://bci.davidtphung.com/#music) · [Figma and design guide](docs/design/README.md)
 
 A playable design study of what happens between intention, feedback and selection. Try the spring cursor, compare four feedback recipes, compose a loop using one switch, or take a 60-second tour of five BCI interface concepts.
 
@@ -38,9 +38,9 @@ Use **Export** for local JSON or PNG. Timed trials include raw four-channel samp
 
 ## Try a workflow
 
-- [Make or play music](https://sere.davidtphung.com/BCI-HUD-UI/#music). Choose **Listen to songs** to open a local playlist. Turn on Single-switch scan and press Enter when the desired action is highlighted. In Create mode, pick Glass, Pluck or Warm chord, press Record, choose eight notes and play the loop. Tap a step to replace it. Save WAV exports one pass and its release tail. Audio and playlists stay local.
-- [Take the guided tour](https://sere.davidtphung.com/BCI-HUD-UI/#atlas). The first five seconds introduce the task. The next five ten-second rounds each prompt A, E, C. The comparison opens at 55 seconds and remains available for reading. A stopped trial is discarded.
-- [Compare feedback recipes](https://sere.davidtphung.com/BCI-HUD-UI/#webgrid). Choose one grid size and keep it constant through all four conditions.
+- [Make or play music](https://bci.davidtphung.com/#music). Choose **Listen to songs** to open a local playlist. Turn on Single-switch scan and press Enter when the desired action is highlighted. In Create mode, pick Glass, Pluck or Warm chord, press Record, choose eight notes and play the loop. Tap a step to replace it. Save WAV exports one pass and its release tail. Audio and playlists stay local.
+- [Take the guided tour](https://bci.davidtphung.com/#atlas). The first five seconds introduce the task. The next five ten-second rounds each prompt A, E, C. The comparison opens at 55 seconds and remains available for reading. A stopped trial is discarded.
+- [Compare feedback recipes](https://bci.davidtphung.com/#webgrid). Choose one grid size and keep it constant through all four conditions.
 - To try playback without a recording, run `python3 analysis/synthetic.py` and choose the generated synthetic.json in Signal settings → Playback. The built-in playback stream is also synthetic.
 
 ## Portfolio and study materials
@@ -51,12 +51,14 @@ Use **Export** for local JSON or PNG. Timed trials include raw four-channel samp
 
 With Vite running on port 5173, run `npx playwright install chromium` once or set CHROMIUM_PATH to an existing compatible browser executable. Run `npm run test:browser`. TEST_URL can select a production build. Set TEST_BRIDGE=1 only while the synthetic Python bridge is active. Playwright uses a fake camera for the model initialization check. The suite exercises real browser downloads, a WAV round trip, scanning, navigation and a 20-second trial. It does not measure physical device latency.
 
-Run `./deploy.sh` only when intentionally publishing to the configured origin. It builds the app, stages dist with an isolated Git index and fast-forwards gh-pages without changing the source checkout. The Pages source is the root of gh-pages. The website uses the account’s existing custom domain. GitHub stores the editable project on claw.
+Run `./deploy.sh` only when intentionally publishing to the configured origin. It builds the app, stages dist with an isolated Git index and fast-forwards gh-pages without changing the source checkout. The Pages source is the root of gh-pages. Vite copies the project domain from `public/CNAME` into the root of the Pages build. GitHub stores the editable project on claw.
 
-### Short address on GoDaddy
+### GitHub Pages and GoDaddy
 
-The proposed project address is `bci.davidtphung.com`. Verify that the host is unused in the authoritative DNS zone before switching. GitHub will redirect the project URL to the custom host.
+The project uses `bci.davidtphung.com`. The published `CNAME` file contains this hostname. The DNS record in the `davidtphung.com` zone points to the GitHub Pages account host.
 
-1. In [GitHub Pages settings](https://github.com/davidtphung/BCI-HUD-UI/settings/pages), save `bci.davidtphung.com` as this project's custom domain. GitHub writes a CNAME file to gh-pages. The deploy script preserves that file on future builds.
-2. In GoDaddy DNS for `davidtphung.com`, add a CNAME with name `bci`, value `davidtphung.github.io` and default TTL. Leave the apex, www and sere records alone.
-3. Check that `dig +short bci.davidtphung.com CNAME` returns `davidtphung.github.io.` and that GitHub approves the certificate. Enable **Enforce HTTPS** and verify both the home page and `/#music`.
+| Type | Name | Value | TTL |
+| --- | --- | --- | --- |
+| CNAME | `bci` | `davidtphung.github.io` | 1 hour |
+
+Leave the apex, www and sere records alone. Check that `dig +short bci.davidtphung.com CNAME` returns `davidtphung.github.io.` and that GitHub approves the certificate. Enable **Enforce HTTPS** in [GitHub Pages settings](https://github.com/davidtphung/BCI-HUD-UI/settings/pages) once available and verify both the home page and `/#music`.

@@ -14,7 +14,7 @@ Could a person using a single reliable action choose a target, know when it regi
 
 I separated physical input, a 200 Hz decoder and the rendered cursor. The same target sequence supports five interaction concepts. A scope stays hidden during play, while a timing plot separates movement onset from first visual arrival and commit. A spring model made stiffness and damping testable. I made the dwell interval adjustable because waiting is a cost on every successful action.
 
-[Try the simulator](https://sere.davidtphung.com/BCI-HUD-UI/). Increase latency and hold N. Follow the white reticle into a mint target. Compare the same WebGrid size with and without magnetic attraction. In Daily Life, record a phrase using eight notes and listen back.
+[Try the simulator](https://bci.davidtphung.com/). Increase latency and hold N. Follow the white reticle into a mint target. Compare the same WebGrid size with and without magnetic attraction. In Daily Life, record a phrase using eight notes and listen back.
 
 ## Engineering outcome
 
