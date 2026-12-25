@@ -2,6 +2,14 @@
 
 Use Simulator for this short, nonclinical activity. Start with yourself. A friend may freely opt in or stop without explanation. Do not assume anyone agrees to recording. Do not collect health details, names, images or physiological data. Ask before saving even anonymous observations. For research with participants, seek appropriate review and accessible informed consent. No clinical study is represented here.
 
+## Quick cursor walkthrough
+
+Invite someone to try Spring Lab only after they agree. Explain they may stop at any time. Ask them to aim for a mint target, park while moving, wait and recover. Observe whether a selection fires during the break and whether they can aim again without help. Ask when they felt safe to rest.
+
+Choose **Raw vs Elastic** for two 15-second rounds. Ask which felt easier and when each selection felt complete. This quick check always runs direct aim first, so the second round may reflect practice or fatigue. A longer comparison should counterbalance order as described below.
+
+The results drawer offers a local JSON download with optional feedback. Save only with permission and omit identifying information. Closing clears the comparison. Ask separately before publishing any observations. This task uses separate scoring from WebGrid.
+
 ## Setup and script
 
 1. Ask “Would you like to try a few controls for up to five minutes? You can skip anything or stop.” Agree on a stop signal. Explain that the 1988 concept has changing highlights. Offer reduced motion, high contrast, input choice and breaks. Check quiet listening volume.

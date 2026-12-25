@@ -13,6 +13,7 @@
     "test": "tsx --test tests/*.test.ts",
     "wasm": "sh cpp/build.sh",
     "test:cpp": "c++ -std=c++20 cpp/bci_dsp.cpp cpp/test.cpp -o node_modules/.dsp-test && node_modules/.dsp-test",
+    "test:portfolio": "tsx tests/portfolio-browser.ts && tsx tests/occlusion.ts",
     "test:browser": "tsx tests/browser.ts",
     "test:pages": "tsx tests/pages.ts"
   },

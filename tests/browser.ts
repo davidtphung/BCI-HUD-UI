@@ -116,8 +116,15 @@ try {
       .getByText(String([1988, 2004, 2017, 2024, 2026][n - 1]))
       .waitFor()
   }
-  await click('Case Study')
-  await click('Close')
+  const opened = page.waitForEvent('popup')
+  await page.getByRole('link', { name: 'Case Study', exact: true }).click()
+  const study = await opened
+  await study.locator('article h1').waitFor()
+  assert.ok(study.url().endsWith('/case-study/'))
+  assert.match(await study.locator('.plot-head').innerText(), /5 px/)
+  await study.getByRole('button', { name: 'c = 8', exact: true }).click()
+  assert.match(await study.locator('.plot-head').innerText(), /37 px/)
+  await study.close()
   await click('Spring Lab')
   await click('Start trial 20s')
   await page.waitForTimeout(360)
@@ -127,7 +134,10 @@ try {
   await page.getByText(/Session data stays/).waitFor({ timeout: 26000 })
   const session = JSON.parse((await exportData('Session JSON')).toString())
   const run: Run = session.runs.at(-1)
-  assert.ok(run.complete && run.frames.length >= 3800 && run.frames.length <= 4001)
+  assert.ok(
+    run.complete && run.frames.length >= 3800 && run.frames.length <= 4001,
+    `Trial complete = ${run.complete}, recorded ${run.frames.length} frames`,
+  )
   assert.equal(run.events.length, 3)
   assert.equal(
     run.events.reduce((n, e) => n + e.false_clicks, 0),

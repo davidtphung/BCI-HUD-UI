@@ -68,7 +68,7 @@ h2,
 .link,
 .lock,
 .scopeBtn,
-nav button,
+nav :is(button, a),
 .legend,
 .legend span,
 .instructions span,
@@ -103,7 +103,7 @@ nav {
   gap: clamp(20px, 2.55vw, 46px);
   height: 100%;
 }
-nav button {
+nav :is(button, a) {
   gap: 8px;
   color: #676b7b;
   font-size: 14px;
@@ -120,13 +120,13 @@ nav svg,
   width: 17px;
   height: 17px;
 }
-nav button[aria-current],
-nav button:hover,
+nav :is(button, a)[aria-current],
+nav :is(button, a):hover,
 .help:hover,
 .icon:hover {
   color: var(--purple);
 }
-nav button[aria-current]:after {
+nav :is(button, a)[aria-current]:after {
   content: '';
   position: absolute;
   bottom: -1px;
@@ -989,7 +989,7 @@ dialog .toggle {
   nav {
     gap: 17px;
   }
-  nav button {
+  nav :is(button, a) {
     font-size: 13px;
     gap: 6px;
   }
@@ -1013,7 +1013,7 @@ dialog .toggle {
   }
 }
 @media (max-width: 980px) {
-  nav button svg {
+  nav :is(button, a) svg {
     display: none;
   }
   .top {
@@ -1096,10 +1096,10 @@ dialog .toggle {
     overflow: auto;
     scrollbar-width: none;
   }
-  nav button {
+  nav :is(button, a) {
     font-size: 13px;
   }
-  nav button:after {
+  nav :is(button, a):after {
     bottom: 0 !important;
   }
   .shell {
@@ -1176,7 +1176,7 @@ dialog .toggle {
   nav {
     gap: 15px;
   }
-  nav button {
+  nav :is(button, a) {
     font-size: 12px;
   }
   .heading {

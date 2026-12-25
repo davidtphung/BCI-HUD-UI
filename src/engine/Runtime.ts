@@ -16,6 +16,8 @@ import {
   type Target,
   type Point,
 } from './SpringAndIntentEngine'
+import { SpringDemo } from './SpringDemo'
+import { Comparison, type Arm, type ComparisonResult } from './Comparison'
 import { Fallback, loadKernel, Detector, type Kernel } from './dsp'
 import { detent, tone } from './audio'
 import { eras, spring, webGrid, alphabet } from '../eras/eras'
@@ -47,6 +49,15 @@ export class Runtime {
   opts = { ...defaultOptions }
   sim = new ConstraintSim()
   engine = new SpringAndIntentEngine()
+  demo?: SpringDemo
+  demoResult?: { peak: number; shift: number; k: number; shifts: number[] }
+  demoCursor?: Point
+  comparison?: Comparison
+  comparisonResult?: ComparisonResult
+  comparisonArm?: Arm
+  private parkAt?: number
+  private awaitingAim = false
+  private demoTime = 0
   private clock = new Clock200()
   adapter: InputAdapter = this.sim
   chosen: Source = 'Simulator'
@@ -113,6 +124,116 @@ export class Runtime {
   get run() {
     return this.trial ?? this.free
   }
+  get display(): Runtime {
+    return this.demo?.view ?? this.comparison?.view ?? this
+  }
+  get canDemo() {
+    return (
+      this.mode === 'Spring Lab' &&
+      this.chosen === 'Simulator' &&
+      this.adapter === this.sim &&
+      !this.opts.locked &&
+      !this.trial &&
+      !this.panel &&
+      !this.demo &&
+      !this.comparison &&
+      !this.parked &&
+      !this.pauseAt &&
+      this.width > 0 &&
+      this.height > 0
+    )
+  }
+  get canCompare() {
+    return this.canDemo
+  }
+  startComparison(now = performance.now()) {
+    if (!this.canCompare) return
+    this.demoResult = this.comparisonResult = undefined
+    this.comparison = new Comparison(this, () => new Runtime(), now)
+    this.refresh()
+  }
+  stopComparison() {
+    if (!this.comparison && !this.comparisonResult) return
+    if (this.comparison) this.excludeDemoTime(this.comparison.elapsed)
+    this.comparison = this.comparisonResult = undefined
+    this.refresh()
+  }
+  get parked() {
+    return this.parkAt !== undefined
+  }
+  get canPark() {
+    return this.canDemo
+  }
+  park(now = performance.now()) {
+    if (!this.canPark) return
+    this.parkAt = now
+    this.clearInput()
+    this.refresh()
+  }
+  recover(now = performance.now()) {
+    if (this.parkAt === undefined) return
+    this.excludeDemoTime(Math.max(0, now - this.parkAt))
+    this.parkAt = undefined
+    this.clearInput()
+    this.awaitingAim = true
+    Object.assign(this.sim.pointer, { x: 0.5, y: 0.5, active: false })
+    this.engine = new SpringAndIntentEngine()
+    this.engine.jump({ x: this.width / 2, y: this.height / 2 })
+    this.engine.begin(now)
+    this.refresh()
+  }
+  private clearInput() {
+    this.pending = this.pendingTap = this.lastIntent = this.lastMove = 0
+    this.tapFocus = this.focus = -1
+    this.held = this.moved = this.reveal = false
+    this.hitTime = -Infinity
+    this.trail = []
+    this.sim.reset()
+    this.engine.machine.reset()
+  }
+  private endLabInteraction() {
+    this.stopDemo()
+    this.stopComparison()
+    this.recover()
+    this.awaitingAim = false
+  }
+  startDemo(now = performance.now()) {
+    if (!this.canDemo) return
+    this.demoResult = this.comparisonResult = undefined
+    this.demo = new SpringDemo(this, new Runtime(), now)
+    this.refresh()
+  }
+  stopDemo() {
+    this.endDemo(false)
+  }
+  private endDemo(complete: boolean) {
+    const demo = this.demo
+    if (!demo && !this.demoResult) return
+    this.demoResult = undefined
+    if (demo) {
+      this.excludeDemoTime(demo.elapsed)
+      const { peak, shift, k, shifts } = demo
+      if (complete && peak !== null && shift !== null) this.demoResult = { peak, shift, k, shifts }
+      this.demo = undefined
+    }
+    this.refresh()
+  }
+  // Pause in-flight free-play timers. Already measured arrivals and logged
+  // events keep their timestamps, and active trials cannot start a demo.
+  private excludeDemoTime(ms: number) {
+    this.demoTime += ms
+    this.currentT += ms
+    if (this.clock.time >= 0) this.clock.time += ms
+    const e = this.engine
+    e.start += ms
+    e.machine.since += ms
+    e.machine.last += ms
+    if (this.pendingTap) this.pendingTap += ms
+    if (e.arrival === null) {
+      if (this.lastIntent) this.lastIntent += ms
+      if (e.onset !== null) e.onset += ms
+    }
+  }
   get allRuns() {
     return [...this.runs, ...(this.run.events.length || this.trial ? [this.run] : [])]
   }
@@ -120,17 +241,24 @@ export class Runtime {
     return this.mode === 'Daily Life'
   }
   get raw() {
-    return this.mode === 'WebGrid' && this.opts.recipe === 0
+    return this.comparisonArm === 'Raw' || (this.mode === 'WebGrid' && this.opts.recipe === 0)
   }
   get elastic() {
-    return this.era.id === 5 || (this.mode === 'WebGrid' && this.opts.recipe === 1)
+    return !this.raw && (this.era.id === 5 || (this.mode === 'WebGrid' && this.opts.recipe === 1))
   }
   get magnetic() {
     return this.mode === 'WebGrid' ? this.opts.recipe === 2 : this.era.id === 5 && this.opts.magnetic
   }
   get canUndo() {
     const e = this.run.events.at(-1)
-    return e && !e.undone && this.currentT - e.commit_ms <= 3000
+    return (
+      !this.demo &&
+      !this.comparison &&
+      !this.parked &&
+      e &&
+      !e.undone &&
+      this.currentT - e.commit_ms <= 3000
+    )
   }
   get sourceLabel() {
     return this.chosen === 'Playback'
@@ -177,6 +305,7 @@ export class Runtime {
     this.adapter.dispose?.()
     this.adapter = this.sim
     this.chosen = source
+    this.endLabInteraction()
     this.sourceMessage = ''
     this.sim.reset()
     this.kernel.dsp_reset(this.opts.frequency)
@@ -224,10 +353,12 @@ export class Runtime {
     this.refresh()
   }
   reset() {
+    this.endLabInteraction()
     if (this.free.events.length) {
-      this.free.duration = Math.round(this.currentT - this.free.start)
+      this.free.duration = Math.round(this.currentT - this.free.start - this.demoTime)
       this.runs.push(this.free)
     }
+    this.demoTime = 0
     this.free = this.createRun(performance.now(), 0)
     this.pendingTap = 0
     this.selected = this.pending = 0
@@ -243,11 +374,23 @@ export class Runtime {
     this.penalty = 0
   }
   layout(w: number, h: number) {
+    if (this.comparison) {
+      this.comparison.view.layout(w, h)
+      this.comparison.view.engine.begin(this.comparison.armTime)
+      return
+    }
+    // Replay at the new size so a resize cannot count as a target arrival.
+    if (this.demo) {
+      const { start, elapsed } = this.demo
+      this.demo = new SpringDemo(this, new Runtime(), start, w, h)
+      this.demo.advance(start + elapsed)
+      return
+    }
     this.width = w
     this.height = h
     this.targets = this.era.layout(w, h, this.opts.grid)
     this.next()
-    this.engine.jump({ x: w * 0.485, y: h * 0.51 })
+    this.engine.jump(this.awaitingAim ? { x: w / 2, y: h / 2 } : { x: w * 0.485, y: h * 0.51 })
     this.engine.begin(performance.now())
     this.trail = []
   }
@@ -291,13 +434,16 @@ export class Runtime {
     this.toast('Trial stopped')
     this.refresh()
   }
-  pause(hidden: boolean) {
-    const t = performance.now()
+  pause(hidden: boolean, t = performance.now()) {
     if (hidden) this.pauseAt = t
     else if (this.pauseAt) {
       if (this.trial) this.trial.start += t - this.pauseAt
       if (this.guide) this.guide += t - this.pauseAt
-      this.engine.begin(t)
+      const activity = this.demo ?? this.comparison
+      if (activity) {
+        activity.start += t - this.pauseAt
+        this.excludeDemoTime(t - this.pauseAt)
+      } else this.engine.begin(t)
       this.pauseAt = 0
     }
   }
@@ -332,7 +478,17 @@ export class Runtime {
     this.refresh()
   }
   teleport() {
-    if (!this.opts.teleport || this.opts.locked || this.era.id !== 5 || this.daily) return
+    if (
+      this.demo ||
+      this.comparison ||
+      this.parked ||
+      !this.opts.teleport ||
+      this.opts.locked ||
+      this.era.id !== 5 ||
+      this.daily
+    )
+      return
+    this.awaitingAim = false
     const e = this.engine
     const target = this.targets[nearest(this.moved ? e.ghost : e.pos, this.targets, true)]
     this.sim.pointer.x = target.x / this.width
@@ -345,12 +501,19 @@ export class Runtime {
     e.jump(target)
     this.toast('Teleported')
   }
-  point(x: number, y: number) {
-    if (this.width && this.currentT + 5 < performance.now()) this.advance(performance.now())
+  point(x: number, y: number, now = performance.now()) {
+    if (this.demo || this.parked || this.pauseAt) return
+    if (this.comparison) {
+      this.advance(now)
+      this.comparison?.view.point(x, y, this.comparison.armTime)
+      return
+    }
+    if (this.width && this.currentT + 5 < now) this.advance(now)
     if (this.opts.locked) return
+    this.awaitingAim = false
     const p = this.sim.pointer
     if (Math.hypot(x - p.x * this.width, y - p.y * this.height) > 1) {
-      this.lastMove = performance.now()
+      this.lastMove = now
       if (!this.moved && !this.trial) this.engine.begin(this.lastMove)
       if (!this.lastIntent) this.lastIntent = this.lastMove
     }
@@ -358,8 +521,14 @@ export class Runtime {
     p.x = clamp(x / this.width)
     p.y = clamp(y / this.height)
   }
-  trigger() {
-    if (this.opts.locked || this.panel) return
+  trigger(now = performance.now()) {
+    if (this.demo || this.parked || this.pauseAt || this.opts.locked || this.panel) return
+    if (this.comparison) {
+      this.advance(now)
+      this.comparison?.view.trigger()
+      return
+    }
+    if (this.awaitingAim) return
     if (this.daily) {
       window.dispatchEvent(new Event('studio-switch'))
       return
@@ -369,8 +538,27 @@ export class Runtime {
     this.moved = true
   }
   advance(now: number) {
-    if (!this.width || this.pauseAt) return
-    this.clock.advance(now, (t) => this.tick(t))
+    if (!this.width || this.pauseAt || this.parked) return
+    const comparison = this.comparison
+    if (comparison) {
+      if (this.panel || this.opts.locked) return this.stopComparison()
+      const arm = comparison.arm
+      const result = comparison.advance(now)
+      if (result) {
+        this.excludeDemoTime(comparison.elapsed)
+        this.comparison = undefined
+        this.comparisonResult = result
+        this.refresh()
+      } else if (arm !== comparison.arm) this.refresh()
+      return
+    }
+    const demo = this.demo
+    if (demo) {
+      if (this.panel || this.opts.locked) return this.stopDemo()
+      if (demo.advance(now)) this.endDemo(true)
+      return
+    }
+    if (!this.awaitingAim) this.clock.advance(now, (t) => this.tick(t))
   }
   private tick(t: number) {
     this.currentT = t
@@ -378,7 +566,11 @@ export class Runtime {
       this.end(t)
       return
     }
-    const f = (this.frame = this.adapter.sample(t)),
+    // Keep queued simulator samples on their original latency schedule.
+    const f = (this.frame =
+        this.demoTime && this.adapter === this.sim
+          ? { ...this.sim.sample(t - this.demoTime), t_ms: t }
+          : this.adapter.sample(t)),
       s = this.opts,
       e = this.engine
     if (f.source !== 'Simulator') this.moved = true
@@ -446,7 +638,7 @@ export class Runtime {
         target,
         id === 2 ? { k: 56, c: 14, m: 1.4 } : s,
         this.raw ||
-          s.reduce ||
+          (s.reduce && !this.demoCursor && !this.comparisonArm) ||
           s.scan ||
           id === 4 ||
           id === 3 ||
@@ -521,6 +713,7 @@ export class Runtime {
       this.lastPitch = t
     }
     if (!committed) return
+    this.demoResult = undefined
     const chosen = pulse ? this.tapFocus : this.focus
     const ok = this.era.onIntent(chosen, this.active)
     this.hitOK = ok
@@ -529,7 +722,7 @@ export class Runtime {
     if (s.sound && (id !== 0 || s.recipe === 3)) detent(id, ok)
     const r = this.run
     if (!this.trial) {
-      r.duration = Math.round(t - r.start)
+      r.duration = Math.round(t - r.start - this.demoTime)
       r.frames.push({ ...f })
     }
     r.events.push({

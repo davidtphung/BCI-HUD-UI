@@ -4,6 +4,16 @@
 
 A playable design study of what happens between intention, feedback and selection. Try the spring cursor, compare four feedback recipes, compose a loop using one switch, or take a 60-second tour of five BCI interface concepts.
 
+[![Telepathy Studio in Spring Lab. A mint target, a spring reticle and the Raw vs Elastic test.](docs/iterations/designer-lab.png)](https://linked.davidtphung.com/)
+
+## Designer walkthrough
+
+- [Read the design case study](https://linked.davidtphung.com/case-study/), compare two spring responses, then inspect the [three discarded defaults and bench checks](docs/iterations/bench-checks.md).
+- In Spring Lab, choose **Raw vs Elastic**. Select the mint target for 15 seconds per condition. Both rounds use identical target order, direct click or Enter, no magnetic attraction and zero injected latency or noise. Elastic uses k = 180, c = 18, m = 1. A selection can buffer for up to 350 ms. Median time includes retries since the preceding hit. The error rate counts missed clicks divided by all scored clicks. This fixed-order demo cannot control practice or fatigue.
+- For a hands-off tour, choose **10-Second Guided Demo**. Eight equal moves use the 200 Hz engine at a simulated 45 ms of latency. Both activities run separately from the free-play data and trial export. Hiding the tab pauses them. Escape discards the activity.
+- In simulator free play, choose **Park** or press **P** to clear pending input. Recover returns to center and waits for a fresh aim. In **Under the Hood & Deleted Ideas**, frame time is measured between animation callbacks. The GPU and decoder have separate clocks.
+- Run `npm run test:portfolio` against `npm run dev` to exercise the test, feedback export, rest controls, guided demo and phone layout. Set `TEST_URL` to test a production preview.
+
 ## Run locally
 
 Use Node 22.12+ and npm on macOS or Linux. Run `npm ci` once, then `npm run dev`. No account, camera, backend or headset is required. Open the local address Vite prints. `npm test`, `npm run test:cpp`, and `npm run build` check the typed simulation, native DSP and production site. Run `npm run preview` to try the production bundle. Vite uses relative paths for project Pages.
@@ -65,4 +75,4 @@ The project uses `linked.davidtphung.com`. The published `CNAME` file contains t
 
 Leave the apex, www and sere records alone. Check that `dig +short linked.davidtphung.com CNAME` returns `davidtphung.github.io.` and that GitHub approves the certificate. Enable **Enforce HTTPS** in [GitHub Pages settings](https://github.com/davidtphung/BCI-HUD-UI/settings/pages) once available and verify both the home page and `/#music`.
 
-While the server still allows HTTP, the app checks its icon over HTTPS and switches to the secure URL if it loads. The simulator stays available if the check fails. The first HTTP response is still unprotected, so keep **Enforce HTTPS** enabled. Run `npm run build` and `npm run test:pages` for an offline browser test of both paths. Check the deployed certificate separately.
+On the published domain, a CSP-authorized script in the document head immediately upgrades HTTP links to HTTPS, preserving the path, query and fragment. This requires a working certificate. The initial HTTP response remains unprotected until the server redirects it. Enable **Enforce HTTPS** on Pages or **SSL/TLS → Edge Certificates → Always Use HTTPS** if Cloudflare proxies the host. Other insecure preview hosts retain simulator-only mode. Run `npm run build` and `npm run test:pages` for an offline browser test of both paths. Check the deployed certificate separately.

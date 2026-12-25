@@ -64,7 +64,7 @@ export function Scoreboard({ runs }: { runs: Run[] }) {
     </div>
   )
 }
-function download(blob: Blob, name: string) {
+export function download(blob: Blob, name: string) {
   const u = URL.createObjectURL(blob),
     a = document.createElement('a')
   a.href = u

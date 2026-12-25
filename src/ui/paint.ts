@@ -101,7 +101,7 @@ export function paint(canvas: HTMLCanvasElement, r: Runtime, time: number) {
   const { g, w, h } = size
   if (r.width !== w || r.height !== h) r.layout(w, h)
   const { engine: e, opts: s } = r,
-    p = e.pos,
+    p = s.reduce && r.demoCursor ? r.demoCursor : e.pos,
     t = s.reduce ? 0 : time,
     target = r.targets[r.active]
   g.save()
@@ -128,7 +128,7 @@ export function paint(canvas: HTMLCanvasElement, r: Runtime, time: number) {
         g.lineTo(x, y + 3)
         g.stroke()
       }
-    if (!s.reduce && !r.moved && !s.scan) {
+    if (!s.reduce && !r.moved && !s.scan && !r.comparisonArm && !r.parked) {
       const q = Array.from({ length: 112 }, (_, i) => {
         const u = i / 111
         return {
@@ -149,6 +149,7 @@ export function paint(canvas: HTMLCanvasElement, r: Runtime, time: number) {
   if (
     r.era.id === 5 &&
     r.moved &&
+    !s.reduce &&
     s.teleport &&
     r.isMoving &&
     e.prediction.confidence > 0.65 &&
@@ -240,7 +241,7 @@ export function timeline(canvas: HTMLCanvasElement, r: Runtime) {
   if (!size) return
   const { g, w, h } = size
   const e = r.run.events.at(-1)
-  const reference = !r.moved && !e
+  const reference = !r.moved && !e && !r.comparisonArm
   const left = 12,
     right = w - 21,
     bottom = h - 23,

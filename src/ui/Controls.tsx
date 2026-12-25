@@ -102,7 +102,7 @@ export function Sidebar({
     return (
       <Slider
         name={name}
-        value={s[k]}
+        value={r.display.opts[k]}
         min={min}
         max={max}
         step={step}
@@ -115,7 +115,7 @@ export function Sidebar({
     )
   }
   return (
-    <aside className="side card">
+    <aside className="side card" inert={!!r.demo || r.parked}>
       <div className="row">
         <h2>
           <SlidersHorizontal />
@@ -268,7 +268,13 @@ export function Sidebar({
     </aside>
   )
 }
-export type Panel = 'Signal settings' | 'Telemetry & export' | 'Case study' | 'How to play' | null
+export type Panel =
+  | 'Signal settings'
+  | 'Telemetry & export'
+  | 'How to play'
+  | 'Under the Hood & Deleted Ideas'
+  | 'Portfolio'
+  | null
 export function Drawer({
   title,
   close,
@@ -503,54 +509,6 @@ export function Report({ r }: { r: Runtime }) {
       {!runs.some((v) => v.events.length) && (
         <p>Make a selection in the viewport to see its timing here.</p>
       )}
-    </>
-  )
-}
-export function Study() {
-  return (
-    <>
-      <p>
-        How can someone feel a click when there is no key to push back? Telepathy Studio explores
-        selection under noisy, delayed input.
-      </p>
-      <h3>01 &nbsp; Fidelity ladder</h3>
-      {[
-        'Sketch · locate intent, arrival and confirmation on one line.',
-        'Wireframe · keep the target visible while changing a setting.',
-        'Shader prototype · deform the ring as tension rises.',
-        'Benchmark · change one feedback cue per timed run.',
-      ].map((v) => (
-        <p key={v}>{v}</p>
-      ))}
-      <h3>02 &nbsp; Constraint tradeoffs</h3>
-      <p>
-        A 200 Hz four-channel stream delivers 800 values per second. At 45 ms the decoder is nine samples
-        behind. Smoothing absorbs noise but adds visual lag. Hold N to reveal the difference.
-      </p>
-      <p>
-        Four channels are a tight budget. This prototype assigns one to muscle activity and one to
-        blinks. Scanning lets a single event replace continuous control. Packet loss holds the cursor.
-        Weak prediction hides the preview.
-      </p>
-      <h3>03 &nbsp; Deleted ideas</h3>
-      <p>
-        <b>Mandatory long dwell.</b> It charges time for every correct choice. Keep dwell adjustable and
-        allow an earlier switch pulse.
-      </p>
-      <p>
-        <b>Always-on EEG traces.</b> Movement competes with the target. Keep a compact status strip and
-        expand on demand.
-      </p>
-      <p>
-        <b>Bouncy springs.</b> Overshoot can look like a second intention. Start near critical damping
-        and let the operator test alternatives.
-      </p>
-      <h3>04 &nbsp; Evidence and limits</h3>
-      <p>
-        The eras are design concepts. Scores come from your own session. These design decisions have not
-        been validated in a patient study. Independent project with no Neuralink affiliation or clinical
-        use.
-      </p>
     </>
   )
 }

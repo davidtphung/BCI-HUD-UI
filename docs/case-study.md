@@ -1,6 +1,10 @@
 # When does a click feel complete?
 
-**Telepathy Studio** · Interaction design and engineering · Independent concept
+**David T Phung** · Telepathy Studio · Interaction design and engineering · Independent concept
+
+[Interactive case study](https://linked.davidtphung.com/case-study/) · [Try the prototype](https://linked.davidtphung.com/) · [Figma file](design/Telepathy-Studio.fig)
+
+[![Spring overshoot chart with a control for switching damping values](iterations/designer-case.png)](https://linked.davidtphung.com/case-study/)
 
 ## Problem
 
@@ -15,6 +19,16 @@ Could a person using a single reliable action choose a target, know when it regi
 I separated physical input, a 200 Hz decoder and the rendered cursor. The same target sequence supports five interaction concepts. A scope stays hidden during play, while a timing plot separates movement onset from first visual arrival and commit. A spring model made stiffness and damping testable. I made the dwell interval adjustable because waiting is a cost on every successful action.
 
 [Try the simulator](https://linked.davidtphung.com/). Increase latency and hold N. Follow the white reticle into a mint target. Compare the same WebGrid size with and without magnetic attraction. In Daily Life, record a phrase using eight notes and listen back.
+
+## What changed
+
+A 100 px step overshot by 37 px with damping 8. At 18 the overshoot fell to 5 px. I kept the higher damping as the default. The [bench checks](iterations/bench-checks.md) also show how much waiting a compulsory dwell adds and how many targets an always-open scope hides on a phone.
+
+In Spring Lab, choose **Raw vs Elastic** to select the same sequence of targets for 15 seconds per cursor. Compare missed clicks alongside median time. In free play, press **P** to park mid-movement, then press **P** again to recover. Pending clicks clear and the cursor waits at center for a new aim.
+
+## Implementation
+
+[Spring animator](../src/engine/CustomSpringAnimator.ts) · [Three.js and WebGPU](../src/shaders/ZeroHapticReticle.ts) · [SwiftUI](../macos-native/AtlasMac/Studio.swift) · [Metal](../macos-native/AtlasMac/Reticle.metal) · [C++20 DSP](../cpp/bci_dsp.cpp)
 
 ## Engineering outcome
 
