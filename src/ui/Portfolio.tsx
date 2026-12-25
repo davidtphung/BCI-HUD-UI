@@ -3,6 +3,8 @@ import {
   ArrowRight,
   Code2,
   Cpu,
+  Download,
+  FileText,
   Github,
   Figma,
   AppWindow,
@@ -98,6 +100,21 @@ export function Proof({ href, children }: { href: string; children: ReactNode })
   )
 }
 
+export function PortfolioPDF({ href }: { href: string }) {
+  return (
+    <div className="portfolio-pdf">
+      <Proof href={href}>
+        <FileText size={17} aria-hidden="true" />
+        View one-page portfolio
+      </Proof>
+      <a href={href} download="David-T-Phung-Interaction-Design.pdf">
+        <Download size={16} aria-hidden="true" />
+        Download PDF
+      </a>
+    </div>
+  )
+}
+
 export function Portfolio({
   lab,
   demo,
@@ -110,6 +127,7 @@ export function Portfolio({
   return (
     <div className="proof">
       <div className="eyebrow">David T Phung &nbsp; / &nbsp; Selected work</div>
+      <PortfolioPDF href="./portfolio.pdf" />
       <ol>
         <li>
           <div className="project-id">
@@ -127,6 +145,7 @@ export function Portfolio({
               <ArrowRight size={15} />
             </button>
             <Proof href="./case-study/">Case study</Proof>
+            <Proof href="./usability/">Run a usability session</Proof>
             <button onClick={engineeringPanel}>
               Physics &amp; shaders
               <Code2 size={16} />

@@ -6,6 +6,14 @@ A playable design study of what happens between intention, feedback and selectio
 
 [![Telepathy Studio in Spring Lab. A mint target, a spring reticle and the Raw vs Elastic test.](docs/iterations/designer-lab.png)](https://linked.davidtphung.com/)
 
+## Portfolio and usability test
+
+[View the one-page portfolio](https://linked.davidtphung.com/portfolio.pdf) · [Run a usability session](https://linked.davidtphung.com/usability/) · [Facilitator guide](docs/study/README.md)
+
+Test yourself or invite a consenting volunteer. Use a mouse, touch or keyboard to play the same six notes before and after a change to damping or target radius. The report shows acquisition times, misses, error rate, return from a break and optional feedback. Practice and fatigue can affect fixed-order comparisons. No participant results are published. The session stays in the current tab. With permission, download JSON or print the report to PDF. Use **Stop & clear** or **Clear session** to discard it.
+
+Run `npm run test:usability` with the development server running. Set `TEST_URL` to the site root to check a production build.
+
 ## Designer walkthrough
 
 - [Read the design case study](https://linked.davidtphung.com/case-study/), compare two spring responses, then inspect the [three discarded defaults and bench checks](docs/iterations/bench-checks.md).

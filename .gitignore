@@ -14,4 +14,6 @@ __pycache__/
 
 synthetic.json
 telepathy-session*.json
+telepathy-usability*.json
+telepathy-cursor-test*.json
 .ipynb_checkpoints/

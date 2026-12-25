@@ -2,6 +2,9 @@ import { useState, useRef, useEffect, useReducer } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   Activity,
+  ArrowUpRight,
+  FileText,
+  Music2,
   AudioLines,
   BookOpen,
   ChevronDown,
@@ -41,6 +44,7 @@ import { DemoButton, DemoStrip, DemoOutcome } from './ui/GuidedDemo'
 import { TestButton, TestStrip, ParkButton, TestSummary, TestCoach } from './ui/ComparisonView'
 import './styles.css'
 import './ui/portfolio.css'
+import './ui/study-links.css'
 
 const modes = [
   ['Spring Lab', Orbit, 'Aim for the mint target. Click or press Enter to select.'],
@@ -578,6 +582,22 @@ function App() {
             {r.sourceMessage}
             {r.frame.source === 'Ganglion' ? ' · ' + r.detector.status : ''}
           </p>
+        )}
+        {lab && !demo && !comparison && !active && (
+          <section className="study-links" aria-label="Portfolio and usability testing">
+            <Music2 aria-hidden="true" />
+            <div>
+              <h2>Try a usability test</h2>
+              <p>Play six notes, change one setting and compare your before and after results.</p>
+            </div>
+            <a href="./usability/" target="_blank" rel="noopener noreferrer">
+              Start usability test <ArrowUpRight />
+            </a>
+            <a href="./portfolio.pdf" target="_blank" rel="noopener noreferrer">
+              <FileText />
+              Portfolio PDF
+            </a>
+          </section>
         )}
         {lab && (
           <section className="card timeline">

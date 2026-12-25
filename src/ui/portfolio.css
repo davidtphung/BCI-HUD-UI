@@ -202,6 +202,44 @@
   color: #656a7b;
   gap: 8px;
 }
+.portfolio-pdf {
+  container-type: inline-size;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 8px;
+  margin-top: 14px;
+  padding: 4px 12px;
+  border-radius: 10px;
+  background: #f2efff;
+}
+.portfolio-pdf a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  font-size: 13px;
+  font-weight: 620;
+  color: #5631bf;
+}
+.portfolio-pdf a:hover {
+  text-decoration: underline;
+}
+@container (max-width: 340px) {
+  .portfolio-pdf a {
+    gap: 4px;
+    font-size: 12px;
+  }
+  .portfolio-pdf a:first-child svg:first-child {
+    display: none;
+  }
+}
+@container (max-width: 290px) {
+  .portfolio-pdf a:first-child svg:last-child {
+    display: none;
+  }
+}
 .proof ol {
   margin-top: 20px;
 }

@@ -7,7 +7,8 @@ import '../styles.css'
 import './portfolio.css'
 import './case-study.css'
 import { CustomSpringAnimator } from '../engine/CustomSpringAnimator'
-import { Proof, KilledIdeas, SourceLinks, repo, source, figma } from './Portfolio'
+import { springBench } from '../engine/springBench'
+import { Proof, KilledIdeas, PortfolioPDF, SourceLinks, repo, source, figma } from './Portfolio'
 import { ResearchCredit } from './ResearchCredit'
 
 // Replay the same one-dimensional input as the overshoot regression check.
@@ -80,6 +81,38 @@ function MotionPlot() {
   )
 }
 
+function ShiftBench() {
+  const first = springBench[0].ms
+  const last = springBench.at(-1)!.ms
+  return (
+    <figure className="shift-bench">
+      <div className="bench-head">
+        <span>Label shift</span>
+        <strong>
+          {first} → {last} ms
+        </strong>
+      </div>
+      <ol aria-label="Eight simulator moves in order">
+        {springBench.map(({ k, ms }) => (
+          <li key={k} aria-label={`Starting stiffness ${k}, label shift ${ms} milliseconds`}>
+            <b>{ms}</b>
+            <i style={{ height: `${(ms / first) * 70}%` }} />
+            <span>{k}</span>
+          </li>
+        ))}
+      </ol>
+      <div className="bench-axis">Stiffness (k) at the start of each move</div>
+      <figcaption>
+        <span>720 × 420 px · 45 ms latency · c = 18 · m = 1 · Magnetic targets on</span>
+        The simulator measures cursor delay. Human reaction time is outside this test.
+        <div className="proof-links">
+          <Proof href={source + 'tests/spring-demo.test.ts'}>Check the measurements</Proof>
+        </div>
+      </figcaption>
+    </figure>
+  )
+}
+
 function CaseStudy() {
   return (
     <div className="case">
@@ -119,6 +152,7 @@ function CaseStudy() {
                 Figma .fig
               </Proof>
             </div>
+            <PortfolioPDF href="../portfolio.pdf" />
           </div>
           <MotionPlot />
         </div>
@@ -154,6 +188,7 @@ function CaseStudy() {
               stiffness rises from 60 to 280. Label shift measures the time from modeled intent to first
               visible arrival.
             </p>
+            <ShiftBench />
             <p>
               In <b>Raw vs Elastic</b>, you control the cursor. Select the mint target for 15 seconds
               with direct control and 15 with spring feedback. Both rounds use the same target sequence
@@ -207,24 +242,57 @@ function CaseStudy() {
             <SourceLinks />
           </div>
         </section>
-        <section>
+        <section className="related-decisions">
           <h2>
-            <span>06</span>First usability session
+            <span>06</span>When input is ambiguous
           </h2>
           <div>
             <p>
-              <b>No participant results yet.</b> The bench checks show how the software behaves. I still
-              need to learn when someone trusts a selection and whether they can rest without losing
-              their place.
+              <Proof href="https://github.com/davidtphung/lantern-choir/blob/main/DESIGN.md">
+                Lantern Choir
+              </Proof>{' '}
+              lets players match a pitch by humming or using the keyboard. A short tap leaves progress
+              unchanged. I let players hold a note longer to change the sound without earning extra
+              points.
             </p>
             <p>
-              With a volunteer’s permission, I would observe a selection, a pause and a recovery. I’d ask
-              when they knew the click worked and watch for an unintended repeat. The comparison offers a
-              local results file with optional feedback. Sharing requires separate permission.
+              <Proof href="https://github.com/davidtphung/siteline-map/blob/claw/README.md">
+                Siteline
+              </Proof>{' '}
+              uses the polygon someone draws to rank nearby places first. I mark states with missing well
+              data using hatching and a label so an empty map doesn’t suggest there are no wells.
+            </p>
+          </div>
+        </section>
+        <section id="usability">
+          <h2>
+            <span>07</span>Can you resume without an extra click?
+          </h2>
+          <div>
+            <p>
+              Try the task yourself or invite a volunteer. Ask for consent before you begin. Play the
+              same six notes twice, taking a break after the third note each time. What tells you that
+              your next note registered?
+            </p>
+            <p>
+              After each round, you can rate the difficulty and describe what happened. Between rounds,
+              change one setting. Raise damping from <b>8 to 18</b> or increase the target radius by{' '}
+              <b>40%</b>.
+            </p>
+            <p>
+              Compare median time per note, misses and error rate before and after the change on your
+              device. Ask permission before saving a volunteer’s results as a local JSON file and again
+              before sharing them.
+            </p>
+            <p>
+              <b>No participant results yet.</b> Practice can affect the second round, so a single
+              comparison can’t tell us which design works best.
             </p>
             <div className="proof-links">
+              <a className="case-cta" href="../usability/">
+                Run a usability session <ArrowRight size={16} />
+              </a>
               <Proof href={source + 'docs/study/README.md'}>Session guide</Proof>
-              <Proof href={source + 'docs/study/results.csv'}>Observation template</Proof>
             </div>
           </div>
         </section>

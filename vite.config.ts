@@ -26,7 +26,7 @@ export default defineConfig({
   base: './',
   build: {
     assetsInlineLimit: 0,
-    rollupOptions: { input: ['index.html', 'case-study/index.html'] },
+    rollupOptions: { input: ['index.html', 'case-study/index.html', 'usability/index.html'] },
   },
   define: {
     'import.meta.env.PAGES_HOST': JSON.stringify(host),

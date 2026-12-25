@@ -44,6 +44,18 @@ try {
       await page.goto('http://' + host + '/case-study/?via=portfolio#evidence', { waitUntil: 'commit' })
       await page.waitForURL('https://' + host + '/case-study/?via=portfolio#evidence')
       await page.locator('article h1').waitFor({ timeout: 8000 })
+      const pdf = page.getByRole('link', { name: 'View one-page portfolio' })
+      assert.equal(
+        await pdf.evaluate((el: HTMLAnchorElement) => el.href),
+        'https://' + host + '/portfolio.pdf',
+      )
+      const study = 'https://' + host + '/usability/'
+      await page.getByRole('link', { name: 'Run a usability session' }).click()
+      await page.waitForURL(study)
+      assert.ok(await button('Continue').isDisabled())
+      await page.goto('http://' + host + '/usability/?session=1', { waitUntil: 'commit' })
+      await page.waitForURL(study + '?session=1')
+      await button('Self-test').waitFor()
     }
     assert.deepEqual(errors, [])
     await page.close()

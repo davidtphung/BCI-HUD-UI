@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Runtime } from '../src/engine/Runtime'
+import { springBench } from '../src/engine/springBench'
 import { Playback } from '../src/adapters/SignalAdapter'
 
 function lab(width = 720) {
@@ -9,6 +10,26 @@ function lab(width = 720) {
   r.opts.sound = false
   return r
 }
+
+test('the published 720 × 420 chart pairs stiffness at onset with measured label shift', () => {
+  const r = lab()
+  r.startDemo(0)
+  const { view } = r.demo!
+  assert.equal(view.opts.c, 18)
+  assert.equal(view.opts.m, 1)
+  assert.equal(view.magnetic, true)
+  assert.equal(view.sim.settings.latency, 45)
+  const stiffness = new Map<number, number>()
+  for (let t = 0; t <= 10000; t += 5) {
+    r.advance(t)
+    if (view.engine.onset === t) stiffness.set(t, view.opts.k)
+  }
+  const samples = view.run.events.map((event) => ({
+    k: stiffness.get(event.intent_onset_ms),
+    ms: event.visual_arrival_ms! - event.intent_onset_ms,
+  }))
+  assert.deepEqual(samples, springBench)
+})
 
 test('the ten-second sweep reports actual step arrivals from k = 60 through k = 280', () => {
   const r = lab()
