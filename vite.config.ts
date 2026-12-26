@@ -31,6 +31,7 @@ export default defineConfig({
         'index.html',
         'case-study/index.html',
         'usability/index.html',
+        'preview/index.html',
         'return/index.html',
         'return/play/index.html',
       ],
@@ -45,6 +46,25 @@ export default defineConfig({
     {
       name: 'pages-content-security-policy',
       apply: 'build',
+      // Preserve old shared links without publishing the source documents on Pages.
+      generateBundle() {
+        const bookmarks = {
+          'portfolio.pdf': '/preview/?file=portfolio',
+          'return/Return.fig': '/preview/?file=return',
+          'return/Return-Case-Study.pdf': '/preview/?file=case',
+          'return/Return-Research.pdf': '/preview/?file=research',
+          'return/Return-Session.xlsx': '/preview/?file=session',
+          'return/Return.blend': '/return/?view=3d#product',
+          'return/Return-Studio.zip': '/return/#previews',
+        }
+        for (const [path, target] of Object.entries(bookmarks)) {
+          this.emitFile({
+            type: 'asset',
+            fileName: path + '/index.html',
+            source: `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'"><meta http-equiv="refresh" content="0;url=${target}"><title>Project preview</title><a href="${target}">Open preview</a></html>`,
+          })
+        }
+      },
       transformIndexHtml() {
         return [
           {

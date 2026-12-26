@@ -149,10 +149,10 @@ function CaseStudy() {
               </Proof>
               <Proof href={figma}>
                 <Figma size={16} />
-                Figma .fig
+                Figma preview
               </Proof>
             </div>
-            <PortfolioPDF href="../portfolio.pdf" />
+            <PortfolioPDF href="../preview/?file=portfolio" />
           </div>
           <MotionPlot />
         </div>

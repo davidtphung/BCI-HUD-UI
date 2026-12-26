@@ -1,84 +1,68 @@
-import { Archive, Box, Download, FileText, Figma, Microscope, Sheet } from 'lucide-react'
+import { ArrowUpRight, Box, FileText, Figma, Microscope, Play, Sheet } from 'lucide-react'
 
-const files = [
+const views = [
   [
-    'Return.fig',
+    '../preview/?file=return',
     Figma,
-    'Figma design file',
-    '15 slides, 46 components and 10 interaction studies',
-    'FIG',
-    '7.1 MB',
+    'Figma preview',
+    'Explore the interface, components and one-switch studies.',
+    '35 frames',
   ],
   [
-    'Return-Case-Study.pdf',
+    '../preview/?file=case',
     FileText,
     'Design case study',
-    'The gesture, the instrument and the tradeoffs in 15 slides',
-    'PDF',
-    '4.5 MB',
+    'Follow the gesture from first press to physical feedback.',
+    '15 slides',
   ],
   [
-    'Return-Research.pdf',
+    '../preview/?file=research',
     Microscope,
     'Research proposal',
-    'Seven pages of methods, study prompts and sources',
-    'PDF',
-    '2 MB',
+    'Read the rationale, facilitator protocol and measurement plan.',
+    '7 pages',
   ],
   [
-    'Return-Session.xlsx',
+    '../preview/?file=session',
     Sheet,
     'Session workbook',
-    'A blank score sheet for a future two-condition pilot',
-    'XLSX',
-    '12 KB',
+    'Inspect the blank session record and trial log.',
+    '2 sheets',
   ],
   [
-    'Return.blend',
+    './?view=3d#product',
     Box,
-    'Blender model',
-    'Editable product concept with packed fonts',
-    'BLEND',
-    '713 KB',
+    '3D model',
+    'Rotate the instrument and see how the parts fit together.',
+    '4 views',
   ],
   [
-    'Return-Studio.zip',
-    Archive,
-    'Complete project',
-    'Includes the offline prototype, source assets and test scripts',
-    'ZIP',
-    '24 MB',
+    './play/',
+    Play,
+    'Interactive prototype',
+    'Stage a note, play it and recover from a missed signal.',
+    'Live demo',
   ],
 ] as const
 
 export function Files() {
   return (
-    <section className="wrap content" id="downloads">
+    <section className="wrap content" id="previews">
       <div className="side">
-        <span className="section-label">03 &nbsp; / &nbsp; Project files</span>
-        <h2>Downloads</h2>
-        <p>
-          Import the design file into Figma with Inter and JetBrains Mono installed. The browser
-          prototype runs the live interactions.
-        </p>
+        <span className="section-label">03 &nbsp; / &nbsp; Design archive</span>
+        <h2>Project previews</h2>
+        <p>Browse the original design frames and research, or try the instrument in your browser.</p>
       </div>
       <div className="files">
-        {files.map(([file, Icon, name, detail, format, size]) => (
-          <a
-            key={file}
-            href={'./' + file}
-            download={file}
-            aria-label={'Download ' + name + ', ' + format + ', ' + size}
-          >
+        {views.map(([href, Icon, name, detail, count]) => (
+          <a key={href} href={href} aria-label={name}>
             <Icon className="file-icon" aria-hidden="true" />
             <div>
               <b>{name}</b>
               <span>{detail}</span>
             </div>
-            <small>
-              {format} · {size}
-            </small>
-            <Download aria-hidden="true" size={18} />
+            <small>{count}</small>
+            <ArrowUpRight aria-hidden="true" size={18} />
           </a>
         ))}
       </div>

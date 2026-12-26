@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   ArrowLeft,
@@ -31,7 +31,7 @@ function Header() {
       <nav aria-label="Return">
         <a href="#case-study">Case study</a>
         <a href="#research">Research</a>
-        <a href="#downloads">Downloads</a>
+        <a href="#previews">Previews</a>
       </nav>
       <a href="../" className="back">
         <ArrowLeft size={16} /> Telepathy Studio
@@ -95,12 +95,7 @@ function CaseStudy() {
           <div className="side">
             <span className="section-label">01 &nbsp; / &nbsp; Case study</span>
             <h2>Did my note land?</h2>
-            <a
-              className="inline"
-              href="./Return-Case-Study.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+            <a className="inline" href="../preview/?file=case" target="_blank" rel="noopener noreferrer">
               Read all 15 slides <ArrowUpRight size={17} />
             </a>
           </div>
@@ -158,6 +153,12 @@ function CaseStudy() {
 }
 
 function ReturnStudy() {
+  useEffect(() => {
+    if (location.hash === '#downloads') history.replaceState(null, '', '#previews')
+    if (['#product', '#previews', '#case-study', '#research'].includes(location.hash)) {
+      document.getElementById(location.hash.slice(1))?.scrollIntoView()
+    }
+  }, [])
   return (
     <>
       <Header />

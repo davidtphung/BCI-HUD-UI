@@ -4,7 +4,6 @@ import {
   ArrowRight,
   Code2,
   Cpu,
-  Download,
   FileText,
   Github,
   Figma,
@@ -22,8 +21,7 @@ import type { ReactNode } from 'react'
 
 export const repo = 'https://github.com/davidtphung/BCI-HUD-UI'
 export const source = repo + '/blob/claw/'
-export const figma =
-  'https://raw.githubusercontent.com/davidtphung/BCI-HUD-UI/claw/docs/design/Telepathy-Studio.fig'
+export const figma = '/preview/?file=studio'
 const engineering = 'Under the Hood & Deleted Ideas'
 const code = [
   [
@@ -111,10 +109,6 @@ export function PortfolioPDF({ href }: { href: string }) {
         <FileText size={17} aria-hidden="true" />
         View one-page portfolio
       </Proof>
-      <a href={href} download="David-T-Phung-Interaction-Design.pdf">
-        <Download size={16} aria-hidden="true" />
-        Download PDF
-      </a>
     </div>
   )
 }
@@ -131,7 +125,7 @@ export function Portfolio({
   return (
     <div className="proof">
       <div className="eyebrow">David T Phung &nbsp; / &nbsp; Selected work</div>
-      <PortfolioPDF href="./portfolio.pdf" />
+      <PortfolioPDF href="./preview/?file=portfolio" />
       <ol>
         <li>
           <div className="project-id">
