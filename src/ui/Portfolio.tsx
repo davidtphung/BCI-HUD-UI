@@ -1,5 +1,6 @@
 import {
   ArrowUpRight,
+  AudioLines,
   ArrowRight,
   Code2,
   Cpu,
@@ -71,6 +72,9 @@ export function IdentityBar({ open }: { open: (p: Panel) => void }) {
             <PanelsTopLeft />
             Portfolio
           </button>
+          <a className="return-study" href="./return/">
+            <AudioLines aria-hidden="true" /> Return
+          </a>
           <button aria-label={engineering} aria-haspopup="dialog" onClick={() => open(engineering)}>
             <Code2 />
             <span>
@@ -145,6 +149,7 @@ export function Portfolio({
               <ArrowRight size={15} />
             </button>
             <Proof href="./case-study/">Case study</Proof>
+            <Proof href="./return/">Return · One-switch instrument</Proof>
             <Proof href="./usability/">Run a usability session</Proof>
             <button onClick={engineeringPanel}>
               Physics &amp; shaders

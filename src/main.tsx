@@ -583,6 +583,19 @@ function App() {
             {r.frame.source === 'Ganglion' ? ' · ' + r.detector.status : ''}
           </p>
         )}
+        {daily && scene === 0 && (
+          <section className="study-links" aria-label="Return music study">
+            <AudioLines aria-hidden="true" />
+            <div>
+              <h2>Return · A one-switch instrument</h2>
+              <p>Play a chime and explore what happens when its contact report goes missing.</p>
+            </div>
+            <a href="./return/play/" target="_blank" rel="noopener noreferrer">
+              Play Return <ArrowUpRight />
+            </a>
+            <a href="./return/">Explore the design</a>
+          </section>
+        )}
         {lab && !demo && !comparison && !active && (
           <section className="study-links" aria-label="Portfolio and usability testing">
             <Music2 aria-hidden="true" />

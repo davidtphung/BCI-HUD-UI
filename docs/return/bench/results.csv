@@ -1,0 +1,21 @@
+scenario,touch_enabled,final_state,strike_requests,matched_contacts,tap_requests,timeouts,result
+Stage silently,yes,staged,0,0,0,0,PASS
+Cancel before send,yes,ready,0,0,0,0,PASS
+Park discards choice and blocks new choices,yes,ready,0,0,0,0,PASS
+Change C to E before send,yes,waiting,1,0,0,0,PASS
+No feedback on send alone,yes,waiting,1,0,0,0,PASS
+Touch defaults off,no,ready,1,1,0,0,PASS
+Contact at 799 ms,yes,ready,1,1,1,0,PASS
+Contact at 800 ms without timer,yes,fault,1,0,0,1,PASS
+Contact at 801 ms without timer,yes,fault,1,0,0,1,PASS
+Wrong key then silence,yes,fault,1,0,0,1,PASS
+Wrong ID then silence,yes,fault,1,0,0,1,PASS
+Wrong key then timely correct match,yes,ready,1,1,1,0,PASS
+Duplicate contact yields one tap,yes,ready,1,1,1,0,PASS
+No queued strike during wait,yes,ready,1,1,1,0,PASS
+Timeout locks play until reset,yes,fault,1,0,0,1,PASS
+Reset during wait cannot clear pending,yes,ready,1,1,1,0,PASS
+Cancel cannot retract issued note,yes,ready,1,1,1,0,PASS
+Park during wait suppresses touch,yes,parked,1,1,0,0,PASS
+Reset permits fresh ID only,yes,ready,2,1,1,1,PASS
+Old same-key contact after reset,yes,fault,2,0,0,2,PASS

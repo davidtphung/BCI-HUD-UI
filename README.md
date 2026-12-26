@@ -6,6 +6,14 @@ A playable design study of what happens between intention, feedback and selectio
 
 [![Telepathy Studio in Spring Lab. A mint target, a spring reticle and the Raw vs Elastic test.](docs/iterations/designer-lab.png)](https://linked.davidtphung.com/)
 
+## Return
+
+[Explore Return in 3D](https://linked.davidtphung.com/return/) · [Play the prototype](https://linked.davidtphung.com/return/play/) · [Case study, research and Figma](https://linked.davidtphung.com/return/#downloads)
+
+Choose C, E or G and press Space to play. Enable **Lose next receipt** to hear how a note can sound without confirmation. Reset never repeats a strike. For single-switch input, turn on scanning and use Space to stage and confirm. The browser simulates impact and contact. It never reads brain signals or controls a physical striker. [Reading guide](docs/return/Reading-guide.md) · [Independent controller checks](docs/return/bench/README.md)
+
+Run `npm run test:return` with the site running at the root specified by `TEST_URL`. The browser checks use a simulated vibration API. No participant or hardware outcomes are included.
+
 ## Portfolio and usability test
 
 [View the one-page portfolio](https://linked.davidtphung.com/portfolio.pdf) · [Run a usability session](https://linked.davidtphung.com/usability/) · [Facilitator guide](docs/study/README.md)

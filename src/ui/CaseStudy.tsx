@@ -296,6 +296,23 @@ function CaseStudy() {
             </div>
           </div>
         </section>
+        <section>
+          <h2>
+            <span>08</span>What happens after the click?
+          </h2>
+          <div>
+            <p>
+              In Return, a single switch can play three chimes. A note can sound even when the instrument
+              cannot confirm the strike. Try that fault, then explore how the touch cue works in the 3D
+              concept.
+            </p>
+            <div className="proof-links">
+              <a className="case-cta" href="../return/">
+                Explore Return <ArrowRight size={16} />
+              </a>
+            </div>
+          </div>
+        </section>
         <p className="disclosure">
           Independent design exploration by David T Phung. No affiliation with Neuralink. For simulation
           and prototyping only.

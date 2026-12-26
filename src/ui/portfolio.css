@@ -987,3 +987,24 @@
     padding: 16px;
   }
 }
+.identity-links a.return-study {
+  color: #82f6dc;
+}
+.identity-links a.return-study:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (min-width: 801px) and (max-width: 1020px) {
+  .identity-links {
+    gap: 14px;
+  }
+  .identity .long-label,
+  .identity .byline span {
+    display: none;
+  }
+}
+@media (max-width: 435px) {
+  .identity-links :is(button, a) svg:first-child {
+    display: none;
+  }
+}
