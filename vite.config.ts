@@ -18,7 +18,7 @@ const policy = [
   "font-src 'self'",
   "img-src 'self'",
   "connect-src 'self' ws://localhost:8765",
-  'media-src blob:',
+  "media-src 'self' blob:",
   "worker-src 'none'",
 ].join('; ')
 
@@ -32,6 +32,7 @@ export default defineConfig({
         'case-study/index.html',
         'usability/index.html',
         'preview/index.html',
+        'videos/index.html',
         'return/index.html',
         'return/play/index.html',
       ],

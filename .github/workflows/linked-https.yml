@@ -8,6 +8,7 @@ on:
         tests/live-https.mjs,
         tests/published-files.mjs,
         tests/check-browser.sh,
+        tests/videos.mjs,
         tests/secure-context.mjs,
       ]
 permissions:
@@ -39,6 +40,13 @@ jobs:
       - name: Install the pinned test dependencies
         id: deps
         run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Stream all videos and check timed captions
+        run: |
+          node tests/videos.mjs 2>&1 | tee playback.log || {
+            echo "::error title=Playback::$(tail -15 playback.log | tr '\n' ' ')"
+            exit 1
+          }
+          echo "::notice title=Playback::$(tail -1 playback.log)"
       - name: Check secure browser contexts and former download links
         run: node tests/secure-context.mjs
       - name: Test 3D, play, recovery and project previews

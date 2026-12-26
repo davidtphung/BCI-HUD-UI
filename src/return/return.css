@@ -946,3 +946,24 @@ footer a {
     transition: none !important;
   }
 }
+@media (max-width: 960px) {
+  header {
+    gap: 12px;
+  }
+  nav {
+    gap: 13px;
+  }
+}
+@media (max-width: 750px) {
+  header {
+    gap: 0;
+  }
+  nav {
+    gap: 7px;
+  }
+}
+@media (max-width: 360px) {
+  nav {
+    font-size: 12px;
+  }
+}

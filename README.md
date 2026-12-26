@@ -6,6 +6,10 @@ A playable design study of what happens between intention, feedback and selectio
 
 [![Telepathy Studio in Spring Lab. A mint target, a spring reticle and the Raw vs Elastic test.](docs/iterations/designer-lab.png)](https://linked.davidtphung.com/)
 
+## Interaction films
+
+[Watch seven captioned walkthroughs](https://linked.davidtphung.com/videos/). The films show scripted simulator runs, including an intentional baseline miss, and an accelerated product rotation. Each clip links to its interactive tool. Run `node tests/videos.mjs` with `TEST_URL` pointing to a server supporting range requests to verify playback, seeking and caption tracks.
+
 ## Return
 
 [Explore Return in 3D](https://linked.davidtphung.com/return/?view=3d#product) · [Play the prototype](https://linked.davidtphung.com/return/play/) · [Case study, research and Figma](https://linked.davidtphung.com/return/#previews)

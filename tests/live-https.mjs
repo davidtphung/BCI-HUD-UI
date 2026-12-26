@@ -11,6 +11,7 @@ const pages = [
   '/',
   '/case-study/',
   '/usability/',
+  '/videos/',
   '/return/',
   '/return/play/',
   '/preview/',
@@ -88,7 +89,7 @@ for (const path of pages.concat(assets)) {
   const query = path === '/return/' ? '?view=3d' : ''
   await check('HTTP redirect ' + path, async () => {
     const response = await fetch('http://' + domain + path + query, {
-      method: 'HEAD',
+      method: 'GET',
       redirect: 'manual',
       signal: AbortSignal.timeout(12000),
     })

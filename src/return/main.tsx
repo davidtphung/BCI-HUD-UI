@@ -32,6 +32,7 @@ function Header() {
         <a href="#case-study">Case study</a>
         <a href="#research">Research</a>
         <a href="#previews">Previews</a>
+        <a href="../videos/#model">Videos</a>
       </nav>
       <a href="../" className="back">
         <ArrowLeft size={16} /> Telepathy Studio
