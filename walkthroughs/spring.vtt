@@ -1,0 +1,16 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.000
+Start the guided spring demo.
+
+00:00:04.000 --> 00:00:07.000
+Watch the reticle trail the input at low stiffness.
+
+00:00:07.000 --> 00:00:11.000
+The spring stiffens. Compare the two traces.
+
+00:00:11.000 --> 00:00:14.000
+Look for the change in label shift as the cursor settles.
+
+00:00:14.000 --> 00:00:17.200
+The demo ends and restores the original controls.
