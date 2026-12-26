@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises'
-import { resolveCname } from 'node:dns/promises'
+import { resolveCname, resolve4, resolve6, resolveNs, resolveCaa } from 'node:dns/promises'
 import { get } from 'node:https'
 import { once } from 'node:events'
 import assert from 'node:assert/strict'
@@ -18,31 +18,45 @@ const assets = [
   '/return/Return.blend',
   '/return/Return-Studio.zip',
 ]
-const errors = []
+function note(label, ...values) {
+  const message = values.join(' ').replaceAll('%', '%25').replaceAll('\r', '%0D').replaceAll('\n', '%0A')
+  console.log('::notice title=' + label + '::' + message)
+}
+const errors = [],
+  passes = []
 const check = async (label, task) => {
   try {
     await task()
+    passes.push(label)
     console.log('PASS', label)
   } catch (e) {
     errors.push(label)
-    console.log('FAIL', label, e.cause?.code ?? e.code ?? '', e.message)
+    if (errors.length <= 3)
+      note(
+        'Request failed',
+        label,
+        e.cause?.code ?? e.code ?? '',
+        e.cause?.message ?? e.message.slice(0, 200),
+      )
   }
 }
-console.log('CNAME', await resolveCname(domain).catch((e) => e.code))
+const zone = 'davidtphung.com'
+for (const [type, query] of [
+  ['NS', resolveNs(zone)],
+  ['CNAME', resolveCname(domain)],
+  ['A', resolve4(domain)],
+  ['AAAA', resolve6(domain)],
+  ['CAA for parent', resolveCaa(zone)],
+]) {
+  query.then((values) => note(type, JSON.stringify(values))).catch((e) => note(type, e.code))
+}
 await check('Certificate', async () => {
   const [res] = await once(
     get(origin, { method: 'HEAD', signal: AbortSignal.timeout(15000) }),
     'response',
   )
   const certificate = res.socket.getPeerCertificate()
-  console.log(
-    'TLS',
-    res.socket.getProtocol(),
-    'issuer',
-    certificate.issuer.CN,
-    'expiry',
-    certificate.valid_to,
-  )
+  note('TLS', res.socket.getProtocol(), 'issuer', certificate.issuer.CN, 'expiry', certificate.valid_to)
   res.resume()
   assert.equal(res.socket.authorized, true)
 })
@@ -50,7 +64,7 @@ for (const path of pages.concat(assets)) {
   const url = origin + path
   await check('HTTPS ' + path, async () => {
     const response = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(60000) })
-    assert.equal(response.status, 200)
+    assert.equal(response.status, 200, 'HTTPS status ' + response.status)
     const data = Buffer.from(await response.arrayBuffer())
     if (pages.includes(path)) {
       assert.match(data.toString(), /Content-Security-Policy/i)
@@ -67,11 +81,16 @@ for (const path of pages.concat(assets)) {
       signal: AbortSignal.timeout(12000),
     })
     console.log('HTTP status', response.status)
-    assert.ok([301, 302, 307, 308].includes(response.status), 'Missing server redirect')
+    assert.ok(
+      [301, 302, 307, 308].includes(response.status),
+      'HTTP ' + response.status + ' without server redirect',
+    )
     assert.equal(response.headers.get('location'), url + query)
   })
 }
+note('Passed checks', passes.join(' | ') || 'None')
 if (errors.length) {
+  note('Failed checks', errors.join(' | '))
   console.log('Unverified or failed checks', errors)
   process.exitCode = 1
 }

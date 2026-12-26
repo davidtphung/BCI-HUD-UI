@@ -13,10 +13,10 @@ jobs:
       TEST_URL: https://linked.davidtphung.com/
       CHROMIUM_PATH: /usr/bin/google-chrome
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
       - name: Validate public HTTPS, redirects and static files
@@ -26,7 +26,13 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Test 3D, play, recovery and all six downloads
         if: always()
-        run: npm run test:return
+        run: |
+          set -o pipefail
+          npm run test:return 2>&1 | tee return-test.log || {
+            reason=$(grep -Em1 'Error|Timeout|net::|FAILED|assertion' return-test.log || echo 'See the test log')
+            echo "::notice title=Browser result::${reason:0:180}"
+            exit 1
+          }
       - name: Test main simulator
         if: always()
         run: npm run test:browser
