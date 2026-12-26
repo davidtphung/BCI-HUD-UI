@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;; script-src &#39;self&#39; &#39;wasm-unsafe-eval&#39; &#39;sha256-zOpqfEcgj6JcUS2q9RrIGDK8nGKho2yvfx7t+ALXeXg=&#39;; style-src &#39;self&#39;; font-src &#39;self&#39;; img-src &#39;self&#39;; connect-src &#39;self&#39; ws://localhost:8765; media-src blob:; worker-src &#39;none&#39;">
+    <script>if(location.protocol==="http:"&&location.host==="linked.davidtphung.com"){const url=new URL(location.href);url.protocol="https:";location.replace(url.href)}</script>
+
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Return · A switch instrument by David T Phung</title>
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#f7f7f3" />
+    <meta
+      name="description"
+      content="Play a simulated three-note instrument with a single switch. Explore how the sound, contact report and optional vibration work together."
+    />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+    <script type="module" crossorigin src="../../assets/index-JfYJp3D8.js"></script>
+    <link rel="modulepreload" crossorigin href="../../assets/index-B2hdqa5x.js">
+    <link rel="stylesheet" crossorigin href="../../assets/index-CLYU-2Mz.css">
+    <link rel="stylesheet" crossorigin href="../../assets/index-BTADAjXN.css">
+  </head>
+  <body>
+    <header>
+      <a href="../../" class="brand" aria-label="NLT143 RESEARCH · Telepathy Studio"
+        ><svg viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M3 12v8m6-14v20m7-24v28m7-24v20m6-14v8" /></svg
+        >NLT143 RESEARCH</a
+      >
+      <div class="by">
+        <a href="../" class="overview" aria-label="Return overview"
+          ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7" /></svg
+          ><b class="wide">Return overview</b><b class="narrow">Overview</b></a
+        ><span>David T Phung</span
+        ><a href="https://x.com/davidtphung" target="_blank" rel="noopener noreferrer"
+          >@davidtphung <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 12L12 2M3 2h9v9" /></svg
+        ></a>
+      </div>
+    </header>
+    <main>
+      <noscript>Enable JavaScript to play this instrument.</noscript>
+      <div class="lead">
+        <div class="left">
+          <h1>Return<span>.</span></h1>
+          <p>
+            Play a chime with one switch. An optional touch cue waits for a simulated contact report.
+          </p>
+        </div>
+        <span class="tag">Hardware simulation</span>
+      </div>
+      <div class="surface">
+        <section class="instrument" aria-label="Three chime instrument" id="device">
+          <div class="toolbar">
+            <span id="mode" class="micro">Ready</span>
+            <div class="tools">
+              <button id="sound" aria-pressed="true">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 9h4l5-4v14l-5-4H4Z" />
+                  <path id="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12" /></svg
+                ><span>Sound on</span>
+              </button>
+              <button id="park">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M8 6v12M16 6v12" stroke-width="3" /></svg
+                ><span>Park</span> <kbd>Esc</kbd>
+              </button>
+            </div>
+          </div>
+          <div class="rack">
+            <button class="chime" id="C4" aria-label="Stage C4" aria-pressed="false">
+              <span class="well"
+                ><span class="bar"
+                  ><i class="pin"></i><i class="badge"></i><i class="pin"></i></span></span
+              ><span class="chime-name">C4</span><small>262 Hz</small></button
+            ><button class="chime" id="E4" aria-label="Stage E4" aria-pressed="false">
+              <span class="well"
+                ><span class="bar"
+                  ><i class="pin"></i><i class="badge"></i><i class="pin"></i></span></span
+              ><span class="chime-name">E4</span><small>330 Hz</small></button
+            ><button class="chime" id="G4" aria-label="Stage G4" aria-pressed="false">
+              <span class="well"
+                ><span class="bar"
+                  ><i class="pin"></i><i class="badge"></i><i class="pin"></i></span></span
+              ><span class="chime-name">G4</span><small>392 Hz</small>
+            </button>
+          </div>
+          <div class="actions">
+            <div role="status" aria-atomic="true">
+              <h2 id="prompt"></h2>
+              <p id="detail"></p>
+            </div>
+            <div class="tools">
+              <button id="cancel" class="cancel" hidden>Cancel</button
+              ><button id="play" class="primary" disabled>Play</button>
+            </div>
+          </div>
+        </section>
+        <section class="signal" aria-labelledby="signal-title">
+          <div class="signal-head">
+            <h2 id="signal-title">Signal path</h2>
+            <span class="id" id="request">NO REQUEST</span>
+          </div>
+          <ol class="steps">
+            <li>
+              <i>01</i>
+              <div>
+                <h3>Play request</h3>
+                <p>Press Play to send one strike.</p>
+              </div>
+              <span class="time">0 ms</span>
+            </li>
+            <li>
+              <i>02</i>
+              <div>
+                <h3>Simulated impact</h3>
+                <p>The chime sounds if audio is on.</p>
+              </div>
+              <span class="time">180 ms</span>
+            </li>
+            <li>
+              <i>03</i>
+              <div>
+                <h3>Contact receipt</h3>
+                <p>Match the note and request ID.</p>
+              </div>
+              <span class="time">240 ms</span>
+            </li>
+            <li>
+              <i>04</i>
+              <div>
+                <h3>Touch cue</h3>
+                <p>Optional vibration on this device.</p>
+              </div>
+              <span class="time">—</span>
+            </li>
+          </ol>
+          <div class="fault" id="fault">
+            <button class="row" id="drop" role="switch" aria-checked="false">
+              <span
+                >Lose next receipt<span class="hint">Simulate a strike with no sensor reply.</span></span
+              ><i class="toggle"></i>
+            </button>
+          </div>
+        </section>
+      </div>
+      <section class="prefs" aria-label="Interaction settings">
+        <div class="pref">
+          <button id="guide" class="row" role="switch" aria-checked="true">
+            <span
+              >Pattern guide <strong id="next">· Try C4</strong
+              ><span class="hint" id="guide-tip"
+                >Suggest C → E → G after each receipt. You choose every note.</span
+              ></span
+            ><i class="toggle"></i>
+          </button>
+        </div>
+        <div class="pref">
+          <button id="touch" class="row" role="switch" aria-checked="false">
+            <span
+              >Touch cue<span class="hint" id="touch-tip"
+                >Request a 35 ms vibration after the contact receipt.</span
+              ></span
+            ><i class="toggle"></i>
+          </button>
+        </div>
+        <div class="pref">
+          <button id="scan" class="row" role="switch" aria-checked="false">
+            <span
+              >One-switch scan<span class="hint"
+                >Space chooses the highlighted item. Focus moves every 1.5 seconds.</span
+              ></span
+            ><i class="toggle"></i>
+          </button>
+        </div>
+      </section>
+      <details id="log">
+        <summary>Event log <span id="count"></span></summary>
+        <div class="trace-head">
+          Elapsed browser time in ms, newest first. The signal path shows programmed times. Up to 100
+          events stay in this tab.
+        </div>
+        <ol id="events"></ol>
+      </details>
+      <details>
+        <summary>How to play with a keyboard or switch</summary>
+        <div class="instructions">
+          <p>
+            Press C, E or G to stage a note silently. Press Space to send one strike. Esc parks the
+            instrument and clears a staged note. After sending, Park takes effect when the sensor check
+            ends. A strike already sent cannot be recalled.
+          </p>
+          <p>
+            For one switch, turn on scan. Each Space press chooses the item outlined in lavender. First
+            choose a note or Park. Then choose Play, Cancel or Park. Two missed confirmation cycles park
+            the instrument. Space resumes from Park. Tab pauses scanning to let you navigate controls.
+            Use the scan switch to start again.
+          </p>
+          <p>
+            To simulate a lost response, turn on Lose next receipt and play a note. The instrument locks
+            after 800 ms. Check what happened before choosing Check &amp; reset. Reset sends nothing.
+            With scanning active, wait for reset to be highlighted, then press Space.
+          </p>
+          <p>
+            A strike is scheduled 180 ms after Play. Its simulated receipt is due at 240 ms. A receipt
+            must match the note and request number before the 800 ms deadline. Only a match advances the
+            optional guide to the next note in a fixed C → E → G → C cycle.
+          </p>
+          <p>
+            A press represents a deliberate input event. The simulation starts with that input and models
+            a striker and its contact sensor. No neural recording is used. A real browser vibration
+            request depends on device support. This page cannot verify whether you felt it.
+          </p>
+        </div>
+      </details>
+    </main>
+    <footer>
+      <span
+        >Independent concept by David T Phung · Simulated intent and hardware · No brain data
+        collected</span
+      ><span class="eyebrow">Telepathy Studio &nbsp; / &nbsp; 01</span>
+    </footer>
+  </body>
+</html>
