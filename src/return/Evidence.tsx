@@ -45,7 +45,7 @@ export function Evidence() {
       <div className="side">
         <span className="section-label">02 &nbsp; / &nbsp; Research</span>
         <h2>Can a player trust the tap?</h2>
-        <a className="inline" href="./Return-Research.pdf" target="_blank" rel="noopener noreferrer">
+        <a className="inline" href="../preview/?file=research" target="_blank" rel="noopener noreferrer">
           Read the proposal <ArrowUpRight size={17} />
         </a>
       </div>

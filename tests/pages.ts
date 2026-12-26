@@ -47,7 +47,7 @@ try {
       const pdf = page.getByRole('link', { name: 'View one-page portfolio' })
       assert.equal(
         await pdf.evaluate((el: HTMLAnchorElement) => el.href),
-        'https://' + host + '/portfolio.pdf',
+        'https://' + host + '/preview/?file=portfolio',
       )
       const study = 'https://' + host + '/usability/'
       await page.getByRole('link', { name: 'Run a usability session' }).click()

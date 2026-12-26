@@ -8,6 +8,7 @@ on:
         tests/live-https.mjs,
         tests/published-files.mjs,
         tests/check-browser.sh,
+        tests/secure-context.mjs,
       ]
 permissions:
   contents: read
@@ -38,7 +39,10 @@ jobs:
       - name: Install the pinned test dependencies
         id: deps
         run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Test 3D, play, recovery and all six downloads
+      - name: Check secure browser contexts and former download links
+        run: node tests/secure-context.mjs
+      - name: Test 3D, play, recovery and project previews
+        if: "!cancelled() && steps.deps.outcome == 'success'"
         run: bash tests/check-browser.sh return
       - name: Test main simulator
         if: "!cancelled() && steps.deps.outcome == 'success'"

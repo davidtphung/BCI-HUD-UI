@@ -606,9 +606,9 @@ function App() {
             <a href="./usability/" target="_blank" rel="noopener noreferrer">
               Start usability test <ArrowUpRight />
             </a>
-            <a href="./portfolio.pdf" target="_blank" rel="noopener noreferrer">
+            <a href="./preview/?file=portfolio" target="_blank" rel="noopener noreferrer">
               <FileText />
-              Portfolio PDF
+              View portfolio
             </a>
           </section>
         )}

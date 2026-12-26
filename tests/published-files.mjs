@@ -11,10 +11,10 @@ const queue = (await readdir(root, { recursive: true, withFileTypes: true }))
   .filter((path) => !path.startsWith('/.') && path !== '/CNAME')
 const total = queue.length
 const failures = []
-let trusted = 0,
-  references = 0
+let trusted = 0
 const checks = {}
 async function validate(path) {
+  assert.doesNotMatch(path, /\.(fig|zip|xlsx|pdf|blend)$/i)
   const expected = await readFile(resolve(root, '.' + path))
   const page = path.endsWith('/index.html')
   const url = 'https://' + host + (page ? path.slice(0, -10) : path)
@@ -38,21 +38,12 @@ await Promise.all(
     }
   }),
 )
-// The Spring Lab design file is served from GitHub, separately from Pages.
-const figma = 'docs/design/Telepathy-Studio.fig'
-const response = await fetch('https://raw.githubusercontent.com/davidtphung/BCI-HUD-UI/claw/' + figma, {
-  signal: AbortSignal.timeout(30000),
-})
-if (response.ok && Buffer.from(await response.arrayBuffer()).equals(await readFile(figma))) references++
-else failures.push(figma)
 console.log(
   '::notice title=Content integrity::' +
     total +
     ' Pages files checked. ' +
     trusted +
-    ' matched over HTTPS. Separate Telepathy Figma verified ' +
-    references +
-    '/1.',
+    ' matched over HTTPS. No original project files in the deployment.',
 )
 console.log('::notice title=Matching files in bytes::' + JSON.stringify(checks))
 if (failures.length) {

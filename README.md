@@ -8,15 +8,19 @@ A playable design study of what happens between intention, feedback and selectio
 
 ## Return
 
-[Explore Return in 3D](https://linked.davidtphung.com/return/) · [Play the prototype](https://linked.davidtphung.com/return/play/) · [Case study, research and Figma](https://linked.davidtphung.com/return/#downloads)
+[Explore Return in 3D](https://linked.davidtphung.com/return/?view=3d#product) · [Play the prototype](https://linked.davidtphung.com/return/play/) · [Case study, research and Figma](https://linked.davidtphung.com/return/#previews)
 
 Choose C, E or G and press Space to play. Enable **Lose next receipt** to hear how a note can sound without confirmation. Reset never repeats a strike. For single-switch input, turn on scanning and use Space to stage and confirm. The browser simulates impact and contact. It never reads brain signals or controls a physical striker. [Reading guide](docs/return/Reading-guide.md) · [Independent controller checks](docs/return/bench/README.md)
+
+[Return design preview](https://linked.davidtphung.com/preview/?file=return) · [Telepathy Studio design preview](https://linked.davidtphung.com/preview/?file=studio)
+
+The browser viewer uses static renders of the design frames, document pages and blank worksheet. It needs no Figma account or third-party embeds. The site publishes preview images instead of the original project files. Those originals are still available in this public repository. User-generated music and session exports remain local.
 
 Run `npm run test:return` with the site running at the root specified by `TEST_URL`. The browser checks use a simulated vibration API. No participant or hardware outcomes are included.
 
 ## Portfolio and usability test
 
-[View the one-page portfolio](https://linked.davidtphung.com/portfolio.pdf) · [Run a usability session](https://linked.davidtphung.com/usability/) · [Facilitator guide](docs/study/README.md)
+[View the one-page portfolio](https://linked.davidtphung.com/preview/?file=portfolio) · [Run a usability session](https://linked.davidtphung.com/usability/) · [Facilitator guide](docs/study/README.md)
 
 Test yourself or invite a consenting volunteer. Use a mouse, touch or keyboard to play the same six notes before and after a change to damping or target radius. The report shows acquisition times, misses, error rate, return from a break and optional feedback. Practice and fatigue can affect fixed-order comparisons. No participant results are published. The session stays in the current tab. With permission, download JSON or print the report to PDF. Use **Stop & clear** or **Clear session** to discard it.
 
@@ -73,7 +77,7 @@ Camera, board input and local file selection require a secure browser context su
 
 ## Portfolio and study materials
 
-[Case study](docs/case-study.md) · [Download the Figma file](https://github.com/davidtphung/BCI-HUD-UI/raw/refs/heads/claw/docs/design/Telepathy-Studio.fig) · [Design, personas and journeys](docs/design/README.md) · [Iterations](docs/iterations/README.md) · [Daily Life briefs](docs/briefs/README.md) · [Study kit](docs/study/README.md) · [Analysis notebook](analysis/session.ipynb) · [60-second script](docs/demo.md) · [Interview notes](docs/interview.md) · [Assumptions](docs/assumptions.md)
+[Case study](docs/case-study.md) · [Preview the Figma screens](https://linked.davidtphung.com/preview/?file=studio) · [Design, personas and journeys](docs/design/README.md) · [Iterations](docs/iterations/README.md) · [Daily Life briefs](docs/briefs/README.md) · [Study kit](docs/study/README.md) · [Analysis notebook](analysis/session.ipynb) · [60-second script](docs/demo.md) · [Interview notes](docs/interview.md) · [Assumptions](docs/assumptions.md)
 
 ## Browser tests and deployment
 

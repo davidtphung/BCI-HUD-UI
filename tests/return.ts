@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
 
 const root = process.env.TEST_URL ?? 'http://127.0.0.1:5173/'
@@ -59,20 +58,13 @@ try {
   await page.getByText('Contact matched', { exact: true }).waitFor()
   await page.locator('#research summary').click()
   assert.equal(await page.locator('#research details li a').count(), 8)
-  await page.getByRole('link', { name: 'Downloads', exact: true }).click()
-  const links = await page.locator('#downloads a[download]').all()
-  assert.equal(links.length, 6)
-  for (const link of links) {
-    const name = await link.getAttribute('download')
-    const [file] = await Promise.all([page.waitForEvent('download'), link.click()])
-    assert.equal(file.suggestedFilename(), name)
-    const [actual, expected] = await Promise.all([
-      readFile(await file.path()),
-      readFile('public/return/' + name),
-    ])
-    assert.ok(actual.equals(expected), name + ' must match release file')
-    await file.delete()
-  }
+  await page.getByRole('link', { name: 'Previews', exact: true }).click()
+  assert.equal(await page.locator('#previews .files a').count(), 6)
+  assert.equal(await page.locator('a[download]').count(), 0)
+  await page.getByRole('link', { name: '3D model', exact: true }).click()
+  await page.waitForURL(new URL('return/?view=3d#product', root).href)
+  await canvas.waitFor()
+  await page.goto(new URL('return/', root).href)
   await page.getByRole('link', { name: 'Play prototype' }).click()
   await page.waitForURL(new URL('return/play/', root).href)
   await page.getByRole('link', { name: 'Return overview' }).click()
@@ -94,7 +86,7 @@ try {
   assert.match((await page.locator('img.still').getAttribute('src')) ?? '', /components.webp$/)
   assert.deepEqual(errors, [])
   console.log(
-    'Return links, responsive views, 3D controls, stills fallback, research and six downloads passed.',
+    'Return links, responsive views, 3D controls, stills fallback, research and preview links passed.',
   )
 } finally {
   await browser.close()

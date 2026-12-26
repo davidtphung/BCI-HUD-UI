@@ -7,17 +7,21 @@ import assert from 'node:assert/strict'
 const domain = 'linked.davidtphung.com'
 const origin = 'https://' + domain
 assert.equal((await readFile('public/CNAME', 'utf8')).trim(), domain)
-const pages = ['/', '/case-study/', '/usability/', '/return/', '/return/play/']
-const assets = [
-  '/portfolio.pdf',
-  '/return/instrument.glb',
-  '/return/Return-Case-Study.pdf',
-  '/return/Return-Research.pdf',
-  '/return/Return-Session.xlsx',
-  '/return/Return.fig',
-  '/return/Return.blend',
-  '/return/Return-Studio.zip',
+const pages = [
+  '/',
+  '/case-study/',
+  '/usability/',
+  '/return/',
+  '/return/play/',
+  '/preview/',
+  '/preview/?file=return',
+  '/preview/?file=studio',
+  '/preview/?file=case',
+  '/preview/?file=research',
+  '/preview/?file=session',
+  '/preview/?file=portfolio',
 ]
+const assets = ['/return/instrument.glb', '/frames/studio-2.webp', '/frames/return-1.webp']
 function note(label, ...values) {
   const message = values.join(' ').replaceAll('%', '%25').replaceAll('\r', '%0D').replaceAll('\n', '%0A')
   console.log('::notice title=' + label + '::' + message)
@@ -56,7 +60,15 @@ await check('Certificate', async () => {
     'response',
   )
   const certificate = res.socket.getPeerCertificate()
-  note('TLS', res.socket.getProtocol(), 'issuer', certificate.issuer.CN, 'expiry', certificate.valid_to)
+  note(
+    'TLS',
+    res.socket.getProtocol(),
+    certificate.subjectaltname,
+    'issuer',
+    certificate.issuer.CN,
+    'expiry',
+    certificate.valid_to,
+  )
   res.resume()
   assert.equal(res.socket.authorized, true)
 })

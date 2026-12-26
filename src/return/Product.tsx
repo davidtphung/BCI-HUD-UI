@@ -12,7 +12,9 @@ const views = [
 type Controller = Awaited<ReturnType<typeof mountModel>>
 export function Product() {
   const [index, setIndex] = useState(0)
-  const [mode, setMode] = useState<'render' | 'loading' | 'interactive' | 'unavailable'>('render')
+  const [mode, setMode] = useState<'render' | 'loading' | 'interactive' | 'unavailable'>(() =>
+    new URLSearchParams(location.search).get('view') === '3d' ? 'loading' : 'render',
+  )
   const [key, name, description] = views[index]
   const host = useRef<HTMLDivElement>(null)
   const controller = useRef<Controller | null>(null)
@@ -49,7 +51,7 @@ export function Product() {
     if (mode === 'interactive') controller.current?.setView(key)
   }, [key, mode])
   return (
-    <figure aria-label="Product views" className="product">
+    <figure id="product" aria-label="Product views" className="product">
       <div className="model-stage" data-view={key}>
         {mode !== 'interactive' && (
           <img

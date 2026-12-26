@@ -1,0 +1,62 @@
+import { chromium } from 'playwright'
+import assert from 'node:assert/strict'
+const root = 'https://linked.davidtphung.com/'
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
+try {
+  const page = await browser.newPage()
+  const failures = []
+  page.on('request', (r) => {
+    if (r.url().startsWith('http:')) failures.push(r.url())
+  })
+  page.on('download', (d) => failures.push(d.suggestedFilename()))
+  page.on('console', (m) => {
+    if (/mixed content|content security policy/i.test(m.text())) failures.push(m.text())
+  })
+  const routes = [
+    '',
+    'case-study/',
+    'usability/',
+    'return/',
+    'return/play/',
+    'preview/?file=return',
+    'preview/?file=studio',
+  ]
+  for (const path of routes) {
+    const response = await page.goto(root + path)
+    assert.equal(response.status(), 200)
+    assert.equal(await page.evaluate(() => window.isSecureContext), true)
+    assert.match((await response.securityDetails()).protocol, /TLS 1\.[23]/)
+    assert.equal(await page.getByText(/Simulator only\. Camera/).count(), 0)
+  }
+  assert.deepEqual(failures, [])
+  console.log(
+    '::notice title=Secure context::All 7 routes opened with valid TLS, secure context and no mixed content.',
+  )
+  const links = {
+    'portfolio.pdf': 'preview/?file=portfolio',
+    'return/Return-Studio.zip': 'return/#previews',
+    'return/Return-Session.xlsx': 'preview/?file=session',
+    'return/Return.fig': 'preview/?file=return',
+    'return/Return-Research.pdf': 'preview/?file=research',
+    'return/Return-Case-Study.pdf': 'preview/?file=case',
+    'return/Return.blend': 'return/?view=3d#product',
+  }
+  for (const [file, target] of Object.entries(links)) {
+    try {
+      const r = await page.goto(root + file, { waitUntil: 'commit', timeout: 12000 })
+      assert.match(r.headers()['content-type'], /text\/html/)
+      await page.waitForURL(root + target, { timeout: 8000 })
+    } catch (e) {
+      failures.push(file + ' ' + e.message.slice(0, 150))
+    }
+  }
+  if (failures.length)
+    console.log('::error title=Unresolved links::' + failures.join(' | ').replaceAll('\n', ' '))
+  assert.deepEqual(failures, [])
+  console.log('::notice title=Legacy links::All seven original URLs open previews without a download.')
+} catch (e) {
+  console.log('::error title=Browser security::' + e.message.slice(0, 400).replaceAll('\n', ' '))
+  throw e
+} finally {
+  await browser.close()
+}
