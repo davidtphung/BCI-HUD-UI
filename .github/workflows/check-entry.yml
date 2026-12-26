@@ -1,0 +1,29 @@
+name: Check browser entry and HTTPS
+on:
+  push:
+    branches: [verify/linked-https]
+    paths: [.github/workflows/check-entry.yml, tests/browser-entry.mjs]
+permissions:
+  contents: read
+jobs:
+  first-visit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          ref: gh-pages
+          path: published
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Follow first visits in isolated Chrome contexts
+        run: node tests/browser-entry.mjs
+      - name: Require redirects before any page script runs
+        if: '!cancelled()'
+        run: node tests/live-https.mjs

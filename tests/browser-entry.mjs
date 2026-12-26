@@ -1,0 +1,72 @@
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import { chromium } from 'playwright'
+
+const host = 'linked.davidtphung.com'
+const plain = 'http://' + host
+const secure = 'https://' + host
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome' })
+const notice = (name, message) =>
+  console.log('::notice title=' + name + '::' + message.replaceAll('%', '%25').replaceAll('\n', ' '))
+try {
+  for (const [initial, js, path] of [
+    [secure, true, '/'],
+    [plain, true, '/'],
+    [plain, true, '/return/?view=3d#product'],
+    [plain, false, '/'],
+  ]) {
+    const page = await browser.newPage({ javaScriptEnabled: js, serviceWorkers: 'block' })
+    page.setDefaultTimeout(12000)
+    const chain = []
+    const untrusted = []
+    const issues = []
+    // Only allow a plain HTTP landing document if it matches the release exactly.
+    // Keep the response status and headers. Never execute an untrusted HTTP asset.
+    await page.route(plain + '/**', async (route) => {
+      const request = route.request()
+      if (!request.isNavigationRequest()) {
+        untrusted.push(request.resourceType())
+        return route.abort()
+      }
+      const response = await route.fetch({ maxRedirects: 0 })
+      if (response.status() === 200) {
+        const target = new URL(request.url()).pathname
+        assert.ok(['/', '/return/'].includes(target))
+        const expected = await readFile('published' + target + 'index.html')
+        if (!(await response.body()).equals(expected)) return route.abort()
+      } else if (response.headers().location !== request.url().replace('http:', 'https:'))
+        return route.abort()
+      await route.fulfill({ response })
+    })
+    page.on('response', (r) => {
+      if (r.request().isNavigationRequest()) chain.push(r.status() + ' ' + r.url())
+    })
+    page.on('console', (m) => {
+      if (/mixed content|content security policy/i.test(m.text())) issues.push(m.text().slice(0, 100))
+    })
+    await page.goto(initial + path, { waitUntil: 'commit' })
+    if (js) {
+      await page.waitForURL(secure + path)
+      await page.locator(path === '/' ? '.field' : '.product').waitFor()
+      assert.equal(await page.evaluate(() => window.isSecureContext), true)
+      assert.equal(await page.getByText(/Simulator only\. Camera/).count(), 0)
+    } else await page.waitForLoadState('domcontentloaded')
+    notice(
+      js ? 'Fresh Chrome' : 'Chrome with JavaScript off',
+      chain.join(' -> ') +
+        ' | final ' +
+        page.url() +
+        ' | insecure subresource attempts ' +
+        untrusted.length +
+        ' | security console messages ' +
+        issues.length,
+    )
+    if (js) assert.deepEqual(issues, [])
+    await page.close()
+  }
+} catch (e) {
+  notice('Entry error', e.message.slice(0, 400))
+  throw e
+} finally {
+  await browser.close()
+}
