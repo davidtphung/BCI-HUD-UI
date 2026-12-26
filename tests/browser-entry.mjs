@@ -10,6 +10,8 @@ const notice = (name, message) =>
   console.log('::notice title=' + name + '::' + message.replaceAll('%', '%25').replaceAll('\n', ' '))
 try {
   for (const [initial, js, path] of [
+    [secure, true, '/#atlas'],
+    [plain, true, '/#atlas'],
     [secure, true, '/'],
     [plain, true, '/'],
     [plain, true, '/return/?view=3d#product'],
@@ -17,6 +19,12 @@ try {
   ]) {
     const page = await browser.newPage({ javaScriptEnabled: js, serviceWorkers: 'block' })
     page.setDefaultTimeout(12000)
+    const session = await page.context().newCDPSession(page)
+    let state = 'unknown'
+    session.on('Security.visibleSecurityStateChanged', ({ visibleSecurityState }) => {
+      state = visibleSecurityState.securityState
+    })
+    await session.send('Security.enable')
     const chain = []
     const untrusted = []
     const issues = []
@@ -47,7 +55,8 @@ try {
     await page.goto(initial + path, { waitUntil: 'commit' })
     if (js) {
       await page.waitForURL(secure + path)
-      await page.locator(path === '/' ? '.field' : '.product').waitFor()
+      await page.locator(path.startsWith('/return/') ? '.product' : '.field').waitFor()
+      if (path === '/#atlas') await page.locator('.eras button[aria-pressed=true]').waitFor()
       assert.equal(await page.evaluate(() => window.isSecureContext), true)
       assert.equal(await page.getByText(/Simulator only\. Camera/).count(), 0)
     } else await page.waitForLoadState('domcontentloaded')
@@ -56,12 +65,17 @@ try {
       chain.join(' -> ') +
         ' | final ' +
         page.url() +
+        ' | Chrome security state ' +
+        state +
         ' | insecure subresource attempts ' +
         untrusted.length +
         ' | security console messages ' +
         issues.length,
     )
-    if (js) assert.deepEqual(issues, [])
+    if (js) {
+      assert.equal(state, 'secure')
+      assert.deepEqual(issues, [])
+    }
     await page.close()
   }
 } catch (e) {
