@@ -1,0 +1,38 @@
+name: Check published Return and HTTPS
+on:
+  push:
+    branches: [verify/linked-https]
+    paths: [.github/workflows/linked-https.yml, tests/live-https.mjs]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TEST_URL: https://linked.davidtphung.com/
+      CHROMIUM_PATH: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate public HTTPS, redirects and static files
+        run: node tests/live-https.mjs
+      - name: Install the pinned test dependencies
+        if: always()
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Test 3D, play, recovery and all six downloads
+        if: always()
+        run: npm run test:return
+      - name: Test main simulator
+        if: always()
+        run: npm run test:browser
+      - name: Test case study and portfolio
+        if: always()
+        run: npm run test:portfolio
+      - name: Test usability flow
+        if: always()
+        run: npm run test:usability
