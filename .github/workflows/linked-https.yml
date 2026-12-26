@@ -2,7 +2,7 @@ name: Check published Return and HTTPS
 on:
   push:
     branches: [verify/linked-https]
-    paths: [.github/workflows/linked-https.yml, tests/live-https.mjs]
+    paths: [.github/workflows/linked-https.yml, tests/live-https.mjs, tests/published-files.mjs]
 permissions:
   contents: read
 jobs:
@@ -19,13 +19,22 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 22
+      - uses: actions/checkout@v6
+        with:
+          ref: gh-pages
+          path: published
+          persist-credentials: false
+      - name: Compare domain responses with the published files
+        run: node tests/published-files.mjs
       - name: Validate public HTTPS, redirects and static files
+        id: secure
+        if: always()
         run: node tests/live-https.mjs
       - name: Install the pinned test dependencies
-        if: always()
+        if: always() && steps.secure.outcome == 'success'
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Test 3D, play, recovery and all six downloads
-        if: always()
+        if: always() && steps.secure.outcome == 'success'
         run: |
           set -o pipefail
           npm run test:return 2>&1 | tee return-test.log || {
@@ -34,11 +43,11 @@ jobs:
             exit 1
           }
       - name: Test main simulator
-        if: always()
+        if: always() && steps.secure.outcome == 'success'
         run: npm run test:browser
       - name: Test case study and portfolio
-        if: always()
+        if: always() && steps.secure.outcome == 'success'
         run: npm run test:portfolio
       - name: Test usability flow
-        if: always()
+        if: always() && steps.secure.outcome == 'success'
         run: npm run test:usability
