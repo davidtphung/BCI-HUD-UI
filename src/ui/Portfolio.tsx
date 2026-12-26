@@ -1,6 +1,7 @@
 import {
   ArrowUpRight,
   AudioLines,
+  Clapperboard,
   ArrowRight,
   Code2,
   Cpu,
@@ -72,6 +73,10 @@ export function IdentityBar({ open }: { open: (p: Panel) => void }) {
           </button>
           <a className="return-study" href="./return/">
             <AudioLines aria-hidden="true" /> Return
+          </a>
+          <a href="./videos/">
+            <Clapperboard aria-hidden="true" />
+            Videos
           </a>
           <button aria-label={engineering} aria-haspopup="dialog" onClick={() => open(engineering)}>
             <Code2 />

@@ -1,0 +1,19 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.000
+Stage C4 silently.
+
+00:00:02.000 --> 00:00:04.000
+[Chime] Play C4 and wait for matching contact.
+
+00:00:04.000 --> 00:00:07.000
+Stage E4 and suppress the next sensor report.
+
+00:00:07.000 --> 00:00:09.000
+[Chime] E4 sounds, but no report arrives. Play locks.
+
+00:00:09.000 --> 00:00:11.000
+Reset without repeating the note.
+
+00:00:11.000 --> 00:00:14.520
+[Chime] Choose G4 and confirm a new strike.
