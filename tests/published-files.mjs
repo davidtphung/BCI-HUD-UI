@@ -1,5 +1,4 @@
-// Check public delivery against the trusted gh-pages checkout. Never run code
-// from an insecure response. This test cannot stand in for the HTTPS check.
+// Verify HTTPS content independently of the HTTP redirect policy.
 import { readFile, readdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import assert from 'node:assert/strict'
@@ -13,27 +12,18 @@ const queue = (await readdir(root, { recursive: true, withFileTypes: true }))
 const total = queue.length
 const failures = []
 let trusted = 0,
-  clear = 0,
   references = 0
 const checks = {}
 async function validate(path) {
   const expected = await readFile(resolve(root, '.' + path))
   const page = path.endsWith('/index.html')
-  const url = 'http://' + host + (page ? path.slice(0, -10) : path)
+  const url = 'https://' + host + (page ? path.slice(0, -10) : path)
   const options = { redirect: 'manual', signal: AbortSignal.timeout(30000) }
-  let response = await fetch(url, options)
-  let secure = false
-  if ([301, 302, 307, 308].includes(response.status)) {
-    const target = url.replace('http:', 'https:')
-    assert.equal(response.headers.get('location'), target)
-    response = await fetch(target, options)
-    secure = true
-  }
+  const response = await fetch(url, options)
   assert.equal(response.status, 200)
   const bytes = Buffer.from(await response.arrayBuffer())
   assert.ok(bytes.equals(expected), 'File mismatch')
-  if (secure) trusted++
-  else clear++
+  trusted++
   if (page || path.startsWith('/return/') || path === '/portfolio.pdf') checks[path] = bytes.length
 }
 await Promise.all(
@@ -60,9 +50,7 @@ console.log(
     total +
     ' Pages files checked. ' +
     trusted +
-    ' via HTTPS redirect, ' +
-    clear +
-    ' via HTTP only. Separate Telepathy Figma verified ' +
+    ' matched over HTTPS. Separate Telepathy Figma verified ' +
     references +
     '/1.',
 )

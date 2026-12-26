@@ -2,7 +2,13 @@ name: Check published Return and HTTPS
 on:
   push:
     branches: [verify/linked-https]
-    paths: [.github/workflows/linked-https.yml, tests/live-https.mjs, tests/published-files.mjs]
+    paths:
+      [
+        .github/workflows/linked-https.yml,
+        tests/live-https.mjs,
+        tests/published-files.mjs,
+        tests/check-browser.sh,
+      ]
 permissions:
   contents: read
 jobs:
@@ -12,6 +18,9 @@ jobs:
     env:
       TEST_URL: https://linked.davidtphung.com/
       CHROMIUM_PATH: /usr/bin/google-chrome
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v6
         with:
@@ -24,30 +33,22 @@ jobs:
           ref: gh-pages
           path: published
           persist-credentials: false
-      - name: Compare domain responses with the published files
+      - name: Compare all HTTPS files with the published release
         run: node tests/published-files.mjs
-      - name: Validate public HTTPS, redirects and static files
-        id: secure
-        if: always()
-        run: node tests/live-https.mjs
       - name: Install the pinned test dependencies
-        if: always() && steps.secure.outcome == 'success'
+        id: deps
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Test 3D, play, recovery and all six downloads
-        if: always() && steps.secure.outcome == 'success'
-        run: |
-          set -o pipefail
-          npm run test:return 2>&1 | tee return-test.log || {
-            reason=$(grep -Em1 'Error|Timeout|net::|FAILED|assertion' return-test.log || echo 'See the test log')
-            echo "::notice title=Browser result::${reason:0:180}"
-            exit 1
-          }
+        run: bash tests/check-browser.sh return
       - name: Test main simulator
-        if: always() && steps.secure.outcome == 'success'
-        run: npm run test:browser
+        if: "!cancelled() && steps.deps.outcome == 'success'"
+        run: bash tests/check-browser.sh browser
       - name: Test case study and portfolio
-        if: always() && steps.secure.outcome == 'success'
-        run: npm run test:portfolio
+        if: "!cancelled() && steps.deps.outcome == 'success'"
+        run: bash tests/check-browser.sh portfolio
       - name: Test usability flow
-        if: always() && steps.secure.outcome == 'success'
-        run: npm run test:usability
+        if: "!cancelled() && steps.deps.outcome == 'success'"
+        run: bash tests/check-browser.sh usability
+      - name: Verify certificate, HTTP redirects and HTTPS responses
+        if: '!cancelled()'
+        run: node tests/live-https.mjs
