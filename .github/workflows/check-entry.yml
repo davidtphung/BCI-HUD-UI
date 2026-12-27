@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 env:
-  EXPECTED_SHA256: 8dab6692228e97360b10ef21560fa5d8599e1007f8772dccd630aa363ff074f7
+  EXPECTED_SHA256: e3cb6edf89f9e3903d4a880a0f6349d02ac6dd628f183f20c981a0ed29cf59d7
 jobs:
   first-visit:
     runs-on: ubuntu-latest
@@ -38,7 +38,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v6
         with:
-          ref: 4124426d379ddd99118e388290327517f92d1348
+          ref: a25fb0132a3f1c4e7b52d39a53057b22a378e855
           path: release
           sparse-checkout: |
             bridge
@@ -145,7 +145,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: 4124426d379ddd99118e388290327517f92d1348
+          ref: a25fb0132a3f1c4e7b52d39a53057b22a378e855
           sparse-checkout: |
             bridge
             tests
