@@ -1,0 +1,49 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.000
+[Four rising notes] Play four voices with generated muscle signals.
+
+00:00:04.000 --> 00:00:06.000
+For a board session, verify the leads in OpenBCI GUI. Quit the GUI.
+
+00:00:06.000 --> 00:00:09.000
+Choose option 6 in the Mac kit, connect and calibrate for 15 seconds.
+
+00:00:09.000 --> 00:00:12.000
+[C, E, G, high C] In Practice, A, S, D and F play one note each.
+
+00:00:12.000 --> 00:00:16.000
+[Two-note chords] Combine inputs to sustain more than one note.
+
+00:00:16.000 --> 00:00:18.000
+[Four notes together] Each channel has its own gate.
+
+00:00:18.000 --> 00:00:22.000
+Save raw JSON, MIDI notes or a WAV render of the performance.
+
+00:00:22.000 --> 00:00:24.000
+For training, follow the guided rest and gesture cues.
+
+00:00:24.000 --> 00:00:28.000
+[Low C] The first cue asks for channel one, then rest.
+
+00:00:28.000 --> 00:00:30.000
+The chord take includes six pairs. This excerpt skips ahead.
+
+00:00:30.000 --> 00:00:32.000
+[C and E] Channels one and two play together.
+
+00:00:32.000 --> 00:00:36.000
+Review the cues and exclude missed gestures before saving JSON.
+
+00:00:36.000 --> 00:00:39.000
+Run the command under your take. Only generated data uses the practice flag.
+
+00:00:39.000 --> 00:00:42.000
+Two rounds train the model. The final round checks unseen cues.
+
+00:00:42.000 --> 00:00:44.000
+Load voice-model.json under Voice settings. Match the source and lead layout.
+
+00:00:44.000 --> 00:00:48.000
+[Two pairs, then a chord] Check the new model at low volume.
