@@ -4,6 +4,8 @@
 
 **[Download Ganglion-Live-Practice.zip](https://raw.githubusercontent.com/davidtphung/BCI-HUD-UI/data/ganglion-live/Ganglion-Live-Practice.zip)** and open **Start here.txt**. This example is generated entirely in Ganglion Live’s Practice mode using **With chords → Play a generated example automatically**. All four inputs are simulated. No participant or board recordings are included.
 
+[Open the two-page playing and training guide](Ganglion-Live-Guide.pdf). For real EMG, write down which gesture belongs to each channel and check off each input as you verify it in OpenBCI GUI. The blank PDF has four text fields and four boxes. Save any completed copy privately.
+
 The same take powers **Chords.wav**, **Chords.mid**, **Chords.json** and the offline **Cue report.html**. It contains 72 seconds of simulated four-channel signals at 200 Hz. The 36 cues include 18 rest prompts, 12 individual notes and 6 pairs. The prompts are independent of detected notes.
 
 1. In Practice, press A, S, D and F or tap the pads. Open **Voice settings → Load voice model** to test the supplied Practice model. Rest for a second before playing.
