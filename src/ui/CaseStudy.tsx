@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ArrowLeft, ArrowRight, Figma, Github } from 'lucide-react'
 import '@fontsource-variable/inter/index.css'
@@ -115,6 +115,17 @@ function ShiftBench() {
 }
 
 function CaseStudy() {
+  useEffect(() => {
+    const id = location.hash.slice(1)
+    if (!id) return
+    let disposed = false
+    void document.fonts.ready.then(() => {
+      if (!disposed && location.hash.slice(1) === id) document.getElementById(id)?.scrollIntoView()
+    })
+    return () => {
+      disposed = true
+    }
+  }, [])
   return (
     <div className="case">
       <header>
@@ -146,6 +157,9 @@ function CaseStudy() {
               </a>
               <a href="#openbci" className="to-lab">
                 OpenBCI studies ↓
+              </a>
+              <a href="#session" className="to-lab">
+                Session results ↓
               </a>
               <Proof href={repo}>
                 <Github size={16} />

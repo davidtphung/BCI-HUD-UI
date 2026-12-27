@@ -131,3 +131,21 @@
   background: #f5f7fb;
   border-color: #dfe3ee;
 }
+
+.kit-session {
+  display: grid;
+  gap: 2px;
+  background: #f5f3ff;
+  padding: 11px 14px;
+  margin-top: 12px;
+  border-radius: 10px;
+}
+.kit-session a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.kit-session small {
+  font-size: 13px;
+  color: #50556c;
+}

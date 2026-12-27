@@ -1,0 +1,59 @@
+.camera-controls .row {
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.camera-controls h3 {
+  margin: 0;
+}
+.camera-controls .link {
+  color: #5636cb;
+  gap: 6px;
+  font-size: 13px;
+}
+.hand-view {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(130px, 1fr);
+  align-items: center;
+  gap: 12px;
+  border-radius: 16px;
+  background: radial-gradient(ellipse at top left, #303052, #111329);
+  color: white;
+  padding: 18px;
+  font-size: 13px;
+}
+.hand-view > svg {
+  width: 100%;
+  height: 135px;
+  background: radial-gradient(#ffffff22 1px, transparent 1px) 0 0/14px 14px;
+  border-radius: 10px;
+}
+.hand-view > svg.lucide {
+  width: 45%;
+  justify-self: center;
+  stroke-width: 1;
+  color: #aba7d6;
+  background: transparent;
+}
+.hand-view strong,
+.hand-view progress,
+.hand-view small {
+  display: block;
+  margin-bottom: 9px;
+}
+.hand-view strong {
+  font-size: 16px;
+}
+.hand-view small {
+  font: 11px var(--mono);
+  letter-spacing: 0.1em;
+  color: #c4b8f9;
+}
+.hand-view progress {
+  width: 100%;
+  accent-color: #76f4d3;
+}
+.hand-view span {
+  font: 12px var(--mono);
+  color: #76f4d3;
+}

@@ -1,6 +1,11 @@
 import { playNote } from './audio'
 // Render the same voices offline to a mono PCM file with a short release tail.
-export async function renderLoop(steps: number[], bpm: number, voice: number) {
+export async function renderLoop(
+  steps: number[],
+  bpm: number,
+  voice: number,
+  name = 'telepathy-melody.wav',
+) {
   const rate = 44100,
     dt = 30 / bpm
   const ctx = new OfflineAudioContext(1, Math.ceil((dt * steps.length + 1) * rate), rate)
@@ -25,7 +30,7 @@ export async function renderLoop(steps: number[], bpm: number, voice: number) {
   signal.forEach((v, i) => bytes.setInt16(44 + i * 2, Math.max(-1, Math.min(1, v)) * 32767, true))
   const a = document.createElement('a')
   a.href = URL.createObjectURL(new Blob([bytes.buffer], { type: 'audio/wav' }))
-  a.download = 'telepathy-melody.wav'
+  a.download = name
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 3000)
 }

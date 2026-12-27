@@ -16,6 +16,8 @@
     "test:usability": "tsx tests/usability-browser.ts && tsx tests/study-inputs.ts",
     "test:portfolio": "tsx tests/portfolio-browser.ts && tsx tests/occlusion.ts",
     "test:browser": "tsx tests/browser.ts",
+    "test:camera": "tsx tests/camera-browser.ts",
+    "test:recorder": "tsx tests/recorder-browser.ts && RECORDER_PRACTICE=1 tsx tests/recorder-browser.ts",
     "test:return": "node docs/return/bench/check.mjs && tsx tests/return-play.ts && tsx tests/return.ts && tsx tests/previews.ts",
     "test:pages": "tsx tests/pages.ts"
   },

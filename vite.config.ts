@@ -31,6 +31,7 @@ export default defineConfig({
         'index.html',
         'case-study/index.html',
         'usability/index.html',
+        'recorder/index.html',
         'preview/index.html',
         'videos/index.html',
         'return/index.html',

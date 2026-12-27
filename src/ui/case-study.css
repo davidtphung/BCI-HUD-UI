@@ -341,3 +341,30 @@
 .scan-bar b {
   font: 600 14px var(--mono);
 }
+
+.case .rec-study-links {
+  margin-bottom: 18px;
+}
+.case section .session-disclosure {
+  font-size: 14px;
+  background: #f4f5fb;
+  padding: 15px 18px;
+  border-radius: 10px;
+}
+.case .pair-report {
+  margin: 25px 0;
+}
+.case .pair-report .pair-actions:empty {
+  display: none;
+}
+.case .pair-report .paired-voice ol {
+  padding: 0;
+}
+
+@media (min-width: 801px) {
+  .case #session h2 {
+    position: sticky;
+    top: 36px;
+    align-self: start;
+  }
+}

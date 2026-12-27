@@ -1,5 +1,7 @@
 # Self-pilot and voluntary usability check
 
+For recorded muscle-switch input, use the separate [OpenBCI Ganglion protocol](ganglion.md). It includes a before-and-after calibration report for accuracy, fatigue and music creation.
+
 Choose **Self-test** for your own pilot. Keep it separate from **Volunteer** sessions. Ask before recording or saving any observations. Leave out names, health details, images and physiological data. For research with participants, seek appropriate review and accessible informed consent.
 
 ## Six-note usability session

@@ -62,7 +62,9 @@ function App() {
   })
   const [meter] = useState(() => new FrameMeter())
   const [, update] = useReducer((n) => n + 1, 0)
-  const [panel, setPanel] = useState<Panel>(location.hash === '#openbci' ? 'Signal settings' : null)
+  const [panel, setPanel] = useState<Panel>(
+    ['#openbci', '#camera'].includes(location.hash) ? 'Signal settings' : null,
+  )
   const [showKit, setKit] = useState(location.hash === '#openbci')
   const [osc, showScope] = useState(false),
     [full, setFull] = useState(false),
@@ -366,7 +368,8 @@ function App() {
                     onClick={() => {
                       if (sourceMenu.current) sourceMenu.current.open = false
                       void r.source(v)
-                      if (v === 'Ganglion' || v === 'Playback') setPanel('Signal settings')
+                      if (v === 'Ganglion' || v === 'Playback' || v === 'Webcam')
+                        setPanel('Signal settings')
                     }}
                   >
                     {v}
@@ -494,7 +497,7 @@ function App() {
                 </button>
               )}
             </div>
-            {daily && <DailyLife scene={scene} frame={r.getFrame} access={s} />}
+            {daily && <DailyLife pinch={r.pinching} scene={scene} frame={r.getFrame} access={s} />}
             <div className="instructions">
               {comparison ? (
                 <span className="demo-copy">
@@ -583,6 +586,9 @@ function App() {
           <p className="sourceStatus">
             {r.sourceMessage}
             {r.frame.source === 'Ganglion' ? ' · ' + r.detector.status : ''}
+            {r.pinching &&
+              r.camera &&
+              ' · ' + r.camera.pinch.status + ' · ' + r.camera.pinch.clicks + ' pinches'}
           </p>
         )}
         {!active && !demo && !comparison && !parked && (lab || daily || atlas) && (
@@ -601,6 +607,9 @@ function App() {
               }}
             >
               {r.chosen === 'Ganglion' ? 'Check signal' : 'Set up kit'}
+            </a>
+            <a href="./recorder/">
+              Session recorder <ArrowUpRight />
             </a>
             <a href="./case-study/#openbci" target="_blank" rel="noreferrer">
               Case studies <ArrowUpRight />
@@ -724,7 +733,7 @@ function App() {
           close={() => {
             setPanel(null)
             setKit(false)
-            if (location.hash === '#openbci')
+            if (['#openbci', '#camera'].includes(location.hash))
               history.replaceState(null, '', location.pathname + location.search)
           }}
         >

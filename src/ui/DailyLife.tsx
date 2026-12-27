@@ -366,11 +366,13 @@ function Joystick({ frame, locked }: { frame: () => Frame; locked: boolean }) {
   )
 }
 export function DailyLife({
+  pinch = false,
   scene,
   access,
   frame,
 }: {
   scene: number
+  pinch?: boolean
   access: Access
   frame: () => Frame
 }) {
@@ -395,7 +397,8 @@ export function DailyLife({
       hover = b
       clearTimeout(timer)
       b?.classList.add('scan')
-      if (b && access.dwell && !access.scan) timer = window.setTimeout(() => b.click(), access.speed)
+      if (b && !pinch && access.dwell && !access.scan)
+        timer = window.setTimeout(() => b.click(), access.speed)
     }
     const scan = window.setInterval(() => {
       if (access.scan && !access.locked) {
@@ -406,6 +409,10 @@ export function DailyLife({
     const aim = window.setInterval(() => {
       const f = frame()
       if (access.scan || access.locked || f.source === 'Simulator') return
+      if (f.source === 'Webcam' && f.packet_dropped) {
+        focus()
+        return
+      }
       const r = el.getBoundingClientRect()
       focus(
         (document
@@ -453,6 +460,7 @@ export function DailyLife({
     }
   }, [
     scene,
+    pinch,
     access.notesOnly,
     access.scan,
     access.speed,

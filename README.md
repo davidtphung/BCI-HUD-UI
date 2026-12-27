@@ -46,7 +46,7 @@ Move to the mint circle and click. Arrow keys move, Enter selects, Space telepor
 
 ## Components
 
-- `src/adapters` normalizes simulator, camera, playback and Ganglion into 5 ms frames. Four channels are microvolts for BrainFlow, arbitrary simulations or blendshape features elsewhere. Head pose and lip pressure are visual proxies. Camera inference runs in this browser using the bundled MediaPipe runtime and Face Landmarker asset. The camera starts only on request.
+- `src/adapters` normalizes simulator, camera, playback and Ganglion into 5 ms frames. Four channels are microvolts for BrainFlow, arbitrary simulations or tracking features elsewhere. The camera starts on request. MediaPipe runs in the browser with locally served Face and Hand Landmarker models.
 - `src/engine` separates the 200 Hz spring, selection state, predictor, measurement and WebAudio from React. The fixed clock caps catch-up after a long stall. Hidden tabs pause timed trials. The display redraws with requestAnimationFrame. A 60/120 Hz display and GPU determine actual frame rate.
 - `src/shaders` uses Three.js Shading Language for custom vertex displacement and fragment color compiled to WGSL or GLSL. WebGPU falls back to WebGL2, with Canvas 2D for the task if GPU setup fails. The GPU module loads separately.
 - `cpp/bci_dsp.cpp` implements a Q=20 mains notch, bilinear 1–45 Hz Butterworth bandpass, 20-sample RMS ring and semi-implicit spring. Run `npm run wasm` with Emscripten or Zig to regenerate the included module. The matching TypeScript kernel works without WASM.
@@ -55,7 +55,9 @@ Move to the mint circle and click. Arrow keys move, Enter selects, Space telepor
 
 ## OpenBCI EXG Experiment Bundle · Ganglion (four channels)
 
-[Open the setup drawer](https://linked.davidtphung.com/#openbci) · [Explore the two interactive case studies](https://linked.davidtphung.com/case-study/#openbci)
+[Open the setup drawer](https://linked.davidtphung.com/#openbci) · [Record two takes](https://linked.davidtphung.com/recorder/) · [Compare in the case study](https://linked.davidtphung.com/case-study/#session)
+
+The [recorder guide](docs/study/ganglion.md) covers connection, privacy and scoring. Use a current bridge for board recording. Choose **Practice** to try the protocol with Space or touch. The recorder compares eight selection cues, optional fatigue ratings and a 16-step music phrase before and after calibration. Inspect individual samples, replay or save both takes as WAV, print the report, or save a summary and a separate four-channel JSON recording. Opening the raw file replays all five segments through the detector. The recorder stops on disconnection. Only free play falls back to simulation.
 
 ### Quick start on a Mac
 
@@ -78,7 +80,13 @@ Use the web app locally on the same computer as the board. This is an experiment
 5. For a voluntary forearm contraction, follow the manufacturer's bipolar EMG placement diagram with the pair along the forearm muscle belly. For jaw EMG, use the recommended pair over the masseter instead. Choose one for CH1. For vertical blink EOG follow the manufacturer's diagram for CH2 on surrounding skin above and below one eye, away from eyelids. Follow their reference and bias instructions. Leave CH3/4 for additional observation. Do not place electrodes on broken skin. Do not proceed if placement or wiring is unclear.
 6. Pick the mains frequency and the EMG channel. Enable the optional CH2 blink input only with EOG connected. Rest for five seconds and gently activate the chosen muscle for five seconds. The detector needs 1,000 valid frames per phase. It rejects weak separation, learns a midpoint threshold and waits for release. Test three distinct gestures and check for stray selections at rest. Select **Scan notes** for eight music pads or **Scan targets** for WebGrid. Switching channels, changing filters or losing the stream clears calibration. These simple EMG and EOG heuristics do not decode thoughts.
 
-**Wire format.** Our bridge protocol uses JSON arrays of `{t_ms,board,ch:[µV,µV,µV,µV]}` at ws://localhost:8765. Synthetic BrainFlow input is resampled from 250 to 200 Hz. This is a project protocol, not an OpenBCI standard. Verify rate, units, channel mapping, firmware, signal quality and reconnection with physical hardware. A flat trace may indicate an occupied dongle, wrong port, weak contacts or the wrong board driver. Restart with synthetic input to isolate browser problems. No battery measurement is inferred from packet rate.
+**Wire format.** The local bridge sends JSON arrays of `{t_ms,board,board_id,hz,packet,brainflow_ms,ch:[µV,µV,µV,µV]}` at ws://localhost:8765. BrainFlow’s synthetic input is resampled from 250 to 200 Hz. The recorder accepts only the Ganglion board IDs 1 and 46 at 200 Hz with valid sequence information. This project protocol has no authentication. Verify rate, units, channel mapping, firmware, signal quality and reconnection with physical hardware. A flat trace may indicate an occupied dongle, wrong port, weak contacts or the wrong board driver. Restart with synthetic input in the studio to isolate browser problems. No battery measurement is inferred from packet rate.
+
+## Pinch to click
+
+[Open camera settings](https://linked.davidtphung.com/#camera) and choose **Webcam**. Allow video, then choose **Finger + pinch** to aim with the index fingertip or **Head + pinch** to aim with the head. Keep one open hand in view, touch thumb to index briefly, and reopen. Test the counter before closing settings to play. The tracker holds the last open-hand aim while closing. Face clicks and automatic dwell are disabled in pinch modes. Lost tracking requires an open hand again. Overlapping fingers can appear closed from one camera angle. Check your position and lighting. Use **Stop camera** to release the camera.
+
+See the [pinch design study](https://linked.davidtphung.com/case-study/#pinch). Video stays in memory. A saved studio trial can include derived positions, finger closure and click events.
 
 ## Data and privacy
 
@@ -98,6 +106,8 @@ Camera, board input and local file selection require a secure browser context su
 [Case study](docs/case-study.md) · [Preview the Figma screens](https://linked.davidtphung.com/preview/?file=studio) · [Design, personas and journeys](docs/design/README.md) · [Iterations](docs/iterations/README.md) · [Daily Life briefs](docs/briefs/README.md) · [Study kit](docs/study/README.md) · [Analysis notebook](analysis/session.ipynb) · [60-second script](docs/demo.md) · [Interview notes](docs/interview.md) · [Assumptions](docs/assumptions.md)
 
 ## Browser tests and deployment
+
+With the app running, use `npm run test:recorder` for the full mocked bridge and practice flows and `npm run test:camera` for the local face and hand models. See [recorder checks](docs/study/ganglion.md#check-the-implementation) for options.
 
 With Vite running on port 5173, run `npx playwright install chromium` once or set CHROMIUM_PATH to an existing compatible browser executable. Run `npm run test:browser`. TEST_URL can select a production build. Set TEST_BRIDGE=1 only while the synthetic Python bridge is active. Playwright uses a fake camera for the model initialization check. The suite exercises real browser downloads, a WAV round trip, scanning, navigation and a 20-second trial. It does not measure physical device latency.
 

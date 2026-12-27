@@ -26,6 +26,18 @@ A 100 px step overshot by 37 px with damping 8. At 18 the overshoot fell to 5 px
 
 In Spring Lab, choose **Raw vs Elastic** to select the same sequence of targets for 15 seconds per cursor. Compare missed clicks alongside median time. In free play, press **P** to park mid-movement, then press **P** again to recover. Pending clicks clear and the cursor waits at center for a new aim.
 
+## The cost of a more sensitive switch
+
+In the [Ganglion study](https://linked.davidtphung.com/case-study/#session), the player follows eight cues and composes a sixteen-step phrase twice. The first take uses a fixed 40 µV muscle threshold. Five seconds of rest and five seconds of gentle activation give the second take its threshold. Optional fatigue ratings bracket each take. Listen to both takes with the player. A note played during an intended rest can feel more disruptive than a missing note.
+
+The **simulated example** scores five of eight cues correctly before calibration and six after. Two softer gestures start registering, along with one unwanted click during a rest. Three additional notes sound in the phrase. The example has no fatigue ratings. No participant results are published.
+
+[Record a local session](https://linked.davidtphung.com/recorder/) with the [four-channel setup guide](study/ganglion.md). The player can inspect each detected click and replay the very same signals under the other threshold. That separates a change in detection from a change in the way someone moved. The fixed-order comparison leaves practice, fatigue and recovery as possible explanations for differences between takes.
+
+## Keeping the target during a pinch
+
+In the [camera study](https://linked.davidtphung.com/case-study/#pinch), pinching changes the fingertip location just as the user wants to confirm a target. The prototype holds the last open-hand aim through closure. Try **Head + pinch** or **Finger + pinch** in [camera settings](https://linked.davidtphung.com/#camera). Check that a held gesture produces one click, then release fully to arm the next. Repeating the action with the hand briefly out of frame tests recovery.
+
 ## Implementation
 
 [Spring animator](../src/engine/CustomSpringAnimator.ts) · [Three.js and WebGPU](../src/shaders/ZeroHapticReticle.ts) · [SwiftUI](../macos-native/AtlasMac/Studio.swift) · [Metal](../macos-native/AtlasMac/Reticle.metal) · [C++20 DSP](../cpp/bci_dsp.cpp)

@@ -23,5 +23,10 @@ with connect(url, origin=allowed, proxy=None) as ws:
         data.extend(json.loads(ws.recv(timeout=3)))
     assert all(len(p['ch']) == 4 and all(map(math.isfinite,p['ch'])) for p in data)
     assert data[199]['t_ms'] - data[0]['t_ms'] == 995
+    assert all(p['hz'] == 200 and isinstance(p['packet'], int)
+               and math.isfinite(p['brainflow_ms']) for p in data)
+    assert all(p['board_id'] in (1, 46) if p['board'] == 'Ganglion'
+               else p['board'] == 'Synthetic' and p['board_id'] == -1 for p in data)
+    assert all(b['t_ms'] - a['t_ms'] == 5 for a, b in zip(data, data[1:]))
     assert len({p['ch'][0] for p in data}) > 10
     print("200 sequential frames, 4 varying channels,", data[0]['board'])

@@ -40,6 +40,14 @@ try {
     await button('Close').click()
     await button('Listen to songs').click()
     assert.equal(await button('Choose local songs').isEnabled(), published)
+    const recorder = (published ? host : 'preview.example.test') + '/recorder/?test=1'
+    await page.goto('http://' + recorder, { waitUntil: 'commit' })
+    if (published) await page.waitForURL('https://' + recorder)
+    await button('Connect Ganglion').waitFor()
+    assert.equal(await button('Connect Ganglion').isEnabled(), published)
+    assert.equal(await button('Open session JSON').isEnabled(), published)
+    assert.equal(await button('Start session').isEnabled(), false)
+    assert.equal(await button('Practice').isEnabled(), true)
     if (published) {
       await page.goto('http://' + host + '/case-study/?via=portfolio#evidence', { waitUntil: 'commit' })
       await page.waitForURL('https://' + host + '/case-study/?via=portfolio#evidence')

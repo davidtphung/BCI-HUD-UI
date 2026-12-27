@@ -16,6 +16,8 @@ import {
   type Target,
   type Point,
 } from './SpringAndIntentEngine'
+import type { WebcamMediaPipe } from '../adapters/WebcamMediaPipe'
+import { cameraLabels, type CameraMode } from '../adapters/Pinch'
 import { SpringDemo } from './SpringDemo'
 import { Comparison, type Arm, type ComparisonResult } from './Comparison'
 import { Fallback, loadKernel, Detector, type Kernel } from './dsp'
@@ -62,6 +64,27 @@ export class Runtime {
   private clock = new Clock200()
   adapter: InputAdapter = this.sim
   chosen: Source = 'Simulator'
+  camera?: WebcamMediaPipe
+  get pinching() {
+    return !!this.camera && this.camera.mode !== 'face'
+  }
+  async cameraMode(mode: CameraMode) {
+    const cam = this.camera
+    if (!cam || cam.loading || this.trial || cam.mode === mode) return
+    this.sourceMessage = 'Loading local tracker…'
+    this.clearInput()
+    this.refresh()
+    try {
+      await cam.change(mode)
+      if (cam !== this.camera) return
+      this.sourceMessage =
+        mode === 'face' ? 'Local face tracking' : cameraLabels[mode] + ' · local tracking'
+    } catch {
+      if (cam !== this.camera) return
+      this.sourceMessage = 'Hand tracker unavailable · face gestures active. Retry or use the simulator.'
+    }
+    this.refresh()
+  }
   sourceMessage = ''
   frame: Frame = blank('Simulator')
   getFrame = () => this.frame
@@ -302,6 +325,7 @@ export class Runtime {
         ...this.opts,
         sim: { ...this.sim.settings },
         source: this.chosen,
+        ...(this.camera && { cameraMode: this.camera.mode }),
         board: this.adapter instanceof GanglionWS && this.adapter.live ? this.adapter.board : null,
         ...(this.chosen === 'Ganglion' && {
           emgChannel: this.emgChannel + 1,
@@ -321,6 +345,7 @@ export class Runtime {
     if (this.trial) this.cancel()
     const request = ++this.sourceRequest
     this.adapter.dispose?.()
+    this.camera = undefined
     this.adapter = this.sim
     this.chosen = source
     this.endLabInteraction()
@@ -345,7 +370,15 @@ export class Runtime {
         this.refresh()
         const { WebcamMediaPipe } = await import('../adapters/WebcamMediaPipe')
         if (request !== this.sourceRequest) return
-        const cam = new WebcamMediaPipe()
+        const cam = new WebcamMediaPipe(() =>
+          queueMicrotask(() => {
+            if (this.camera !== cam) return
+            void this.source('Simulator')
+            this.sourceMessage = 'Camera stopped · simulator active'
+            this.refresh()
+          }),
+        )
+        this.camera = cam
         this.adapter = cam
         await cam.start()
         if (this.adapter !== cam) return
@@ -354,6 +387,7 @@ export class Runtime {
     } catch {
       if (request !== this.sourceRequest) return
       this.adapter.dispose?.()
+      this.camera = undefined
       this.adapter = this.sim
       this.chosen = 'Simulator'
       this.sourceMessage =
@@ -457,8 +491,10 @@ export class Runtime {
     this.refresh()
   }
   pause(hidden: boolean, t = performance.now()) {
-    if (hidden) this.pauseAt = t
-    else if (this.pauseAt) {
+    if (hidden) {
+      this.camera?.invalidate()
+      this.pauseAt = t
+    } else if (this.pauseAt) {
       if (this.trial) this.trial.start += t - this.pauseAt
       if (this.guide) this.guide += t - this.pauseAt
       const activity = this.demo ?? this.comparison
@@ -622,7 +658,10 @@ export class Runtime {
     if (!this.panel && !s.locked && f.trigger_state === 'undo') this.undo()
     if (f.trigger_state === 'cancel') e.machine.reset()
     const energy = f.intent_energy > 0.8
-    const burst = (f.source === 'Webcam' && energy && !this.held) || f.commit_pulse || this.pending > 0
+    const burst =
+      (f.source === 'Webcam' && !this.pinching && energy && !this.held) ||
+      f.commit_pulse ||
+      this.pending > 0
     this.held = energy
     this.pending = 0
     if (this.trial && t >= this.trial.start) this.trial.frames.push({ ...f })
@@ -695,6 +734,7 @@ export class Runtime {
     }
     if (
       this.panel ||
+      (this.pinching && !valid) ||
       s.locked ||
       this.penalty > t ||
       (this.trial && t < this.trial.start) ||
@@ -722,7 +762,10 @@ export class Runtime {
       (this.tapFocus < 0 || this.tapFocus === this.focus || t - this.pendingTap >= 350)
     if (pulse) this.pendingTap = 0
     const dwell =
-      !s.scan && (s.dwell || [1, 2, 3].includes(id)) && (this.moved || f.source !== 'Simulator')
+      !s.scan &&
+      !(f.source === 'Webcam' && (!valid || this.pinching)) &&
+      (s.dwell || [1, 2, 3].includes(id)) &&
+      (this.moved || f.source !== 'Simulator')
     const committed = e.machine.tick(
       t,
       this.focus,

@@ -1,5 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
+import { OpenReport, Report } from '../recorder/Report'
+import { takeSummary } from '../recorder/files'
+import { example } from '../recorder/practice'
+import type { Summary } from '../recorder/protocol'
 import { Detector } from '../engine/dsp'
 
 // A controlled envelope with one unintended excursion and three requested gestures.
@@ -121,6 +125,61 @@ function ScanStudy() {
   )
 }
 
+function SessionStudy() {
+  const [result, set] = useState<Summary | null>(() => takeSummary())
+  const [sample] = useState(example)
+  useEffect(() => {
+    const clear = () => set(null)
+    window.addEventListener('pagehide', clear)
+    return () => window.removeEventListener('pagehide', clear)
+  }, [])
+  return (
+    <section id="session">
+      <h2>
+        <span>11 / OpenBCI · Recorded sessions</span>What changed after calibration?
+      </h2>
+      <div>
+        <p>
+          A lower switch threshold can recover quiet gestures. It can also play a note when a musician
+          intended silence. The recorder measures both outcomes and lets you hear the phrases.
+        </p>
+        <p>
+          Use the same muscle channel for two rounds of eight cues and sixteen music steps. Start with a
+          fixed 40 µV threshold. Between rounds, measure five seconds each of rest and gentle activation.
+          Rate fatigue before and after each round if you want to track effort.
+        </p>
+        <div className="proof-links rec-study-links">
+          <a className="case-cta" href="../recorder/">
+            Open session recorder <ArrowRight size={16} />
+          </a>
+          <OpenReport load={(review) => set(review.summary)} />
+          {result && (
+            <button className="report-link" onClick={() => set(null)}>
+              Clear local results
+            </button>
+          )}
+        </div>
+        <p className="session-disclosure">
+          {result
+            ? 'You are viewing a private summary in this tab. File source labels are supplied by the file. Nothing has been published.'
+            : 'The example below replays identical simulated gestures at both thresholds. Open a session JSON to replace it locally. No participant data is published.'}
+        </p>
+        <Report
+          key={result ? 'loaded' : 'example'}
+          summary={result ?? sample}
+          caseStudy
+          imported={!!result}
+        />
+        <p>
+          Compare missed cues with extra clicks before deciding which setting to keep. If more notes
+          register but fatigue increases, ask which version the player would use again. One session
+          cannot establish a clinical benefit.
+        </p>
+      </div>
+    </section>
+  )
+}
+
 export function KitStudies() {
   return (
     <>
@@ -187,6 +246,27 @@ export function KitStudies() {
               Play without a board
             </a>
           </div>
+        </div>
+      </section>
+      <SessionStudy />
+      <section id="pinch">
+        <h2>
+          <span>12 / Camera · Pinch to click</span>Can the pointer stay still during a pinch?
+        </h2>
+        <div>
+          <p>
+            Bringing the thumb and index finger together moves the fingertip. If the pointer follows it
+            all the way, a click can land on the neighboring note. The prototype holds the most recent
+            open-hand aim during the pinch.
+          </p>
+          <p>
+            Try aiming with your head, then with your index finger. Start with one open hand in view.
+            Touch thumb to index, hold, then release. The test counter should advance once per pinch.
+            Losing sight of the hand requires an open hand again.
+          </p>
+          <a className="case-cta" href="../#camera">
+            Try camera controls <ArrowRight size={16} />
+          </a>
         </div>
       </section>
     </>

@@ -5,6 +5,7 @@ import { defaultOptions, labels } from '../engine/Runtime'
 import { defaults, Playback, type Source } from '../adapters/SignalAdapter'
 import { saveJSON, savePNG, Scoreboard } from './Scoreboard'
 import { enableAudio } from '../engine/audio'
+import { CameraPanel } from './CameraPanel'
 import { GanglionPanel } from './GanglionPanel'
 import { scenes } from './DailyLife'
 import { ResearchCredit } from './ResearchCredit'
@@ -343,6 +344,12 @@ export function Settings({
   return (
     <>
       <h3>Input source</h3>
+      {location.hash === '#camera' && r.chosen === 'Simulator' && (
+        <p>
+          Select Webcam and allow camera access. Then choose Head + pinch or Finger + pinch. Video stays
+          in this tab.
+        </p>
+      )}
       <div className="choices wrap">
         {(['Simulator', 'Webcam', 'Ganglion', 'Playback'] as Source[]).map((v) => (
           <button
@@ -381,12 +388,7 @@ export function Settings({
           {sim('emi', '60 Hz interference', 20, ' µV')}
         </>
       )}
-      {r.chosen === 'Webcam' && (
-        <p>
-          Camera frames stay on this device. Turn and tilt your head to aim. Press your lips to
-          approximate a clench, blink left to select, right to undo, or raise your brows to cancel.
-        </p>
-      )}
+      {r.chosen === 'Webcam' && <CameraPanel r={r} />}
       {r.chosen === 'Playback' && (
         <>
           <p>

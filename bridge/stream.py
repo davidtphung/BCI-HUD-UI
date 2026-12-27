@@ -34,6 +34,8 @@ async def run(options):
     channels = board.get_exg_channels(board_id)[:4]
     if len(channels) != 4:
         raise ValueError("Expected four EXG channels")
+    timestamps = board.get_timestamp_channel(board_id)
+    packages = board.get_package_num_channel(board_id)
     peers = set()
 
     async def accept(ws):
@@ -57,21 +59,33 @@ async def run(options):
             print(f"Listening on 127.0.0.1:8765 | {board_id=} | {rate} Hz → 200 Hz", flush=True)
             phase = 0
             index = 0
+            first_stamp = None
             while True:
                 await asyncio.sleep(.015)
                 data = board.get_board_data()
                 packets = []
-                for column in data[channels].T:
+                for col, column in enumerate(data[channels].T):
                     phase += 200
                     if phase < rate:
                         continue
                     phase -= rate
-                    samples = column.tolist()
-                    if not all(map(math.isfinite, samples)):
-                        continue
-                    packets.append({"ch": samples, "t_ms": index * 5,
-                                    "board": "Synthetic" if options.synthetic else "Ganglion"})
+                    # Preserve gaps in the bridge sample sequence. Never turn a
+                    # rejected sample into an apparently complete recording.
+                    tick = index * 5
                     index += 1
+                    samples = column.tolist()
+                    stamp = float(data[timestamps, col])
+                    package = float(data[packages, col])
+                    if not all(map(math.isfinite, [*samples, stamp, package])):
+                        continue
+                    if first_stamp is None:
+                        first_stamp = stamp
+                    packets.append({
+                        "ch": samples, "t_ms": tick, "hz": 200,
+                        "board": "Synthetic" if options.synthetic else "Ganglion",
+                        "board_id": board_id, "packet": int(package),
+                        "brainflow_ms": round((stamp - first_stamp) * 1000, 3),
+                    })
                 if packets and peers:
                     payload = json.dumps(packets, separators=(",", ":"))
                     for peer in tuple(peers):

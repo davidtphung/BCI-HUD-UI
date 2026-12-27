@@ -17,3 +17,5 @@ telepathy-session*.json
 telepathy-usability*.json
 telepathy-cursor-test*.json
 .ipynb_checkpoints/
+telepathy-ganglion*.json
+telepathy-ganglion*.wav
