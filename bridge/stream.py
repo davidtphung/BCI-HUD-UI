@@ -11,9 +11,11 @@ from websockets.exceptions import ConnectionClosed
 
 
 def choose_usb():
-    ports = sorted(p for p in Path('/dev').glob('cu.*') if 'Bluetooth' not in p.name)
+    ports = sorted(p for p in Path('/dev').glob('cu.*')
+                   if 'bluetooth' not in p.name.lower()
+                   and p.name not in ('cu.debug-console', 'cu.wlan-debug'))
     if not ports:
-        raise SystemExit("No serial ports found. Check the dongle and driver or try native BLE.")
+        raise SystemExit("No /dev/cu.* serial device found. Check the BLED112 and USB adapter, or try native BLE.")
     print("Choose the Ganglion serial device you identified when plugging in the dongle.")
     for i, path in enumerate(ports, 1):
         print(f"  {i}. {path}")
@@ -23,7 +25,7 @@ def choose_usb():
     return str(ports[int(selection)-1])
 
 
-async def run(options):
+async def run(options, *, local_ready=None):
     params = BrainFlowInputParams()
     params.serial_port = choose_usb() if options.usb else (options.port or "")
     params.mac_address = options.address
@@ -51,12 +53,18 @@ async def run(options):
     if options.studio:
         origins = ["https://linked.davidtphung.com"]
     origins.extend(options.origin)
+    # The standalone kit serves just one origin. Other Vite servers and
+    # the public website must not receive the local kit's data.
+    if local_ready is not None:
+        origins = ["http://127.0.0.1:4173"]
     print("Allowed browser origins:", ", ".join(origins), flush=True)
     board.prepare_session()
     try:
         board.start_stream()
         async with serve(accept, "127.0.0.1", 8765, origins=origins, max_size=1024, compression=None):
             print(f"Listening on 127.0.0.1:8765 | {board_id=} | {rate} Hz → 200 Hz", flush=True)
+            if local_ready is not None:
+                local_ready.set()
             phase = 0
             index = 0
             first_stamp = None

@@ -55,6 +55,8 @@ Move to the mint circle and click. Arrow keys move, Enter selects, Space telepor
 
 ## OpenBCI EXG Experiment Bundle · Ganglion (four channels)
 
+[Local Mac launcher and setup checks](bridge/QUICKSTART.md) · From this checkout, run `npm ci && npm run build` once, then `bash Start.command check`. Use `bash Start.command` for the menu.
+
 [Open the setup drawer](https://linked.davidtphung.com/#openbci) · [Record two takes](https://linked.davidtphung.com/recorder/) · [Compare in the case study](https://linked.davidtphung.com/case-study/#session)
 
 The [recorder guide](docs/study/ganglion.md) covers connection, privacy and scoring. Use a current bridge for board recording. Choose **Practice** to try the protocol with Space or touch. The recorder compares eight selection cues, optional fatigue ratings and a 16-step music phrase before and after calibration. Inspect individual samples, replay or save both takes as WAV, print the report, or save a summary and a separate four-channel JSON recording. Opening the raw file replays all five segments through the detector. The recorder stops on disconnection. Only free play falls back to simulation.
