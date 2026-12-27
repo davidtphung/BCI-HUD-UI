@@ -1,12 +1,12 @@
 # Ganglion Channel Lab
 
-[Try Channel Lab](https://linked.davidtphung.com/channels/) · [Run the PyTorch lesson in Colab](https://colab.research.google.com/github/davidtphung/BCI-HUD-UI/blob/claw/analysis/datasets/Ganglion.ipynb) · [Read the tutorial](https://github.com/davidtphung/BCI-HUD-UI/blob/b5c72eb9fa323e9483bb5e631280288c9f235784/analysis/datasets/LEARN.md)
+[Try Channel Lab](https://linked.davidtphung.com/channels/) · [Run the PyTorch lesson in Colab](https://colab.research.google.com/github/davidtphung/BCI-HUD-UI/blob/claw/analysis/datasets/Ganglion.ipynb) · [Read the tutorial](https://github.com/davidtphung/BCI-HUD-UI/blob/78fd694d3fe19946a092f352ad5e8098ba3f3acd/analysis/datasets/LEARN.md)
 
 Rehearse a single muscle switch with four simulated surface EMG inputs at 200 Hz. Compare rest, hold and release on every channel, inspect a GUI recording locally and see how shared hum and unwanted movement affect a small PyTorch model.
 
 ## Choose a starting point
 
-These files accompany [source revision b5c72eb](https://github.com/davidtphung/BCI-HUD-UI/tree/b5c72eb9fa323e9483bb5e631280288c9f235784). Start with the guide or choose the simulations ZIP for the complete lesson.
+These files accompany [source revision 78fd694](https://github.com/davidtphung/BCI-HUD-UI/tree/78fd694d3fe19946a092f352ad5e8098ba3f3acd). Start with the guide or choose the simulations ZIP for the complete lesson.
 
 - **[Ganglion-Channel-Guide.pdf](Ganglion-Channel-Guide.pdf)** explains the four lead pairs, shows the expected waveform and walks through a first training batch.
 - **[Telepathy-Simulations.zip](Telepathy-Simulations.zip)** contains both offline viewers, two 24-second routing tests, five 71.2-second labeled simulations, GUI playback files, JSON, CSV, a Python validator and the PyTorch lesson. Extract the folder and open **Open Channel Lab.html**.
