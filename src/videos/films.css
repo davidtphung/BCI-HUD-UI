@@ -109,6 +109,28 @@ video {
   aspect-ratio: 1.6;
   width: 100%;
 }
+.wide-film {
+  aspect-ratio: 16 / 9;
+}
+.film-lessons,
+.film-lessons a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.film-lessons {
+  flex-wrap: wrap;
+  gap: 12px 26px;
+  margin-bottom: 22px;
+  font-size: 14px;
+  color: var(--purple);
+}
+.film-lessons a:hover {
+  text-decoration: underline;
+}
+.line span {
+  min-width: 6.5ch;
+}
 .cue {
   color: white;
   min-height: 56px;

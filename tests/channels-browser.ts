@@ -58,6 +58,40 @@ try {
   const outcomes = () => table.locator('tbody tr td:last-child').allTextContents()
   await pressed('CH1')
   await pressed('60 Hz')
+  await page.evaluate(() => {
+    const original = AudioBufferSourceNode.prototype.start
+    const stop = AudioBufferSourceNode.prototype.stop
+    const report = document.body.dataset
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      report.duration = String(this.buffer?.duration)
+      report.audioStart = String(Number(report.audioStart ?? 0) + 1)
+      original.apply(this, args)
+    }
+    AudioBufferSourceNode.prototype.stop = function (...args) {
+      report.audioStop = String(Number(report.audioStop ?? 0) + 1)
+      stop.apply(this, args)
+    }
+  })
+  const audio = button('Hear simulated notes')
+  assert.equal(await audio.getAttribute('aria-pressed'), 'false')
+  await audio.click()
+  await pressed('Hear simulated notes')
+  assert.deepEqual(await page.locator('.scope-note').allTextContents(), ['C4', 'E4', 'G4', 'C5'])
+  assert.equal(await page.locator('body').getAttribute('data-audio-start'), null)
+  await button('Jump to Hold').click()
+  await button('Play trace').click()
+  await page.waitForFunction(() => document.body.dataset.audioStart === '1')
+  assert.equal(await page.locator('body').getAttribute('data-duration'), '6')
+  await button('Pause trace').click()
+  await page.waitForFunction(() => document.body.dataset.audioStop === '1')
+  await button('Play trace').click()
+  await page.waitForFunction(() => document.body.dataset.audioStart === '2')
+  await audio.click()
+  assert.equal(await audio.getAttribute('aria-pressed'), 'false')
+  await button('Reset time').click()
+  assert.equal(await page.locator('.scope-note').count(), 0)
+  await page.getByText('Turn the four channels into music', { exact: true }).click()
+  assert.match((await link('Sound notebook').getAttribute('href')) ?? '', /Ganglion-Sound\.ipynb$/)
   for (const n of [1, 2, 3, 4]) {
     await button('CH' + n).tap()
     await pressed('Trace CH' + n)
@@ -106,7 +140,7 @@ try {
   assert.match(await page.getByLabel('Batch example').innerText(), /first_batch\(40, 64\)/)
   assert.match(
     (await link('Dataset bundle').getAttribute('href')) ?? '',
-    /releases\/tag\/ganglion-lab-v1\.0\.0$/,
+    /releases\/tag\/ganglion-lab-v1\.1\.0$/,
   )
   assert.match((await link('Two-page guide').getAttribute('href')) ?? '', /Ganglion-Channel-Guide\.pdf$/)
   await page.getByText('See the model results and their limits').click()
@@ -153,6 +187,7 @@ try {
   const sweep = await readFile(await (await sweepFile).path())
   await upload(sweep)
   await page.getByLabel('Jump to a marker').selectOption('4000')
+  assert.equal(await page.locator('#inspect .scope-sound').count(), 0)
   assert.equal(await page.getByLabel('Start of preview').inputValue(), '3600')
   assert.match(await page.locator('.local-preview').innerText(), /18.000 s/)
   const time = page.locator('.local-preview .scope-clock')
@@ -183,6 +218,7 @@ try {
     await page.waitForURL(origin + '/channels/')
   }
   await page.setViewportSize({ width: 1280, height: 820 })
+  await audio.click()
   await button('Play all 4 channels').click()
   for (const n of [1, 2, 3, 4]) {
     await page
@@ -192,10 +228,12 @@ try {
     assert.equal((await outcomes())[n - 1], 'Released')
   }
   await button('Play all 4 channels').waitFor()
+  await audio.click()
+  assert.equal(await audio.getAttribute('aria-pressed'), 'false')
   assert.deepEqual(errors, [])
   console.log(
     (standalone ? 'Offline viewer · ' : 'Studio · ') +
-      'Four-channel tour, filter and lead mapping, six conditions, private GUI file round-trip, batch sizes, recorder handoff and 11 responsive widths passed.',
+      'Four-channel tour, WebAudio, lead mapping, six conditions, private GUI file round-trip, batches, recorder handoff and 11 responsive widths passed.',
   )
 } finally {
   await browser.close()

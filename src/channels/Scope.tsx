@@ -1,8 +1,9 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { Play, Pause, RotateCcw } from 'lucide-react'
+import { Play, Pause, RotateCcw, Volume2, VolumeX } from 'lucide-react'
 import { phases, channelNumbers } from '../recorder/Rehearsal'
 import { protocol } from '../recorder/protocol'
 import { length, type windowSignals } from './model'
+import { pitches, playNotes, renderNotes } from './notes'
 
 const colors = ['#63ebcb', '#ab9aff', '#ffbd79', '#82caff']
 type Signals = ReturnType<typeof windowSignals>
@@ -29,6 +30,8 @@ export function Scope({
 }: Props) {
   const [mode, setMode] = useState<'raw' | 'rms'>('raw')
   const [playing, play] = useState(autoPlay)
+  const [audio, listen] = useState<AudioContext | null>(null)
+  const [soundError, warn] = useState(false)
   const cursor = useRef(0)
   const done = useRef(onFinish)
   useLayoutEffect(() => {
@@ -151,6 +154,42 @@ export function Scope({
     }
   }, [playing, count, signals])
 
+  useLayoutEffect(() => {
+    if (!audio) return
+    return () => void audio.close().catch(() => {})
+  }, [audio])
+
+  useLayoutEffect(() => {
+    if (!preview || !playing || !audio) return
+    try {
+      const start = autoPlay && selected ? ((selected - 1) * count) / protocol.hz : 0
+      const notes = renderNotes(signals.raw, start)
+      return playNotes(audio, notes, cursor.current / protocol.hz)
+    } catch {
+      warn(true)
+      listen(null)
+    }
+  }, [audio, preview, playing, signals, selected, autoPlay, count])
+
+  function sound() {
+    if (audio) {
+      listen(null)
+      return
+    }
+    try {
+      const ctx = new AudioContext()
+      listen(ctx)
+      warn(false)
+      void ctx.resume().catch(() => {
+        if (ctx.state === 'closed') return
+        warn(true)
+        listen((current) => (current === ctx ? null : current))
+      })
+    } catch {
+      warn(true)
+    }
+  }
+
   function reposition(n: number) {
     play(false)
     seek.current(n)
@@ -197,6 +236,7 @@ export function Scope({
               <>
                 <strong>CH{n}</strong>
                 <span className="signal-value" />
+                {audio && <span className="scope-note">{pitches[n - 1]}</span>}
               </>
             )
             return onChannel ? (
@@ -251,14 +291,33 @@ export function Scope({
       </div>
       <div className="scope-caption">
         <span>
-          {mode === 'raw'
-            ? preview
-              ? 'Raw amplitude'
-              : 'Mean-centered trace · raw labels'
-            : 'Filtered RMS · 100 ms'}
+          {mode === 'raw' ? (
+            preview ? (
+              'Raw amplitude'
+            ) : (
+              'Mean-centered trace · raw labels'
+            )
+          ) : (
+            <>
+              <span className="link-extra">Filtered </span>RMS · 100 ms
+            </>
+          )}
         </span>
+        {preview && (
+          <button
+            className="scope-sound"
+            aria-label="Hear simulated notes"
+            title="Play C4, E4, G4 and C5 with the four simulated channels"
+            aria-pressed={!!audio}
+            onClick={sound}
+          >
+            {audio ? <Volume2 size={15} /> : <VolumeX size={15} />}
+            Sound {audio ? 'on' : 'off'}
+          </button>
+        )}
         <span>{domain} µV</span>
       </div>
+      {soundError && <div role="status">Audio unavailable. The visual traces still work.</div>}
     </div>
   )
 }

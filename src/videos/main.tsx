@@ -58,6 +58,7 @@ function Screening() {
               <video
                 key={film.id}
                 src={base + '.mp4'}
+                className={film.id === 'channels' ? 'wide-film' : undefined}
                 controls
                 playsInline
                 preload="none"
@@ -84,11 +85,28 @@ function Screening() {
               </div>
             </div>
             <p>{film.description}</p>
+            {film.id === 'channels' && (
+              <div className="film-lessons">
+                <a href="../channels/#pytorch">
+                  Build a batch <ArrowUpRight size={15} />
+                </a>
+                <a
+                  href="https://colab.research.google.com/github/davidtphung/BCI-HUD-UI/blob/claw/analysis/datasets/Ganglion-Sound.ipynb"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Sound notebook <ArrowUpRight size={15} />
+                </a>
+              </div>
+            )}
             <details>
               <summary>Walkthrough transcript</summary>
               {film.steps.map((s) => (
                 <div className="line" key={s.at}>
-                  <span>0:{String(s.at).padStart(2, '0')}</span>
+                  <span>
+                    0:{s.at < 10 ? '0' : ''}
+                    {s.at}
+                  </span>
                   {s.line}
                 </div>
               ))}

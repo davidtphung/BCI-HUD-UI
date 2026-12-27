@@ -4,7 +4,7 @@ Use the **four-channel OpenBCI Ganglion** from your EXG Experiment Bundle. This 
 
 ## Try the samples first
 
-Double-click **Open Channel Lab.html** and choose **Play all 4 channels**. Each simulated channel rises and releases in sequence. Choose **Save four-channel test** for a 24-second synthetic file that you can select in OpenBCI GUI Playback. Markers 1–4 identify each hold cue. The simulations run offline. Navigation and lesson links in these standalone files open the web.
+Double-click **Open Channel Lab.html** and choose **Play all 4 channels**. Each simulated channel rises and releases in sequence. To hear each one, lower the volume and turn on **Sound** below the traces. CH1 through CH4 play C4, E4, G4 and C5. The sound uses synthetic inputs only. Choose **Save four-channel test** for a 24-second synthetic file that you can select in OpenBCI GUI Playback. Markers 1–4 identify each hold cue. The simulations run offline. Navigation and lesson links in these standalone files open the web.
 
 For the local version, start the launcher in mode 2, 3 or 4 and open the Channel lab address printed in Terminal. It can inspect a four-channel 200 Hz GUI text recording locally. CH1 on the board corresponds to EXG Channel 0 in the GUI text file. CH4 corresponds to EXG Channel 3.
 

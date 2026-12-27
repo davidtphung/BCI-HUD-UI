@@ -6,6 +6,30 @@ import { guiText } from '../src/datasets/openbci'
 import { readGui } from '../src/channels/readGui'
 import { routingSweep } from '../src/channels/sweep'
 import { batchSizes, sampleCounts, firstLabels } from '../src/channels/batch'
+import { audioRate, levels, renderNotes } from '../src/channels/notes'
+
+test('sonification follows the active lead, including a misrouted or silent input', () => {
+  for (const channel of channelNumbers) {
+    const read = (name: Scenario) =>
+      windowSignals(makeTrace({ channel, notch: 60 }, name).frames, 60).raw
+    const trace = read('clean')
+    const out = renderNotes(trace, (channel - 1) * 6)
+    assert.equal(out.length, 6 * audioRate)
+    assert.ok(!out.subarray(0, 2 * audioRate).some(Boolean))
+    assert.ok(!out.subarray(5 * audioRate).some(Boolean))
+    assert.ok(out.every((v) => Math.abs(v) < 0.25))
+    const tone = out.subarray(2.5 * audioRate, 3.5 * audioRate)
+    let cycles = 0
+    for (let i = 1; i < tone.length; i++) if (tone[i - 1] <= 0 && tone[i] > 0) cycles++
+    assert.ok(Math.abs(cycles - [261.63, 329.63, 392, 523.25][channel - 1]) < 1)
+    assert.equal(levels(trace[channel - 1]).findIndex(Boolean), 21)
+    assert.equal(
+      read('swapped').findIndex((v) => levels(v).some(Boolean)),
+      channel % 4,
+    )
+    assert.ok(!renderNotes(read('flat')).some(Boolean))
+  }
+})
 
 test('each interactive batch matches the 16 reference tensors from PyTorch', () => {
   assert.deepEqual(

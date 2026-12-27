@@ -118,6 +118,21 @@ Use the [Ganglion Mac guide](https://linked.davidtphung.com/kit/) and [OpenBCIâ€
 
 Use battery power. Disconnect all electrodes before charging. Verify the numbered input in OpenBCI GUI, then quit it to release Bluetooth. Use the Mac launcher with a BLED112 or compatible native Bluetooth. In the local Recorder select the intended channel and local power frequency. After consent, run the six-second check. The recorder compares three median levels per channel on a shared clock and uses one selected switch. Rest or stop if uncomfortable. A visible rise can also be interference. Check the leads before changing channels.
 
+## 7. Hear the four inputs
+
+Open [Four channels, four notes in Colab](https://colab.research.google.com/github/davidtphung/BCI-HUD-UI/blob/claw/analysis/datasets/Ganglion-Sound.ipynb) or open `learn/Ganglion-Sound.ipynb` in the extracted simulation pack. Run the cells, set your volume low, then press Play. Each simulated hold controls one note. The first two seconds are quiet.
+
+| Input | Note | Hold cue |
+| --- | --- | ---: |
+| CH1 | C4 | 2 s |
+| CH2 | E4 | 8 s |
+| CH3 | G4 | 14 s |
+| CH4 | C5 | 20 s |
+
+The amplitude comes from 100 ms RMS blocks. Cues mark the exercise schedule. Mute the second row of the amplitude tensor with the last example and hear what changes at eight seconds. Never reuse these example thresholds as a hardware calibration.
+
+From the extracted `learn` folder, use the same environment as section 2 and run `.venv/bin/python sound.py --save` to create `Four-Notes.wav`. The file contains 24 seconds of mono audio at 48 kHz. An existing file with that name is preserved.
+
 ### Code references
 
 - [OpenBCI GUI writer](https://github.com/OpenBCI/OpenBCI_GUI/blob/e23869e7b5cc621e733d8fa0d81f05d477264306/OpenBCI_GUI/DataWriterODF.pde) and [playback reader](https://github.com/OpenBCI/OpenBCI_GUI/blob/e23869e7b5cc621e733d8fa0d81f05d477264306/OpenBCI_GUI/DataSourcePlayback.pde)

@@ -128,6 +128,76 @@
     ]
   },
   {
+    "id": "channels",
+    "title": "Four channels, four notes",
+    "category": "OpenBCI",
+    "href": "../channels/",
+    "duration": 59,
+    "description": "Hear four simulated muscle signals, spot a signal on the wrong lead and try your first PyTorch batch. The 24-second test plays at double speed. The notes come from the same synthetic data that drives the traces.",
+    "steps": [
+      {
+        "at": 0,
+        "line": "Set the volume low. Enable sound and play all four inputs."
+      },
+      {
+        "at": 3.5,
+        "line": "[C4] CH1 plays middle C. The tour runs at 2× speed."
+      },
+      {
+        "at": 6.5,
+        "line": "[E4] CH2 activity controls the volume of E4."
+      },
+      {
+        "at": 9.5,
+        "line": "[G4] The third note fades as CH3 returns to rest."
+      },
+      {
+        "at": 12.5,
+        "line": "[C5] CH4 plays one octave above middle C."
+      },
+      {
+        "at": 15.5,
+        "line": "Try Signal on another lead. CH1 is selected, but CH2 rises."
+      },
+      {
+        "at": 19.5,
+        "line": "RMS reveals the strength of the hold."
+      },
+      {
+        "at": 22.5,
+        "line": "CH2 rises from 2.3 to 45.5 µV, then settles at 2.6 µV."
+      },
+      {
+        "at": 26.5,
+        "line": "CH2 uses the +2 and −2 pair. Look for EXG Channel 1 in the file."
+      },
+      {
+        "at": 31.5,
+        "line": "Save the test. Open it in OpenBCI GUI Playback or inspect it locally."
+      },
+      {
+        "at": 35.5,
+        "line": "Choose marker 3 at 14 seconds to see the simulated hold on CH3."
+      },
+      {
+        "at": 39.5,
+        "line": "At 200 Hz, each of 32 windows holds 20 readings from each of four channels."
+      },
+      {
+        "at": 44.5,
+        "line": "At 400 ms, no gesture lasts the 200 ms needed for a positive label."
+      },
+      {
+        "at": 49,
+        "line": "Restore 100 ms. Paste the code after section 2 of the training notebook."
+      },
+      {
+        "at": 54,
+        "line": "[Four notes] Practice at linked.davidtphung.com/channels/ before using hardware."
+      }
+    ]
+  },
+  {
     "id": "worlds",
     "title": "Everyday interactions",
     "category": "Daily Life",

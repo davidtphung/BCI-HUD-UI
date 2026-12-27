@@ -8,7 +8,7 @@ A playable design study of what happens between intention, feedback and selectio
 
 ## Interaction films
 
-[Watch eight captioned walkthroughs](https://linked.davidtphung.com/videos/). [A quiet pulse, a new melody](https://linked.davidtphung.com/videos/#switch) demonstrates generated signals, a missed note, calibration and loop playback in 25 seconds. The films show scripted simulator runs, including an intentional baseline miss, and an accelerated product rotation. Each clip links to its interactive tool. Run `node tests/videos.mjs` with `TEST_URL` pointing to a server supporting range requests to verify playback, seeking and caption tracks.
+[Watch nine captioned walkthroughs](https://linked.davidtphung.com/videos/). [Four channels, four notes](https://linked.davidtphung.com/videos/#channels) uses the simulated routing signals to play four pitches and show how to build a PyTorch batch. [A quiet pulse, a new melody](https://linked.davidtphung.com/videos/#switch) demonstrates generated signals, a missed note, calibration and loop playback in 25 seconds. The films show scripted simulator runs, including an intentional baseline miss, and an accelerated product rotation. Each clip links to its interactive tool. Run `node tests/videos.mjs` with `TEST_URL` pointing to a server supporting range requests to verify playback, seeking and caption tracks.
 
 ## Return
 
@@ -120,9 +120,9 @@ Camera, board input and local file selection require a secure browser context su
 
 ## Four-channel simulation datasets
 
-[Browse the complete release](https://github.com/davidtphung/BCI-HUD-UI/releases/tag/ganglion-lab-v1.0.0) for the two-page guide, simulated OpenBCI playback tests, both offline labs and the training data.
+[Browse the complete release](https://github.com/davidtphung/BCI-HUD-UI/releases/tag/ganglion-lab-v1.1.0) for the two-page guide, simulated OpenBCI playback tests, both offline labs and the training data.
 
-[Rehearse CH1–CH4](https://linked.davidtphung.com/channels/) · [Learn PyTorch](analysis/datasets/LEARN.md) · [Run the notebook in Colab](https://colab.research.google.com/github/davidtphung/BCI-HUD-UI/blob/claw/analysis/datasets/Ganglion.ipynb)
+[Rehearse CH1–CH4](https://linked.davidtphung.com/channels/) · [Learn PyTorch](analysis/datasets/LEARN.md) · [Run the notebook in Colab](https://colab.research.google.com/github/davidtphung/BCI-HUD-UI/blob/claw/analysis/datasets/Ganglion.ipynb) · [Turn the four channels into music](https://colab.research.google.com/github/davidtphung/BCI-HUD-UI/blob/claw/analysis/datasets/Ganglion-Sound.ipynb)
 
 Channel lab routes an isolated hold to each of four 200 Hz inputs. Compare raw µV and filtered RMS, simulate swapped leads or shared interference and inspect an OpenBCI GUI file locally. The 24-second playback test marks the four hold cues at 2, 8, 14 and 20 seconds. The recorder checks all four inputs together and uses one explicitly selected switch. The six-second check is unscored and does not calibrate the board.
 
@@ -134,7 +134,7 @@ Run `npm run datasets` after `npm ci` for two portable viewers, the offline teac
 
 Use `npm run test:datasets` with the site running and `TEST_URL` set to its origin. To check the single-file viewer with networking disabled, generate the bundle and run `OFFLINE_LAB="datasets-generated/Telepathy-Simulations/Open Signal Lab.html" npm run test:datasets`.
 
-Run `npm run test:channels` for the channel walkthrough and file preview. Use `OFFLINE_CHANNELS="datasets-generated/Telepathy-Simulations/Open Channel Lab.html" npm run test:channels` for the standalone copy. With NumPy and PyTorch available, `python3 tests/check-lesson.py` checks the generated archive, pinned arrays, OpenBCI reader and exercise results. Edit the percent-format cells in `analysis/datasets/lesson.py`, then run `python3 scripts/notebook.py` to regenerate the notebook.
+Run `npm run test:channels` for the channel walkthrough and file preview. Use `OFFLINE_CHANNELS="datasets-generated/Telepathy-Simulations/Open Channel Lab.html" npm run test:channels` for the standalone copy. With NumPy and PyTorch available, `python3 tests/check-lesson.py` checks the generated archive, pinned arrays, OpenBCI reader and exercise results. Edit the percent-format cells in `analysis/datasets/lesson.py` or `analysis/datasets/sound.py`, then run `python3 scripts/notebook.py` to regenerate both notebooks.
 
 ## Portfolio and study materials
 

@@ -259,6 +259,31 @@ export function Lesson() {
       )}
       <Code width={window} count={batch} />
       <details className="lesson-results">
+        <summary>Turn the four channels into music</summary>
+        <p>
+          Turn on Sound under the simulated traces, then choose Play all 4 channels. Each input controls
+          one pitch, from CH1 through CH4 in order. Listen for C4, E4, G4 and C5. The volume follows 100
+          ms blocks of raw signal amplitude. Start with your volume low.
+        </p>
+        <p>
+          Run the sound notebook to make the same 24-second phrase. Try muting CH2 in the last exercise.
+          The second cue stays at eight seconds, but its E4 disappears. Only the simulated signals drive
+          the notes. The imported file preview stays silent.
+        </p>
+        <div className="inline-links">
+          <a
+            href="https://colab.research.google.com/github/davidtphung/BCI-HUD-UI/blob/claw/analysis/datasets/Ganglion-Sound.ipynb"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Sound notebook <ArrowUpRight size={15} />
+          </a>
+          <a href={studio + 'videos/#channels'}>
+            Watch the walkthrough <ArrowRight size={15} />
+          </a>
+        </div>
+      </details>
+      <details className="lesson-results">
         <summary>See the model results and their limits</summary>
         <p>
           Using 100 ms windows, we trained on Quiet gestures, Clean reference and Double taps. We kept

@@ -1,0 +1,60 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.500 line:10%
+Set the volume low. Enable sound and play
+all four inputs.
+
+00:00:03.500 --> 00:00:06.500 line:10%
+[C4] CH1 plays middle C. The tour runs at
+2× speed.
+
+00:00:06.500 --> 00:00:09.500 line:10%
+[E4] CH2 activity controls the volume of
+E4.
+
+00:00:09.500 --> 00:00:12.500 line:10%
+[G4] The third note fades as CH3 returns
+to rest.
+
+00:00:12.500 --> 00:00:15.500 line:10%
+[C5] CH4 plays one octave above middle C.
+
+00:00:15.500 --> 00:00:19.500 line:10%
+Try Signal on another lead. CH1 is
+selected, but CH2 rises.
+
+00:00:19.500 --> 00:00:22.500 line:10%
+RMS reveals the strength of the hold.
+
+00:00:22.500 --> 00:00:26.500 line:10%
+CH2 rises from 2.3 to 45.5 µV, then
+settles at 2.6 µV.
+
+00:00:26.500 --> 00:00:31.500 line:10%
+CH2 uses the +2 and −2 pair. Look for EXG
+Channel 1 in the file.
+
+00:00:31.500 --> 00:00:35.500 line:10%
+Save the test. Open it in OpenBCI GUI
+Playback or inspect it locally.
+
+00:00:35.500 --> 00:00:39.500 line:10%
+Choose marker 3 at 14 seconds to see the
+simulated hold on CH3.
+
+00:00:39.500 --> 00:00:44.500 line:10%
+At 200 Hz, each of 32 windows holds 20
+readings from each of four channels.
+
+00:00:44.500 --> 00:00:49.000 line:10%
+At 400 ms, no gesture lasts the 200 ms
+needed for a positive label.
+
+00:00:49.000 --> 00:00:54.000 line:10%
+Restore 100 ms. Paste the code after
+section 2 of the training notebook.
+
+00:00:54.000 --> 00:00:59.000 line:10%
+[Four notes] Practice at
+linked.davidtphung.com/channels/ before
+using hardware.

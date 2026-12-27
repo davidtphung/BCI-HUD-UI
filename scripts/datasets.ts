@@ -92,6 +92,9 @@ for (const preset of presets) {
 add('summary.csv', lines.join('\n') + '\n')
 add('Open Signal Lab.html', await viewer())
 add('Open Channel Lab.html', await viewer('channels'))
+for (const ext of ['mp4', 'vtt']) {
+  add('watch/Four channels, four notes.' + ext, readFileSync('public/walkthroughs/channels.' + ext))
+}
 for (const notch of [50, 60] as const) {
   const sweep = routingSweep(notch)
   add('routing/simulated-routing-' + notch + 'hz-openbci.txt', sweep.txt)
@@ -103,7 +106,14 @@ const fixture = readFileSync('analysis/datasets/signals.npz')
 if (digest(fixture) !== 'fa4544f96b28626c5743c533437eff6331780631ac9ccfa1287f70d154fb04b6')
   throw Error('The public teaching dataset changed. Verify its origin before packaging.')
 add('learn/signals.npz', fixture)
-for (const file of ['Ganglion.ipynb', 'lesson.py', 'openbci_io.py', 'LEARN.md']) {
+for (const file of [
+  'Ganglion.ipynb',
+  'lesson.py',
+  'Ganglion-Sound.ipynb',
+  'sound.py',
+  'openbci_io.py',
+  'LEARN.md',
+]) {
   add('learn/' + file, readFileSync('analysis/datasets/' + file))
 }
 for (const file of ['README.md', 'schema.json', 'run.py', 'arrays.py'])

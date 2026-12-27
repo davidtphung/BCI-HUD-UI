@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ArrowRight, BookOpen, Download, ScanLine, AudioLines } from 'lucide-react'
+import { ArrowRight, BookOpen, Download, ScanLine, AudioLines, CirclePlay } from 'lucide-react'
 import { offline, studio } from './links'
 import '@fontsource-variable/inter/index.css'
 import '@fontsource-variable/jetbrains-mono/index.css'
@@ -71,13 +71,21 @@ function Channels() {
             <p>Route a simulated muscle signal, trace each lead and rehearse a switch.</p>
           </div>
           <div className="jump-links">
+            <a href={studio + 'videos/#channels'} className="jump">
+              <CirclePlay size={16} />
+              Watch · 59s
+            </a>
             <a href="#inspect" className="jump">
               <ScanLine size={16} />
-              Inspect a file
+              <span>
+                Inspect<span className="link-extra"> a file</span>
+              </span>
             </a>
             <a href="#pytorch" className="jump">
               <BookOpen size={16} />
-              Learn PyTorch
+              <span>
+                <span className="link-extra">Learn </span>PyTorch
+              </span>
             </a>
           </div>
         </div>

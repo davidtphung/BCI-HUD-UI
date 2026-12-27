@@ -343,6 +343,70 @@
 .scope-caption > span:last-child {
   text-align: right;
 }
+.scope-sound {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  min-height: 34px;
+  margin: -7px 3px;
+  padding: 0 10px;
+  border: 1px solid #ffffff36;
+  border-radius: 9px;
+  color: #dddff1;
+}
+.scope-sound:hover,
+.scope-sound[aria-pressed='true'] {
+  color: #87f8d8;
+  background: #7effdf12;
+  border-color: #70e6c67d;
+}
+.scope-note {
+  font-weight: 650;
+  font-size: 11px;
+}
+.channel-lab .jump-links {
+  flex-shrink: 1;
+  gap: 10px;
+}
+@media (min-width: 851px) and (max-width: 1100px) {
+  .channel-lab .jump-links {
+    flex: none;
+  }
+  .channel-lab .jump {
+    font-size: 13px;
+    padding-inline: 10px;
+    gap: 6px;
+  }
+}
+@media (max-width: 385px) {
+  .channel-lab .link-extra {
+    display: none;
+  }
+  .channel-lab .jump-links {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .channel-lab .jump {
+    font-size: 12px;
+    gap: 4px;
+  }
+}
+@media (max-width: 610px) {
+  .scope-sound {
+    padding: 0 6px;
+    gap: 3px;
+  }
+  .channel-scope .scope-caption {
+    flex-wrap: wrap;
+    row-gap: 11px;
+  }
+  .scope-note {
+    font-size: 10px;
+  }
+}
 .readings,
 .prepare,
 .batch-grid {

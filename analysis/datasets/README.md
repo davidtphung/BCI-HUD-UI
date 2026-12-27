@@ -15,6 +15,12 @@ For a short introduction, open [Channel lab](https://linked.davidtphung.com/chan
 5. Select **Run checks** to pass the session through the actual TypeScript readers. Open **Data & formats** for previews and explicit exports. The viewer generates its own copies in memory. Editing a file in the ZIP cannot alter its signal.
 6. Choose **Run in Spring Lab** to replay a preset with a scripted cursor. **Stop playback** returns to pointer control. Only the preset name travels in the link.
 
+For a 59-second tour, [watch Four channels, four notes](https://linked.davidtphung.com/videos/#channels). The offline pack includes the film and its English captions in the `watch` folder.
+
+## Hear the simulated channels
+
+In the extracted pack, open `learn/Ganglion-Sound.ipynb` or [run the music exercise in Colab](https://colab.research.google.com/github/davidtphung/BCI-HUD-UI/blob/claw/analysis/datasets/Ganglion-Sound.ipynb). Set the volume low and play the 24-second example. Each simulated channel controls one pitch. Try muting CH2 while leaving its marker at eight seconds. See `learn/LEARN.md` in the pack or [the online guide](https://github.com/davidtphung/BCI-HUD-UI/blob/claw/analysis/datasets/LEARN.md) for the commands.
+
 ## What to expect
 
 Every scenario has 14,240 samples per channel over 71.2 seconds. Together they contain 71,200 four-channel frames. The after take repeats the exact before input, including noise. Only the switch threshold changes.
