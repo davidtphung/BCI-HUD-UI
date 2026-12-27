@@ -27,3 +27,34 @@ jobs:
       - name: Require redirects before any page script runs
         if: '!cancelled()'
         run: node tests/live-https.mjs
+  studio-bridge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          ref: cdcd246f00105a4c164059463f6e46f568bef764
+          path: release
+          sparse-checkout: bridge
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Check synthetic stream from a clean Chrome profile
+        run: |
+          cd release
+          python -m pip install -r bridge/requirements.txt
+          python bridge/stream.py --synthetic --studio &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          sleep 3
+          python bridge/smoke.py --studio
+          cd ..
+          node tests/studio-bridge.mjs
