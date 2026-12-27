@@ -15,7 +15,7 @@ try {
   await page.getByRole('link', { name: 'Videos', exact: true }).click()
   await page.waitForURL(new URL('videos/', root).href)
   const choices = page.locator('nav .item')
-  assert.equal(await choices.count(), 9)
+  assert.equal(await choices.count(), 10)
   if (process.env.CAPTURE) await page.screenshot({ path: process.env.CAPTURE + 'gallery.png' })
   for (let i = 0; i < (await choices.count()); i++) {
     await choices.nth(i).click()
@@ -33,8 +33,13 @@ try {
         const v = document.querySelector('video')
         return v.videoWidth === width && v.currentTime > 0.12 && v.textTracks[0].cues?.length > 2
       },
-      id === 'channels' ? 1920 : 1280,
+      ['channels', 'live'].includes(id) ? 1920 : 1280,
     )
+    if (id === 'live') {
+      assert.equal(await video.evaluate((v) => v.textTracks[0].cues.length), 16)
+      assert.equal(await video.evaluate((v) => v.duration), 48)
+      assert.ok(await video.evaluate((v) => v.webkitAudioDecodedByteCount > 0))
+    }
     if (id === 'channels') {
       assert.equal(await video.evaluate((v) => v.textTracks[0].cues.length), 15)
       assert.equal(await video.evaluate((v) => v.duration), 59)
@@ -71,7 +76,25 @@ try {
   )
   await page.getByRole('link', { name: 'Try it live' }).click()
   await page.waitForURL(new URL('channels/', root).href)
-  for (const path of ['videos/#model', 'videos/#switch', 'videos/#channels', 'return/', '']) {
+  await page.goto(new URL('live/', root).href)
+  await page.getByRole('link', { name: 'Watch · 48s', exact: true }).click()
+  await page.waitForURL(new URL('videos/#live', root).href)
+  await page.getByRole('heading', { name: 'Play, record and train' }).waitFor()
+  await page.locator('summary').click()
+  assert.equal(await page.locator('.line').count(), 16)
+  await page.getByRole('link', { name: 'Train with PyTorch' }).click()
+  await page.waitForURL(new URL('live/#train', root).href)
+  await page.waitForFunction(
+    () => document.querySelector('#train')?.getBoundingClientRect().top < innerHeight,
+  )
+  for (const path of [
+    'videos/#model',
+    'videos/#switch',
+    'videos/#channels',
+    'videos/#live',
+    'return/',
+    '',
+  ]) {
     await page.goto(new URL(path, root).href)
     await page.locator('header,.identity').first().waitFor()
     await page.evaluate(() => document.fonts.ready)
@@ -86,7 +109,7 @@ try {
     }
   }
   assert.deepEqual(errors, [])
-  console.log('9 films played with timed captions, seeking and responsive layouts.')
+  console.log('10 films played with timed captions, seeking and responsive layouts.')
 } finally {
   await b.close()
 }

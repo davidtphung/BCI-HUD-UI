@@ -19,6 +19,7 @@ try {
     'kit/#diagnostics',
     'datasets/',
     'channels/#pytorch',
+    'live/#train',
     'usability/',
     'videos/',
     'return/',
@@ -45,7 +46,7 @@ try {
   }
   assert.deepEqual(failures, [])
   console.log(
-    '::notice title=Secure context::All 12 routes including the channel lab, datasets, signal check and diagnostics opened with valid TLS, secure context and no mixed content.',
+    '::notice title=Secure context::All 13 routes including Ganglion Live, the channel lab, datasets, signal check and diagnostics opened with valid TLS, secure context and no mixed content.',
   )
   const links = {
     'portfolio.pdf': 'preview/?file=portfolio',

@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 env:
-  EXPECTED_SHA256: e3cb6edf89f9e3903d4a880a0f6349d02ac6dd628f183f20c981a0ed29cf59d7
+  EXPECTED_SHA256: 2b4a85e50ff7c2ffce1ee71347f88db9ceb403f59f6459ae3e1bebb8dddadf06
 jobs:
   first-visit:
     runs-on: ubuntu-latest
@@ -38,9 +38,10 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v6
         with:
-          ref: a25fb0132a3f1c4e7b52d39a53057b22a378e855
+          ref: 28ed30dac180f365030c681adf49a79aad6f7c5d
           path: release
           sparse-checkout: |
+            analysis/live
             bridge
             public/kit
             src
@@ -62,7 +63,7 @@ jobs:
         run: |
           ../node_modules/.bin/tsx tests/mac-kit-browser.ts
           python tests/check-mac-kit.py Telepathy-Ganglion-Mac.zip
-          echo "::notice title=Mac kit in Chrome::All four entry points, commands, PDF, explicit ZIP download and pinned SHA-256 $EXPECTED_SHA256 passed."
+          echo "::notice title=Mac kit in Chrome::Studio entry points, commands, PDF, explicit ZIP download and pinned SHA-256 $EXPECTED_SHA256 passed."
       - name: Play and export music, rehearse and recover simulated input
         working-directory: release
         env:
@@ -99,7 +100,7 @@ jobs:
             console.log('::notice title=Offline viewer::Opened both Mac ZIP viewers directly with networking disabled. CH3 flat lead, filtered traces and timing verified. Preset switch, nine checks and playback passed.')
           } finally {await browser.close()}
           JS
-          for test in channels datasets kit-experience signal-check stream-guard; do
+          for test in live channels datasets kit-experience signal-check stream-guard; do
             ../node_modules/.bin/tsx "tests/$test-browser.ts" 2>&1 | tee "$RUNNER_TEMP/$test.log" || {
               echo "::error title=$test::$(tail -18 "$RUNNER_TEMP/$test.log" | tr '\n' ' ')"
               exit 1
@@ -145,8 +146,9 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: a25fb0132a3f1c4e7b52d39a53057b22a378e855
+          ref: 28ed30dac180f365030c681adf49a79aad6f7c5d
           sparse-checkout: |
+            analysis/live
             bridge
             tests
             public/kit
@@ -205,7 +207,7 @@ jobs:
                   raise RuntimeError('Launcher closed before serving the app')
               report = subprocess.run(['bash','Start.command','doctor'],text=True,capture_output=True)
               assert report.returncode == 1 and '4173=busy | 8765=busy' in report.stdout
-              for page in ['/', '/kit/', '/recorder/', '/datasets/', '/channels/']:
+              for page in ['/', '/kit/', '/recorder/', '/datasets/', '/channels/', '/live/']:
                   with urllib.request.urlopen(origin + page, timeout=5) as response:
                       assert response.status == 200
                       assert b'name="telepathy-kit"' in response.read()
@@ -240,3 +242,19 @@ jobs:
                   s.bind(('127.0.0.1',port))
           print('::notice title=Rehearsal::Local studio, guide, recorder, video byte ranges, busy port detection, origin isolation, four channels at 200 Hz, interrupt and port release passed.')
           PY
+      - name: Train locally on generated four-channel cues
+        working-directory: Mac test/Telepathy-Ganglion-Mac
+        shell: bash
+        run: |
+          test -x Train.command
+          python "$GITHUB_WORKSPACE/tests/live-fixture.py" "$RUNNER_TEMP/example.json"
+          bash Train.command --practice "$RUNNER_TEMP/example.json" --output "$RUNNER_TEMP/Training run" > "$RUNNER_TEMP/train.log" 2>&1 || {
+            echo "::error title=Training::$(tail -12 "$RUNNER_TEMP/train.log" | tr '\n' ' ')"
+            exit 1
+          }
+          grep -F '8 of 8 cues matched all four labels.' "$RUNNER_TEMP/train.log"
+          test -s "$RUNNER_TEMP/Training run/voice-model.json"
+          test -s "$RUNNER_TEMP/Training run/model.pt"
+          test -s "$RUNNER_TEMP/Training run/windows.npz"
+          grep -F "Generated practice" "$RUNNER_TEMP/Training run/Cue report.html" > /dev/null
+          echo "::notice title=Training::$(uname -m) / PyTorch $(.venv-train/bin/python -c 'import torch; print(torch.__version__)') / 8 of 8 held-out generated cues matched. Saved NPZ, PyTorch weights and browser model."
