@@ -344,6 +344,18 @@
 .rec-options p {
   font-size: 14px;
 }
+.rec-kit-link {
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 620;
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  min-height: 38px;
+}
+.rec-kit-link:hover {
+  text-decoration: underline;
+}
 .rec-options .rec-guide {
   margin: 5px 0;
   border: 0;

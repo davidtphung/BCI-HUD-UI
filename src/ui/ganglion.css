@@ -144,6 +144,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  min-height: 36px;
 }
 .kit-session small {
   font-size: 13px;

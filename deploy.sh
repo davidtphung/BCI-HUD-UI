@@ -4,10 +4,6 @@ set -euo pipefail
 cd "$(dirname "$0")"
 npm run build
 : > dist/.nojekyll
-mkdir -p dist/licenses
-for pkg in @fontsource-variable/inter @fontsource-variable/jetbrains-mono react react-dom lucide-react three ptmaker-vision-models; do
-  cp "node_modules/$pkg/LICENSE" "dist/licenses/${pkg##*/}.txt"
-done
 gitdir=$(git rev-parse --absolute-git-dir)
 scratch=$(mktemp -d "$gitdir/pages.XXXXXXXX")
 export GIT_INDEX_FILE="$scratch/index"

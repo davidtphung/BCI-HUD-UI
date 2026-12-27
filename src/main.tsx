@@ -608,6 +608,9 @@ function App() {
             >
               {r.chosen === 'Ganglion' ? 'Check signal' : 'Set up kit'}
             </a>
+            <a href="./kit/">
+              Mac connection kit <ArrowUpRight />
+            </a>
             <a href="./recorder/">
               Session recorder <ArrowUpRight />
             </a>

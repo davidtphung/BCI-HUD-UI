@@ -48,6 +48,15 @@ try {
     assert.equal(await button('Open session JSON').isEnabled(), published)
     assert.equal(await button('Start session').isEnabled(), false)
     assert.equal(await button('Practice').isEnabled(), true)
+    const kit = (published ? host : 'preview.example.test') + '/kit/?test=1#steps'
+    await page.goto('http://' + kit, { waitUntil: 'commit' })
+    if (published) await page.waitForURL('https://' + kit)
+    await page.getByRole('heading', { name: 'Ganglion on Mac' }).waitFor()
+    assert.equal(await page.locator('a[download]').count(), published ? 1 : 0)
+    if (!published) {
+      const secure = page.getByRole('link', { name: 'Open secure kit page' })
+      assert.equal(await secure.getAttribute('href'), 'https://' + host + '/kit/')
+    }
     if (published) {
       await page.goto('http://' + host + '/case-study/?via=portfolio#evidence', { waitUntil: 'commit' })
       await page.waitForURL('https://' + host + '/case-study/?via=portfolio#evidence')

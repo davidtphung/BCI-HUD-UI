@@ -1,6 +1,6 @@
 # Telepathy Studio
 
-[Open the web app](https://linked.davidtphung.com/) · [Music maker](https://linked.davidtphung.com/#music) · [Figma and design guide](docs/design/README.md)
+[Open the web app](https://linked.davidtphung.com/) · [Ganglion Mac connection kit](https://linked.davidtphung.com/kit/) · [Music maker](https://linked.davidtphung.com/#music) · [Figma and design guide](docs/design/README.md)
 
 A playable design study of what happens between intention, feedback and selection. Try the spring cursor, compare four feedback recipes, compose a loop using one switch, or take a 60-second tour of five BCI interface concepts.
 
@@ -55,13 +55,24 @@ Move to the mint circle and click. Arrow keys move, Enter selects, Space telepor
 
 ## OpenBCI EXG Experiment Bundle · Ganglion (four channels)
 
-[Local Mac launcher and setup checks](bridge/QUICKSTART.md) · From this checkout, run `npm ci && npm run build` once, then `bash Start.command check`. Use `bash Start.command` for the menu.
+[Mac connection kit & setup guide](https://linked.davidtphung.com/kit/) · [One-page PDF](https://linked.davidtphung.com/kit/Ganglion-Mac-Quick-Start.pdf) · [Launcher instructions](bridge/QUICKSTART.md)
+
+Use **Download Mac kit** on the guide page to get the launcher and a prebuilt studio. Unzip the whole folder in Downloads. With Python 3.11 or 3.12 installed, run these two lines in Terminal. The first run needs internet to install BrainFlow.
+
+```sh
+cd "$HOME/Downloads/Telepathy-Ganglion-Mac" &&
+bash Start.command check
+```
+
+Look for 400 synthetic frames. Run `bash Start.command` for the menu. Choose 2 to rehearse without a board, 3 for a BLED112 or 4 for compatible native Bluetooth. The launcher opens the local studio or recorder at `http://127.0.0.1:4173`. Only that origin can connect to this bridge. Use Control+C to stop before changing modes. Check the [setup and safety guide](bridge/QUICKSTART.md) before connecting a board.
 
 [Open the setup drawer](https://linked.davidtphung.com/#openbci) · [Record two takes](https://linked.davidtphung.com/recorder/) · [Compare in the case study](https://linked.davidtphung.com/case-study/#session)
 
 The [recorder guide](docs/study/ganglion.md) covers connection, privacy and scoring. Use a current bridge for board recording. Choose **Practice** to try the protocol with Space or touch. The recorder compares eight selection cues, optional fatigue ratings and a 16-step music phrase before and after calibration. Inspect individual samples, replay or save both takes as WAV, print the report, or save a summary and a separate four-channel JSON recording. Opening the raw file replays all five segments through the detector. The recorder stops on disconnection. Only free play falls back to simulation.
 
-### Quick start on a Mac
+### Run from a source checkout on Mac
+
+For the standalone launcher, run `npm ci && npm run build` once from the project root, then `bash Start.command check`. The production build creates the distributable ZIP and SHA-256 file under `dist/kit`. During Vite development the guide links to the published archive.
 
 Use Python 3.11 or 3.12. From a fresh checkout, run `bash bridge/mac.sh synthetic` in one terminal and `npm ci && npm run dev` in another. Visit `http://localhost:5173/#openbci` and choose **Connect bridge**. The launcher sets up the local Python environment automatically. Expect four varying traces and approximately 200 incoming frames per second. This checks the stream only. Stop it with Control+C.
 
@@ -108,6 +119,8 @@ Camera, board input and local file selection require a secure browser context su
 [Case study](docs/case-study.md) · [Preview the Figma screens](https://linked.davidtphung.com/preview/?file=studio) · [Design, personas and journeys](docs/design/README.md) · [Iterations](docs/iterations/README.md) · [Daily Life briefs](docs/briefs/README.md) · [Study kit](docs/study/README.md) · [Analysis notebook](analysis/session.ipynb) · [60-second script](docs/demo.md) · [Interview notes](docs/interview.md) · [Assumptions](docs/assumptions.md)
 
 ## Browser tests and deployment
+
+After `npm run build`, run `python3 tests/check-mac-kit.py` to verify the archive contents, launcher permissions and checksum. Serve the production build with `npm run preview`. In a second terminal run `npm run test:mac-kit` to verify entry points, commands, the PDF and the downloaded ZIP against the build. Use `TEST_URL` if your URL differs from `http://127.0.0.1:4173/`. Stop the preview before running the kit. From an extracted kit, run `bash Start.command practice --no-browser`, then run `LOCAL_KIT=1 npm run test:mac-kit` in the checkout to verify the packaged UI and synthetic bridge.
 
 With the app running, use `npm run test:recorder` for the full mocked bridge and practice flows and `npm run test:camera` for the local face and hand models. See [recorder checks](docs/study/ganglion.md#check-the-implementation) for options.
 

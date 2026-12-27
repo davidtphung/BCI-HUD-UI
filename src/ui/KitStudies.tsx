@@ -152,6 +152,9 @@ function SessionStudy() {
           <a className="case-cta" href="../recorder/">
             Open session recorder <ArrowRight size={16} />
           </a>
+          <a href="../kit/">
+            Mac connection kit &amp; setup guide <ArrowRight size={16} />
+          </a>
           <OpenReport load={(review) => set(review.summary)} />
           {result && (
             <button className="report-link" onClick={() => set(null)}>

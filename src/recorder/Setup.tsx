@@ -11,6 +11,7 @@ import {
   Unplug,
 } from 'lucide-react'
 import { MacSetup } from '../ui/MacSetup'
+import { packagedKit } from '../ui/packagedKit'
 import { Monitor } from './Monitor'
 import type { Controller } from './Controller'
 import { OpenReport } from './Report'
@@ -82,9 +83,13 @@ export function Setup({ c, review }: { c: Controller; review: (s: Review) => voi
         ) : (
           <>
             <p>
-              Start the local BrainFlow bridge on the computer paired with your board. Connect only over
-              trusted HTTPS or localhost.
+              {packagedKit
+                ? 'Keep the launcher running in USB or native mode. Use Practice to rehearse without a board.'
+                : 'Start the BrainFlow bridge on the Mac paired with your board. If you use the Mac kit, continue in the local recorder it opens.'}
             </p>
+            <a href="../kit/" className="rec-kit-link">
+              Mac connection kit &amp; setup guide <ChevronRight size={16} />
+            </a>
             <details className="kit rec-guide">
               <summary>Mac setup and safety</summary>
               <MacSetup recorder />

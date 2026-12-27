@@ -1,0 +1,85 @@
+import { useState } from 'react'
+import { Bluetooth, Check, Copy, FlaskConical, SquareTerminal, Usb, Waves } from 'lucide-react'
+
+const modes = [
+  {
+    command: 'check',
+    icon: FlaskConical,
+    name: 'Software check',
+    tip: 'Start here. Look for PASS and 400 synthetic frames. The check exits on its own without opening a board.',
+  },
+  {
+    command: 'practice',
+    icon: Waves,
+    name: 'Rehearse',
+    tip: 'Choose Connect bridge in the local studio to see four test traces. In the recorder, select Practice and use Space or tap the switch.',
+  },
+  {
+    command: 'usb',
+    icon: Usb,
+    name: 'USB dongle',
+    tip: 'After checking the signal in OpenBCI GUI, quit the GUI. Select the new /dev/cu.* port for your BLED112 and confirm with y.',
+  },
+  {
+    command: 'native',
+    icon: Bluetooth,
+    name: 'Native BLE',
+    tip: 'Use built-in Bluetooth only with a compatible Ganglion. Quit OpenBCI GUI, grant Bluetooth access to your trusted Terminal and confirm with y.',
+  },
+]
+
+function CopyCommand({ value }: { value: string }) {
+  const [label, setLabel] = useState('Copy')
+  return (
+    <button
+      type="button"
+      className="copy-command"
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(value)
+          setLabel('Copied')
+        } catch {
+          setLabel('Select manually')
+        }
+      }}
+    >
+      {label === 'Copied' ? <Check size={15} /> : <Copy size={15} />}
+      <span aria-live="polite">{label}</span>
+    </button>
+  )
+}
+
+export function Terminal() {
+  const [index, choose] = useState(0)
+  const mode = modes[index]
+  const value = 'cd "$HOME/Downloads/Telepathy-Ganglion-Mac" &&\nbash Start.command ' + mode.command
+  return (
+    <section className="terminal" aria-labelledby="command-heading">
+      <h3 id="command-heading">
+        <SquareTerminal size={18} /> Terminal on Mac
+      </h3>
+      <div className="modes" role="group" aria-label="Launcher mode">
+        {modes.map(({ command, icon: Icon, name }, i) => (
+          <button key={command} aria-pressed={index === i} onClick={() => choose(i)}>
+            <Icon size={17} /> {name}
+          </button>
+        ))}
+      </div>
+      <div className="terminal-code">
+        <pre>
+          <code>{value}</code>
+        </pre>
+        <CopyCommand key={mode.command} value={value} />
+      </div>
+      <p role="status">{mode.tip}</p>
+      <details>
+        <summary>Moved the folder or prefer a menu?</summary>
+        <p>
+          Type <code>cd</code> followed by a space, drag the extracted folder into Terminal, then press
+          Return. Run <code>bash Start.command</code> for the menu. Press 1 for the check, 2 to rehearse,
+          3 for USB or 4 for native Bluetooth.
+        </p>
+      </details>
+    </section>
+  )
+}

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Check, Copy } from 'lucide-react'
+import { packagedKit } from './packagedKit'
 import './ganglion.css'
 
 function Command({ text }: { text: string }) {
@@ -30,8 +31,30 @@ function Command({ text }: { text: string }) {
 export function MacSetup({ recorder = false }: { recorder?: boolean }) {
   const [mode, set] = useState(recorder ? 'usb' : 'synthetic')
   const hosted = location.origin === 'https://linked.davidtphung.com'
+  if (packagedKit)
+    return (
+      <div className="kit-guide">
+        <p>The Mac launcher started the bridge for this page. Keep Terminal open during your session.</p>
+        <p>
+          Use battery power only. Disconnect electrodes before charging. Verify the muscle signal in
+          OpenBCI GUI and quit it before connecting.
+        </p>
+        <p>
+          To switch modes, press Control+C in Terminal and run <code>bash Start.command</code> again.
+          Choose 2 to rehearse, 3 for a BLED112 or 4 for compatible built-in Bluetooth.
+        </p>
+        <p>
+          Use Practice in the recorder for a rehearsal. Press Control+C when finished to release the
+          board.
+        </p>
+      </div>
+    )
   return (
     <div className="kit-guide">
+      <p>
+        The Mac kit opens its own local studio. The commands below are for a Git checkout if you want to
+        connect this page directly.
+      </p>
       <p>
         Use Python 3.11 or 3.12 on the Mac connected to your kit. In Terminal, start in the project
         folder. The launcher installs BrainFlow in a local virtual environment on first use.
