@@ -1,6 +1,6 @@
 # Ganglion Channel Lab
 
-[Watch the 59-second film](https://linked.davidtphung.com/videos/#channels) · [Try Channel Lab](https://linked.davidtphung.com/channels/) · [Run the PyTorch lesson in Colab](https://colab.research.google.com/github/davidtphung/BCI-HUD-UI/blob/claw/analysis/datasets/Ganglion.ipynb) · [Read the tutorial](https://github.com/davidtphung/BCI-HUD-UI/blob/4124426d379ddd99118e388290327517f92d1348/analysis/datasets/LEARN.md)
+[Watch the 59-second film](https://linked.davidtphung.com/videos/#channels) · [Try Channel Lab](https://linked.davidtphung.com/channels/) · [Run the PyTorch lesson in Colab](https://colab.research.google.com/github/davidtphung/BCI-HUD-UI/blob/claw/analysis/datasets/Ganglion.ipynb) · [Read the tutorial](https://github.com/davidtphung/BCI-HUD-UI/blob/a25fb0132a3f1c4e7b52d39a53057b22a378e855/analysis/datasets/LEARN.md)
 
 Rehearse a single muscle switch with four simulated surface EMG inputs at 200 Hz. Compare rest, hold and release on every channel, inspect a GUI recording locally and see how shared hum and unwanted movement affect a small PyTorch model.
 
@@ -13,7 +13,7 @@ Set the volume low. In Channel Lab, turn on **Sound** below the traces and choos
 
 ## Choose a starting point
 
-These files accompany [source revision 4124426](https://github.com/davidtphung/BCI-HUD-UI/tree/4124426d379ddd99118e388290327517f92d1348). Start with the guide or choose the simulations ZIP for the complete lesson.
+These files accompany [source revision a25fb01](https://github.com/davidtphung/BCI-HUD-UI/tree/a25fb0132a3f1c4e7b52d39a53057b22a378e855). Start with the guide or choose the simulations ZIP for the complete lesson.
 
 - **[Ganglion-Channel-Guide.pdf](Ganglion-Channel-Guide.pdf)** explains the four lead pairs, shows the expected waveform and walks through a first training batch.
 - **[Ganglion-First-Check.pdf](Ganglion-First-Check.pdf)** is a blank, fillable worksheet for one six-second channel check. Save your copy locally and leave out names.
