@@ -139,13 +139,18 @@ try {
     ['Samples CSV', 'samples.csv', 14241],
     ['Events CSV', 'events.csv', 0],
     ['Bridge JSONL', 'bridge.jsonl', 3560],
+    ['OpenBCI GUI', 'openbci.txt', 14246],
   ] as const) {
     await page.getByRole('button', { name: new RegExp('^' + label) }).click()
     const text = (await save(file)).toString()
+    if (file === 'openbci.txt') {
+      assert.match(text, /BoardBrainFlowSynthetic\n%SIMULATED/)
+      assert.match(await page.getByLabel('File preview', { exact: true }).innerText(), /EXG Channel 3/)
+    }
     if (count) assert.equal(text.trim().split('\n').length, count)
     else assert.match(text, /,gesture,/)
   }
-  assert.equal(downloads, 5)
+  assert.equal(downloads, 6)
   if (!standalone) {
     await page.getByRole('button', { name: /^Mains hum/ }).click()
     await link('Run in Spring Lab').click()
@@ -186,11 +191,11 @@ try {
       assert.equal(await link('Run simulated datasets').getAttribute('href'), '../datasets/')
     }
   }
-  assert.equal(downloads, 5)
+  assert.equal(downloads, 6)
   assert.deepEqual(failures, [])
   console.log(
     (standalone ? 'Standalone viewer offline' : 'Studio & recorder imports') +
-      ' · five datasets, seek, WebAudio, threshold, raw review, nine checks, responsive widths and five explicit exports passed',
+      ' · five datasets, seek, WebAudio, threshold, raw review, nine checks, responsive widths and six explicit exports passed',
   )
 } finally {
   await browser.close()

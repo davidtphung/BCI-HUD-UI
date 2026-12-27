@@ -7,6 +7,7 @@ import { viewer } from './offline-viewer.mjs'
 import { zipSync, type Zippable } from 'fflate'
 import { runChecks, probes } from '../src/datasets/checks'
 import { exportsByName } from '../src/datasets/formats'
+import { routingSweep } from '../src/channels/sweep'
 import { format, presets, simulate } from '../src/datasets/model'
 import { midpoint, protocol as p } from '../src/recorder/protocol'
 
@@ -90,6 +91,21 @@ for (const preset of presets) {
 }
 add('summary.csv', lines.join('\n') + '\n')
 add('Open Signal Lab.html', await viewer())
+add('Open Channel Lab.html', await viewer('channels'))
+for (const notch of [50, 60] as const) {
+  const sweep = routingSweep(notch)
+  add('routing/simulated-routing-' + notch + 'hz-openbci.txt', sweep.txt)
+  add('routing/simulated-routing-' + notch + 'hz-cues.csv', sweep.csv)
+}
+// Only the immutable teaching fixture belongs in the bundle. Do not pick up
+// regenerated arrays, user recordings or notebook checkpoints from the machine.
+const fixture = readFileSync('analysis/datasets/signals.npz')
+if (digest(fixture) !== 'fa4544f96b28626c5743c533437eff6331780631ac9ccfa1287f70d154fb04b6')
+  throw Error('The public teaching dataset changed. Verify its origin before packaging.')
+add('learn/signals.npz', fixture)
+for (const file of ['Ganglion.ipynb', 'lesson.py', 'openbci_io.py', 'LEARN.md']) {
+  add('learn/' + file, readFileSync('analysis/datasets/' + file))
+}
 for (const file of ['README.md', 'schema.json', 'run.py', 'arrays.py'])
   add(file, readFileSync('analysis/datasets/' + file))
 for (const pkg of [

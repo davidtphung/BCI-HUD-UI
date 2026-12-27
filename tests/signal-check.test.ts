@@ -45,6 +45,32 @@ test('no hold, wrong channel, a single spike, early activation or no release hav
   assert.equal(run((i) => (i >= 400 ? 76 : 0)).outcome, 'held')
 })
 
+test('all four channels share the six-second clock without switching to the largest signal', () => {
+  const check = new Rehearsal({ channel: 2, notch: 60 })
+  let result: CheckResult | undefined
+  for (let i = 0; i < 1200; i++) {
+    const a = Math.sin((i * Math.PI) / 4)
+    const burst = i >= 400 && i < 800
+    result = check.push({
+      t_ms: i * 5,
+      received_ms: i * 5,
+      ch: [0, a * 3, (burst ? 80 : 2) * a, (i >= 400 ? 64 : 2) * a],
+    })
+  }
+  assert.ok(result)
+  assert.deepEqual(
+    result.channels.map((c) => c.outcome),
+    ['weak', 'weak', 'released', 'held'],
+  )
+  assert.deepEqual(
+    result.channels.map((c) => c.flat),
+    [true, false, false, false],
+  )
+  assert.equal(result.outcome, 'weak')
+  assert.deepEqual(result.levels, result.channels[1].levels)
+  assert.ok(result.channels[2].levels[1] > 40)
+})
+
 test('the selected notch suppresses a mains-only burst on the selected channel', () => {
   for (const notch of [50, 60] as const) {
     const check = new Rehearsal({ channel: 4, notch })

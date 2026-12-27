@@ -20,3 +20,5 @@ telepathy-cursor-test*.json
 .ipynb_checkpoints/
 telepathy-ganglion*.json
 telepathy-ganglion*.wav
+OpenBCISession_*/
+OpenBCI-RAW-*.txt

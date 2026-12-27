@@ -162,6 +162,9 @@ function SessionStudy() {
           <a href="../datasets/">
             Run simulated datasets <ArrowRight size={16} />
           </a>
+          <a href="../channels/#pytorch">
+            Try the PyTorch lesson <ArrowRight size={16} />
+          </a>
           {result && (
             <button className="report-link" onClick={() => set(null)}>
               Clear local results

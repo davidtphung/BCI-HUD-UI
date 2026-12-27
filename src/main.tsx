@@ -668,6 +668,9 @@ function App({ sample }: { sample?: StudioSample }) {
             <a href="./kit/">
               Mac connection kit <ArrowUpRight />
             </a>
+            <a href="./channels/">
+              Channel lab <ArrowUpRight />
+            </a>
             <a href="./recorder/">
               Session recorder <ArrowUpRight />
             </a>

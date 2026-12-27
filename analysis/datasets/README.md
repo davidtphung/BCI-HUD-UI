@@ -6,6 +6,8 @@ Five simulated surface-muscle switch sessions for the four-channel OpenBCI Gangl
 
 ## Run the lab
 
+For a short introduction, open [Channel lab](https://linked.davidtphung.com/channels/) or double-click **Open Channel Lab.html**. Click **Play all 4 channels** for the isolated sequence. Click **Save four-channel test** to play the same sequence in OpenBCI GUI. The [PyTorch tutorial](https://github.com/davidtphung/BCI-HUD-UI/blob/claw/analysis/datasets/LEARN.md) and a verified NPZ file are included in the extracted `learn` folder. For a hosted Python session, [open the notebook in Colab](https://colab.research.google.com/github/davidtphung/BCI-HUD-UI/blob/claw/analysis/datasets/Ganglion.ipynb).
+
 1. [Open the signal lab](https://linked.davidtphung.com/datasets/) or double-click **Open Signal Lab.html** in the extracted bundle. The standalone page contains the entire viewer, fonts and generator. Its navigation links open web pages.
 2. Start with **Quiet gestures**. Select **Play** or **Next burst**. The mint trace is the selected muscle channel. The violet trace shows filtered root mean square (RMS) amplitude. A gold dot marks a switch pulse. The white line tracks time. The dashed line is the threshold.
 3. Jump to **Before · music** and then **After · music**. Sound starts only after you press Play. The report also lets you play each take by step and save a WAV.
@@ -32,6 +34,9 @@ The score is correct when a select cue receives exactly one pulse or a rest cue 
 | Path | How to use it |
 | --- | --- |
 | `summary.csv` | Spreadsheet-ready before/after measures. One row per preset. |
+| `routing/` | Four six-second isolated inputs in one GUI playback, at either 50 or 60 Hz mains frequency. The CSV labels all twelve phases. A numbered marker identifies each hold cue. |
+| `learn/` | Run `lesson.py` or open `Ganglion.ipynb` beside the pinned `signals.npz`. The optional `openbci_io.py` reads GUI text files. Start with `LEARN.md`. |
+| `<preset>/openbci.txt` | Select the file in OpenBCI GUI Playback. Four EXG channels at 200 Hz with synthetic board metadata and a fixed UTC clock. The channels are in µV. Read experiment events from `events.csv`. |
 | `manifest.json` | Generator inputs, channel mapping, expected metrics, stream-check outcomes and SHA-256 digests for the other files. |
 | `schema.json` | JSON Schema Draft 2020-12 for a recording, playback file or one bridge message. It checks structure. Use the readers to verify clock continuity and signal-derived values. |
 | `faults.json` | Five intentionally invalid synthetic messages with expected rejection reasons. Each case uses a fresh receiver. Keep them separate from scored sessions. |
@@ -81,7 +86,9 @@ python3 run.py
 python3 run.py --replay quiet --speed 8
 ```
 
-The runner checks digests, channel and clock alignment across five file formats, and the equality of repeated inputs. It independently implements the filters, RMS and switch logic, then checks the resulting calibration, pulses and scores against the recording. A nonzero exit means validation failed.
+The runner checks digests, channel and clock alignment across six file formats, and the equality of repeated inputs. It independently implements the filters, RMS and switch logic, then checks the resulting calibration, pulses and scores against the recording. A nonzero exit means validation failed.
+
+OpenBCI playback uses the GUI’s `BoardBrainFlowSynthetic` layout. Its 32 numeric fields include the sample index, four EXG rows (1–4), timestamp in seconds (30) and marker (31). Remaining rows are zero. A formatted timestamp follows. The 200 Hz playback rate comes from the header. This differs from live BrainFlow Synthetic at 250 Hz. Actual Ganglion BLE and native exports have 15 numeric fields, with timestamp in row 13 and marker in row 14. The local file preview never routes imported rows to the live bridge or a scored session.
 
 ## NumPy arrays
 

@@ -30,6 +30,8 @@ The bridge binds to loopback. The hosted option replaces the Vite origin list wi
 
 ## Optional six-second signal check
 
+[Rehearse each input in Channel lab](https://linked.davidtphung.com/channels/). The labels CH1 through CH4 correspond to EXG Channel 0 through 3 in OpenBCI GUI text exports. The Channel lab link to the recorder sets only the channel number and local mains frequency. It never starts a connection, provides consent or supplies a threshold.
+
 For a quick rehearsal, open the [signal check](https://linked.davidtphung.com/recorder/#signal-check) and choose **Try with Practice**. This generates a simulated signal locally. With a connected board, ask permission first, then choose **Start signal check** in the recorder beside your live traces. Only the selected channel drives the check.
 
 1. **Rest** for two seconds with the switch up.
@@ -37,6 +39,8 @@ For a quick rehearsal, open the [signal check](https://linked.davidtphung.com/re
 3. **Release** for two seconds. Let go and relax.
 
 Each value is the median of fifteen filtered 100 ms RMS windows in µV. The first half second of each phase allows time to respond. A clear increase requires a hold above 1.5 times rest plus 1 µV. Release should fall below the midpoint of rest and hold. If the levels stay close together or remain elevated, rest, verify the selected channel and retry without straining. This quick comparison cannot distinguish a voluntary gesture from noise.
+
+**Compare all four channels** shows the same three phases for every input. A raw range under 0.1 µV across the six seconds is marked flat. The selected channel must also remain live throughout the check. Another channel may rise from movement, pickup or a misplaced lead. Inspect the setup first. The recorder never assigns a switch automatically.
 
 **Stop check** discards an attempt. Changing the source, channel or power frequency, hiding the tab, losing signal or starting a session clears the check. These readings stay out of recordings and exports. They never change the fixed 40 µV starting threshold or replace the longer calibration. You can skip the check or continue after a weak result.
 

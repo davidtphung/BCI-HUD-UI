@@ -53,6 +53,14 @@ try {
     if (published) await page.waitForURL('https://' + kit)
     await page.getByRole('heading', { name: 'Ganglion on Mac' }).waitFor()
     assert.equal(await page.locator('a[download]').count(), published ? 1 : 0)
+    const channels = (published ? host : 'preview.example.test') + '/channels/?channel=2#inspect'
+    await page.goto('http://' + channels, { waitUntil: 'commit' })
+    if (published) await page.waitForURL('https://' + channels)
+    await button('CH2').waitFor()
+    assert.equal(await button('CH2').getAttribute('aria-pressed'), 'true')
+    assert.equal(await page.locator('.local-file input[type=file]').isEnabled(), published)
+    await page.goto((published ? 'https://' : 'http://') + kit)
+    await page.getByRole('heading', { name: 'Ganglion on Mac' }).waitFor()
     if (!published) {
       const secure = page.getByRole('link', { name: 'Open secure kit page' })
       assert.equal(await secure.getAttribute('href'), 'https://' + host + '/kit/')

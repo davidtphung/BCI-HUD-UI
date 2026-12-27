@@ -39,6 +39,8 @@ async def run(options, *, local_ready=None):
     board = BoardShim(board_id, params)
     rate = board.get_sampling_rate(board_id)
     channels = board.get_exg_channels(board_id)[:4]
+    if not options.synthetic and (rate != 200 or channels != [1, 2, 3, 4]):
+        raise ValueError("Unexpected Ganglion EXG profile. Check the BrainFlow version.")
     if len(channels) != 4:
         raise ValueError("Expected four EXG channels")
     timestamps = board.get_timestamp_channel(board_id)

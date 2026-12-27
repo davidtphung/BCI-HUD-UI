@@ -63,7 +63,7 @@ def studio_files_present(root):
 
     site = root / 'dist'
     try:
-        for entry in ('index.html', 'kit/index.html', 'recorder/index.html'):
+        for entry in ('index.html', 'kit/index.html', 'recorder/index.html', 'datasets/index.html', 'channels/index.html'):
             page = site / entry
             parser = References()
             parser.feed(page.read_text(encoding='utf-8'))

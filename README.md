@@ -120,11 +120,19 @@ Camera, board input and local file selection require a secure browser context su
 
 ## Four-channel simulation datasets
 
+[Rehearse CH1–CH4](https://linked.davidtphung.com/channels/) · [Learn PyTorch](analysis/datasets/LEARN.md) · [Run the notebook in Colab](https://colab.research.google.com/github/davidtphung/BCI-HUD-UI/blob/claw/analysis/datasets/Ganglion.ipynb)
+
+Channel lab routes an isolated hold to each of four 200 Hz inputs. Compare raw µV and filtered RMS, simulate swapped leads or shared interference and inspect an OpenBCI GUI file locally. The 24-second playback test marks the four hold cues at 2, 8, 14 and 20 seconds. The recorder checks all four inputs together and uses one explicitly selected switch. The six-second check is unscored and does not calibrate the board.
+
+The pinned NumPy archive contains five generated sessions and no participant data. With NumPy and PyTorch installed, run `python3 analysis/datasets/lesson.py` on a CPU. The optional `python3 analysis/datasets/openbci_io.py --sample` fetches and verifies OpenBCI’s eight-channel, 250 Hz Cyton example separately. Use `--file` with a private local path for a Ganglion file. Keep personal recordings out of cloud notebooks.
+
 [Open the signal lab](https://linked.davidtphung.com/datasets/) or visit `/datasets/` in Vite. Five seeded sessions span all four switch channels, 50 and 60 Hz hum, weak gestures, unwanted activations and repeat presses. The offline Mac kit includes **Open Signal Lab.html**. No board or installation is required to replay these sessions.
 
-Run `npm run datasets` after `npm ci` for a portable viewer, recorder and Spring Lab JSON, labeled CSV, synthetic bridge messages, invalid input fixtures and a Python validator. Find the ZIP and its extracted contents in `datasets-generated/`. Run `python3 analysis/datasets/run.py` to reproduce the detector results from the raw inputs. See the [data dictionary and run instructions](analysis/datasets/README.md) and [JSON Schema](analysis/datasets/schema.json).
+Run `npm run datasets` after `npm ci` for two portable viewers, the offline teaching files, OpenBCI playback TXT, recorder and Spring Lab JSON, labeled CSV, synthetic bridge messages, invalid input fixtures and a Python validator. Find the ZIP and its extracted contents in `datasets-generated/`. Run `python3 analysis/datasets/run.py` to reproduce the detector results from the raw inputs. See the [data dictionary and run instructions](analysis/datasets/README.md) and [JSON Schema](analysis/datasets/schema.json).
 
 Use `npm run test:datasets` with the site running and `TEST_URL` set to its origin. To check the single-file viewer with networking disabled, generate the bundle and run `OFFLINE_LAB="datasets-generated/Telepathy-Simulations/Open Signal Lab.html" npm run test:datasets`.
+
+Run `npm run test:channels` for the channel walkthrough and file preview. Use `OFFLINE_CHANNELS="datasets-generated/Telepathy-Simulations/Open Channel Lab.html" npm run test:channels` for the standalone copy. With NumPy and PyTorch available, `python3 tests/check-lesson.py` checks the generated archive, pinned arrays, OpenBCI reader and exercise results. Edit the percent-format cells in `analysis/datasets/lesson.py`, then run `python3 scripts/notebook.py` to regenerate the notebook.
 
 ## Portfolio and study materials
 

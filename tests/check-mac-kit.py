@@ -35,19 +35,20 @@ with ZipFile(archive) as zip_file:
                                    '.svg', '.png', '.ico', '.jpg', '.webp', '.glb',
                                    '.mp4', '.vtt', '.pdf', '.txt'), name
         else:
-            assert name[len(folder):] in launcher + ['Quick Start.pdf', 'README.txt', 'Open Signal Lab.html'], name
+            assert name[len(folder):] in launcher + ['Quick Start.pdf', 'README.txt', 'Open Signal Lab.html', 'Open Channel Lab.html'], name
 
     for name in launcher:
         assert zip_file.read(folder + name) == (root / name).read_bytes(), name
     assert zip_file.read(folder + 'README.txt') == (root / 'bridge/QUICKSTART.md').read_bytes()
-    viewer = zip_file.read(folder + 'Open Signal Lab.html')
-    assert b'name="signal-lab-offline"' in viewer and b"default-src 'none'" in viewer
-    assert b'<script src=' not in viewer and b'<link rel="stylesheet"' not in viewer
+    for name in ('Open Signal Lab.html', 'Open Channel Lab.html'):
+        viewer = zip_file.read(folder + name)
+        assert b'name="signal-lab-offline"' in viewer and b"default-src 'none'" in viewer
+        assert b'<script src=' not in viewer and b'<link rel="stylesheet"' not in viewer
     pdf = (root / 'public/kit/Ganglion-Mac-Quick-Start.pdf').read_bytes()
     assert zip_file.read(folder + 'Quick Start.pdf') == pdf
     assert zip_file.read(folder + 'dist/kit/Ganglion-Mac-Quick-Start.pdf') == pdf
     marker = b'<meta name="telepathy-kit" content="local">'
-    for name in ('index.html', 'kit/index.html', 'recorder/index.html', 'datasets/index.html'):
+    for name in ('index.html', 'kit/index.html', 'recorder/index.html', 'datasets/index.html', 'channels/index.html'):
         assert marker in zip_file.read(folder + 'dist/' + name), name
 
     # When testing the local build, verify that no app asset was stripped by the allowlist.

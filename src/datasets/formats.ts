@@ -1,6 +1,7 @@
 import { blank, type Frame } from '../adapters/SignalAdapter'
 import { protocol as p } from '../recorder/protocol'
 import { format, type Dataset } from './model'
+import { openBCI } from './openbci'
 
 const identity = ({ config }: Dataset) => ({
   format,
@@ -124,4 +125,9 @@ export const exportsByName = {
     make: labelsCsv,
   },
   'bridge.jsonl': { title: 'Bridge JSONL', hint: 'Synthetic WebSocket messages', make: wireLines },
+  'openbci.txt': {
+    title: 'OpenBCI GUI',
+    hint: 'Synthetic playback · 4 channels at 200 Hz',
+    make: openBCI,
+  },
 } as const

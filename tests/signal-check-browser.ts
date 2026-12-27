@@ -144,6 +144,15 @@ try {
   amplitude = 0
   await see('Rise and release detected')
   await levels()
+  const comparison = panel.getByRole('table', { name: /All four channels/ })
+  assert.deepEqual(await comparison.locator('tbody td:last-child').allTextContents(), [
+    'Flat',
+    'Flat',
+    'Released',
+    'Flat',
+  ])
+  assert.equal(await comparison.locator('[aria-current] th').innerText(), 'CH3')
+  await panel.getByText(/Only CH3 showed a rise and release/).waitFor()
   await noOverflow()
   await click('Retry check')
   stall = true

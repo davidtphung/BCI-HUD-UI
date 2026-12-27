@@ -1,9 +1,11 @@
 import { createHash } from 'node:crypto'
 import { build } from 'esbuild'
 const source = (text) => "'sha256-" + createHash('sha256').update(text).digest('base64') + "'"
-export async function viewer() {
+export async function viewer(page = 'datasets') {
+  if (!['channels', 'datasets'].includes(page)) throw Error('Unknown offline lab')
+  const title = page === 'channels' ? 'Channel lab' : 'Signal datasets'
   const buildResult = await build({
-    entryPoints: ['src/datasets/main.tsx'],
+    entryPoints: ['src/' + page + '/main.tsx'],
     bundle: true,
     minify: true,
     write: false,
@@ -36,7 +38,7 @@ export async function viewer() {
     '<meta name="viewport" content="width=device-width,initial-scale=1">',
     '<meta name="referrer" content="no-referrer"><meta name="signal-lab-offline" content="true">',
     '<meta http-equiv="Content-Security-Policy" content="' + csp + '">',
-    '<title>Signal datasets · Telepathy Studio · Offline</title>',
+    '<title>' + title + ' · Telepathy Studio · Offline</title>',
     '<style>' +
       css +
       '</style></head><body><div id="root"></div><script>' +

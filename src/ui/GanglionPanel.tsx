@@ -96,6 +96,9 @@ export function GanglionPanel({
         <a href="./kit/">
           Mac connection kit &amp; setup guide <ArrowUpRight size={15} />
         </a>
+        <a href="./channels/">
+          Rehearse four channels <ArrowUpRight size={15} />
+        </a>
         <a href="./recorder/">
           Record a before &amp; after session <ArrowUpRight size={15} />
         </a>

@@ -6,6 +6,7 @@ import '@fontsource-variable/jetbrains-mono/index.css'
 import '../styles.css'
 import { ResearchCredit } from '../ui/ResearchCredit'
 import { Controller } from './Controller'
+import { recorderSettings } from './Rehearsal'
 import { Report } from './Report'
 import { Setup } from './Setup'
 import { Brief, TaskView } from './Tasks'
@@ -15,7 +16,11 @@ import './recorder.css'
 const phases = ['Setup', 'Before', 'Calibration', 'After', 'Results']
 function Recorder() {
   const [, redraw] = useReducer((n) => n + 1, 0)
-  const [c] = useState(() => new Controller(redraw))
+  const [c] = useState(() => {
+    const controller = new Controller(redraw)
+    controller.settings = recorderSettings(location.search)
+    return controller
+  })
   const [review, view] = useState<Review>()
   const s = c.session
   const summary = s?.summary ?? review?.summary

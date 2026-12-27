@@ -33,6 +33,7 @@ export default defineConfig({
         'usability/index.html',
         'recorder/index.html',
         'datasets/index.html',
+        'channels/index.html',
         'kit/index.html',
         'preview/index.html',
         'videos/index.html',

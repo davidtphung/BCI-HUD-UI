@@ -76,6 +76,9 @@ function Intro() {
           )}
         </div>
         <div className="kit-shortcuts">
+          <a href="../channels/">
+            Channel lab <ArrowUpRight size={15} />
+          </a>
           <a href="../datasets/">
             Signal datasets <ArrowUpRight size={15} />
           </a>

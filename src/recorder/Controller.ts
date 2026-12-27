@@ -1,7 +1,7 @@
 import { playNote } from '../engine/audio'
 import { openBridge } from './bridge'
 import { simulatedFrame } from './practice'
-import { Rehearsal, type CheckResult } from './Rehearsal'
+import { flatRangeUv, Rehearsal, type CheckResult } from './Rehearsal'
 import { Session } from './Session'
 import { position, type Sample, type Settings } from './protocol'
 
@@ -31,7 +31,7 @@ export class Controller {
   get flat() {
     if (this.preview.length < 200) return true
     const samples = this.preview.map((s) => s.ch[this.settings.channel - 1])
-    return Math.max(...samples) - Math.min(...samples) < 0.1
+    return Math.max(...samples) - Math.min(...samples) < flatRangeUv
   }
   get ready() {
     return this.mode === 'Practice' || (this.connection === 'connected' && !this.flat)

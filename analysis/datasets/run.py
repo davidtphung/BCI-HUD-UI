@@ -14,7 +14,7 @@ ROOT = HERE if (HERE / "manifest.json").exists() else HERE.parents[1] / "dataset
 SCENARIOS = ("quiet", "clean", "artifacts", "mains", "repeat")
 TARGETS = (1, 0, 1, 1, 0, 1, 1, 1)
 TASKS = ("targets", "music", "calibration", "targets", "music")
-FILES = ("recording.json", "playback.json", "samples.csv", "events.csv", "bridge.jsonl")
+FILES = ("recording.json", "playback.json", "samples.csv", "events.csv", "bridge.jsonl", "openbci.txt")
 
 
 def require(condition, message):
@@ -106,6 +106,28 @@ def analyze(doc, entry):
     return limit, results
 
 
+def validate_playback(path, rows):
+    """Verify the 32 numeric BrainFlow Synthetic rows plus GUI timestamp."""
+    with path.open(encoding="utf-8", newline="") as stream:
+        header = [stream.readline().strip() for _ in range(5)]
+        require(header[:4] == ["%OpenBCI Raw EXG Data", "%Number of channels = 4",
+                "%Sample Rate = 200 Hz", "%Board = OpenBCI_GUI$BoardBrainFlowSynthetic"]
+                and header[4].startswith("%SIMULATED "), "Invalid GUI playback header")
+        reader = csv.reader(stream, skipinitialspace=True)
+        names = next(reader)
+        require(len(names) == 33 and names[1:5] == [f"EXG Channel {i}" for i in range(4)]
+                and names[30:] == ["Timestamp", "Marker Channel", "Timestamp (Formatted)"],
+                "Invalid GUI column layout")
+        for i, (raw, row) in enumerate(zip(rows, reader, strict=True)):
+            require(len(row) == 33, "Unexpected GUI column count")
+            fields = list(map(float, row[:-1]))
+            ms = i * 5
+            require(fields[0] == i % 256 and fields[1:5] == raw["ch"] and not any(fields[5:30])
+                    and fields[30] == 946684800 + ms/1000 and fields[31] == 0
+                    and row[-1] == f"2000-01-01 00:{ms//60000:02d}:{ms//1000%60:02d}.{ms%1000:03d}",
+                    f"GUI playback mismatch at frame {i}")
+
+
 def validate(entry, manifest):
     name = entry["id"]
     folder = ROOT / name
@@ -117,6 +139,7 @@ def validate(entry, manifest):
     require(playback["simulated"] is True and playback["scenario"] == name, "Unexpected playback")
     rows = [f for block in doc["segments"] for f in block["frames"]]
     require(len(rows) == 14240, "Expected 14,240 samples per channel")
+    validate_playback(folder / "openbci.txt", rows)
     with (folder / "samples.csv").open(newline="") as csv_file, (folder / "bridge.jsonl").open() as wire:
         bridge = (row for line in wire for row in json.loads(line))
         for i, (raw, frame, message, sample) in enumerate(zip(rows, playback["runs"][0]["frames"], bridge,

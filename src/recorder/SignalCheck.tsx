@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from 'react'
 import { ArrowRight, Check, RotateCcw, Waves, X } from 'lucide-react'
 import type { Controller } from './Controller'
 import { phases, type CheckResult } from './Rehearsal'
+import { ChannelTable } from './ChannelTable'
 import { PracticeSwitch } from './Tasks'
 import { protocol } from './protocol'
 import './signal-check.css'
@@ -10,6 +11,28 @@ const titles = {
   weak: 'No clear increase',
   held: 'Signal stayed elevated',
   released: 'Rise and release detected',
+}
+
+function describeChannels(result: CheckResult, selected: number) {
+  const others = result.channels.flatMap((reading, i) =>
+    i + 1 !== selected && reading.outcome === 'released' ? ['CH' + (i + 1)] : [],
+  )
+  if (others.length) {
+    const observed = result.outcome === 'released' ? ['CH' + selected, ...others] : others
+    return (
+      observed.join(', ') +
+      ' showed a rise and release. CH' +
+      selected +
+      ' stays selected. Check for movement or crossed leads before recording.'
+    )
+  }
+  if (result.outcome === 'released')
+    return (
+      'Only CH' +
+      selected +
+      ' showed a rise and release. Verify it matches the pair you intended to use.'
+    )
+  return 'No input showed a clear rise and release. Check your leads in OpenBCI GUI, then try again when comfortable.'
 }
 
 function feedback({ outcome, levels }: CheckResult, practice: boolean) {
@@ -127,6 +150,17 @@ export function SignalCheck({ c, startPractice }: { c: Controller; startPractice
           {result && (
             <>
               <p>{feedback(result, practice)}</p>
+              <details open={!practice}>
+                <summary>Compare all four channels · µV</summary>
+                <ChannelTable result={result} channel={settings.channel} />
+                <p>
+                  {practice
+                    ? 'Practice generates the activation on CH' +
+                      settings.channel +
+                      '. The remaining traces simulate background activity.'
+                    : describeChannels(result, settings.channel)}
+                </p>
+              </details>
               <div className="check-actions">
                 <button className="check-retry" onClick={begin}>
                   <RotateCcw size={15} />
@@ -149,7 +183,7 @@ export function SignalCheck({ c, startPractice }: { c: Controller; startPractice
                   ? 'Wait for a steady stream on your selected muscle channel.'
                   : practice
                     ? 'Use Space or the switch to practice a simulated hold. No recording.'
-                    : 'With consent, check CH' +
+                    : 'With consent, compare all four channels. Check CH' +
                       settings.channel +
                       ' at rest, during a gentle hold and on release. No recording.')}
           </p>

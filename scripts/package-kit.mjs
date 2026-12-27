@@ -48,6 +48,7 @@ for (const name of [
 add('README.txt', readFileSync('bridge/QUICKSTART.md'))
 add('Quick Start.pdf', readFileSync('dist/' + pdf))
 add('Open Signal Lab.html', Buffer.from(await viewer()))
+add('Open Channel Lab.html', Buffer.from(await viewer('channels')))
 
 const site = [
   /^(apple-touch-icon\.png|favicon\.(ico|svg)|mark\.svg|bci_dsp\.wasm)$/,
@@ -68,7 +69,13 @@ for (const path of readdirSync('dist', { recursive: true }).sort()) {
   }
   add('dist/' + name, bytes)
 }
-for (const name of ['index.html', 'kit/index.html', 'recorder/index.html', 'datasets/index.html']) {
+for (const name of [
+  'index.html',
+  'kit/index.html',
+  'recorder/index.html',
+  'datasets/index.html',
+  'channels/index.html',
+]) {
   if (!files[folder + '/dist/' + name]) throw new Error('Missing studio page ' + name)
 }
 const archive = zipSync(files, { level: 6 })

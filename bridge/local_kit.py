@@ -153,8 +153,15 @@ def board_options(mode):
 
 def check_board_profiles():
     for board in (BoardIds.GANGLION_BOARD, BoardIds.GANGLION_NATIVE_BOARD):
+        # Fail before opening a board if the driver no longer matches the
+        # EXG rows, timestamp and marker fields in the GUI playback reader.
         if (BoardShim.get_sampling_rate(board.value) != 200 or
-                BoardShim.get_exg_channels(board.value) != [1, 2, 3, 4]):
+                BoardShim.get_exg_channels(board.value) != [1, 2, 3, 4] or
+                BoardShim.get_emg_channels(board.value) != [1, 2, 3, 4] or
+                BoardShim.get_num_rows(board.value) != 15 or
+                BoardShim.get_package_num_channel(board.value) != 0 or
+                BoardShim.get_timestamp_channel(board.value) != 13 or
+                BoardShim.get_marker_channel(board.value) != 14):
             raise SetupError("Unexpected Ganglion profile. Use the pinned BrainFlow version.")
 
 
@@ -169,6 +176,7 @@ def check_row(row, expected_id, previous):
             or not all(type(v) in (float, int) and abs(v) <= 1e9 for v in channels)
             or type(row.get("t_ms")) is not int or row["t_ms"] < 0
             or type(row.get("packet")) is not int or row["packet"] < 0
+            or (expected_id != -1 and row["packet"] > 200)
             or type(row.get("brainflow_ms")) not in (float, int)
             or not math.isfinite(row["brainflow_ms"]) or row["brainflow_ms"] < 0):
         raise SetupError("Missing channel or timing data. Check the board in OpenBCI GUI.")
@@ -212,6 +220,7 @@ async def check_samples(expected_id):
 async def session(mode, auto_open):
     check_board_profiles()
     print("PASS  Ganglion USB and native profiles / 4 EXG channels / 200 Hz")
+    print("MAP   CH1–CH4 = GUI EXG Channel 0–3 = BrainFlow rows 1–4 (µV)")
     try:
         with socket.socket() as test:
             test.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -249,6 +258,7 @@ async def session(mode, auto_open):
             try:
                 url = SITE + ("/#openbci" if options.synthetic else "/recorder/")
                 print("Studio:", url)
+                print("Channel lab:", SITE + "/channels/")
                 if options.synthetic:
                     print("Choose Connect bridge to see test traces. In the recorder choose Practice.")
                 else:

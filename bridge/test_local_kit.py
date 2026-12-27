@@ -65,7 +65,7 @@ class MacKitTests(unittest.TestCase):
         self.assertEqual(kit.check_row(row, 1, 10), 15)
         for change in [dict(board="Synthetic"), dict(board_id=46), dict(board_id=True), dict(hz=250),
                        dict(t_ms=10), dict(t_ms=25), dict(ch=[1, 2, 3]),
-                       dict(ch=[1, 2, 3, float("nan")]), dict(packet=None),
+                       dict(ch=[1, 2, 3, float("nan")]), dict(packet=None), dict(packet=201),
                        dict(brainflow_ms=float("inf"))]:
             with self.subTest(change=change), self.assertRaises(kit.SetupError):
                 kit.check_row({**row, **change}, 1, 10)
@@ -81,6 +81,67 @@ class MacKitTests(unittest.TestCase):
                     with self.assertRaisesRegex(kit.SetupError, str(port)):
                         asyncio.run(kit.session("check", False))
                     start.assert_not_called()
+
+    def test_ganglion_rows_reach_the_correct_channel_in_both_modes(self):
+        """In-memory stream only. Use the installed BrainFlow channel descriptors."""
+        import asyncio
+        import json
+        from contextlib import asynccontextmanager
+        from types import SimpleNamespace
+        import numpy as np
+
+        for native, device in [(False, 1), (True, 46)]:
+            with self.subTest(native=native):
+                messages = []
+                options = SimpleNamespace(usb=False, native=native, port="", address="",
+                                          synthetic=False, studio=False, origin=[])
+
+                class Peer:
+                    async def wait_closed(self):
+                        await asyncio.Future()
+
+                    async def send(self, payload):
+                        messages.extend(json.loads(payload))
+
+                @asynccontextmanager
+                async def receiver(accept, *_args, **_kwargs):
+                    task = asyncio.create_task(accept(Peer()))
+                    try:
+                        yield
+                    finally:
+                        task.cancel()
+                        await asyncio.gather(task, return_exceptions=True)
+
+                data = np.full((15, 5), 76543.0)
+                data[0] = [1, 1, 2, 2, 3]
+                data[13] = 1755550000 + np.arange(5) / 200
+                data[1:5, [0, 2, 3, 4]] = np.diag([11.5, -20.25, 33.75, -44.5])
+                data[2, 1] = np.nan  # leave a hole in the 5 ms clock
+                with patch.object(stream, 'BoardShim') as shim, patch.object(stream, 'serve', receiver):
+                    board = shim.return_value
+                    for method in ('get_sampling_rate', 'get_exg_channels',
+                                   'get_timestamp_channel', 'get_package_num_channel'):
+                        getattr(board, method).side_effect = getattr(kit.BoardShim, method)
+                    board.get_board_data.side_effect = [data, RuntimeError('end of fixture')]
+                    with self.assertRaisesRegex(RuntimeError, 'end of fixture'):
+                        asyncio.run(stream.run(options))
+                    self.assertEqual(shim.call_args.args[0], device)
+                    self.assertEqual([p['board_id'] for p in messages], [device]*4)
+                    self.assertEqual([p['t_ms'] for p in messages], [0, 10, 15, 20])
+                    self.assertEqual([p['packet'] for p in messages], [1, 2, 2, 3])
+                    self.assertEqual([p['ch'] for p in messages], data[1:5, [0, 2, 3, 4]].T.tolist())
+                    board.release_session.assert_called_once()
+                    board.stop_stream.assert_called_once()
+
+    def test_unexpected_ganglion_layout_is_rejected_before_acquisition(self):
+        import asyncio
+        with patch('builtins.input', return_value='y'), patch.object(stream, 'BoardShim') as shim:
+            board = shim.return_value
+            board.get_sampling_rate.return_value = 200
+            board.get_exg_channels.return_value = [2, 1, 3, 4]
+            with self.assertRaisesRegex(ValueError, 'Unexpected Ganglion'):
+                asyncio.run(stream.run(kit.board_options('native')))
+            board.prepare_session.assert_not_called()
 
     def test_start_failure_releases_board_and_preserves_reason(self):
         import asyncio
@@ -168,7 +229,7 @@ class LauncherTests(unittest.TestCase):
             shutil.copyfile(doctor.ROOT / name, dest)
         for name in ('bridge/local_kit.py', 'bridge/stream.py'):
             (self.root / name).write_text('raise AssertionError("Opened device software")\n')
-        for path in ('index.html', 'recorder/index.html', 'kit/index.html'):
+        for path in ('index.html', 'recorder/index.html', 'kit/index.html', 'datasets/index.html', 'channels/index.html'):
             page = self.root / 'dist' / path
             page.parent.mkdir(parents=True, exist_ok=True)
             base = '../' if '/' in path else './'

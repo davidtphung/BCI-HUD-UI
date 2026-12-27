@@ -3,25 +3,49 @@ import { median } from '../engine/scoring'
 import { protocol, type Sample, type Settings } from './protocol'
 
 export const phases = ['Rest', 'Hold', 'Release'] as const
+export const channelNumbers = [1, 2, 3, 4] as const
+export const flatRangeUv = 0.1
 const phaseFrames = 2 * protocol.hz
 
-export type CheckResult = {
+export type ChannelReading = {
   levels: number[]
   outcome: 'weak' | 'held' | 'released'
+  flat: boolean
+}
+export type CheckResult = ChannelReading & { channels: ChannelReading[] }
+
+function assess(levels: number[], flat: boolean): ChannelReading {
+  const [rest, hold, release] = levels
+  return {
+    levels,
+    flat,
+    outcome:
+      flat || hold <= rest * 1.5 + 1 ? 'weak' : release >= (hold + rest) / 2 ? 'held' : 'released',
+  }
 }
 
-// An unscored preview. The filter belongs to this run only. No raw frames,
-// channel choices or suggested threshold are carried into a recording.
+// An unscored preview. All four filters run on the same clock, one separate
+// state per channel. No raw frames, routing decisions or learned thresholds
+// are carried into a recording.
 export class Rehearsal {
   private readonly filter = new Fallback()
-  private readonly windows: number[] = []
+  private readonly tracks = channelNumbers.map(() => ({
+    windows: [] as number[],
+    levels: [] as number[],
+    min: Infinity,
+    max: -Infinity,
+  }))
   private readonly channel: number
   private frames = 0
-  readonly levels: number[] = []
-  rms = 0
   constructor(settings: Settings) {
     this.channel = settings.channel - 1
     this.filter.dsp_reset(settings.notch)
+  }
+  get levels() {
+    return this.tracks[this.channel].levels
+  }
+  get rms() {
+    return this.filter.dsp_rms(this.channel)
   }
   get phase() {
     return Math.floor(this.frames / phaseFrames)
@@ -33,21 +57,31 @@ export class Rehearsal {
   // The caller supplies a contiguous, validated 5 ms stream or explicit practice data.
   push(row: Sample): CheckResult | undefined {
     if (this.phase === phases.length) throw Error('Signal check is complete.')
-    this.filter.dsp_sample(this.channel, row.ch[this.channel])
-    this.rms = this.filter.dsp_rms(this.channel)
+    const elapsed = ((this.frames % phaseFrames) + 1) * protocol.stepMs
     this.frames++
-    // Allow 500 ms for responding and settling, then take 15 non-overlapping
-    // 100 ms RMS windows. A single spike shouldn't stand in for a held gesture.
-    const elapsed = (((this.frames - 1) % phaseFrames) + 1) * protocol.stepMs
-    if (elapsed > 500 && elapsed % 100 === 0) this.windows.push(this.rms)
-    if (this.progress !== 0) return
-    this.levels.push(median(this.windows))
-    this.windows.length = 0
-    if (this.phase !== phases.length) return
-    const [rest, hold, release] = this.levels
-    return {
-      levels: this.levels,
-      outcome: hold <= rest * 1.5 + 1 ? 'weak' : release >= (hold + rest) / 2 ? 'held' : 'released',
+    for (let i = 0; i < 4; i++) {
+      const track = this.tracks[i]
+      track.min = Math.min(track.min, row.ch[i])
+      track.max = Math.max(track.max, row.ch[i])
+      this.filter.dsp_sample(i, row.ch[i])
+      // Allow 500 ms to respond, then collect 15 non-overlapping 100 ms RMS
+      // windows. A single spike should not count as a sustained gesture.
+      if (elapsed > 500 && elapsed % 100 === 0) track.windows.push(this.filter.dsp_rms(i))
+      if (this.progress === 0) {
+        track.levels.push(median(track.windows))
+        track.windows.length = 0
+      }
     }
+    if (this.phase !== phases.length) return
+    const channels = this.tracks.map(({ levels, min, max }) => assess(levels, max - min < flatRangeUv))
+    return { ...channels[this.channel], channels }
+  }
+}
+
+export function recorderSettings(search: string): Settings {
+  const params = new URLSearchParams(search)
+  return {
+    channel: channelNumbers.find((c) => String(c) === params.get('channel')) ?? 1,
+    notch: params.get('notch') === '50' ? 50 : 60,
   }
 }

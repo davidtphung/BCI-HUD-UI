@@ -10,6 +10,7 @@
     "dev": "vite",
     "datasets": "tsx scripts/datasets.ts",
     "test:datasets": "tsx tests/datasets-browser.ts",
+    "test:channels": "tsx tests/channels-browser.ts",
     "build": "tsc --noEmit && vite build && node scripts/package-kit.mjs",
     "preview": "vite preview",
     "test": "tsx --test tests/*.test.ts",

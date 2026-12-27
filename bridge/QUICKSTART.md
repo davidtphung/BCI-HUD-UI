@@ -4,6 +4,12 @@ Use the **four-channel OpenBCI Ganglion** from your EXG Experiment Bundle. This 
 
 ## Try the samples first
 
+Double-click **Open Channel Lab.html** and choose **Play all 4 channels**. Each simulated channel rises and releases in sequence. Choose **Save four-channel test** for a 24-second synthetic file that you can select in OpenBCI GUI Playback. Markers 1–4 identify each hold cue. The simulations run offline. Navigation and lesson links in these standalone files open the web.
+
+For the local version, start the launcher in mode 2, 3 or 4 and open the Channel lab address printed in Terminal. It can inspect a four-channel 200 Hz GUI text recording locally. CH1 on the board corresponds to EXG Channel 0 in the GUI text file. CH4 corresponds to EXG Channel 3.
+
+The recorder’s six-second check shows the rest, hold and release levels on all four inputs. Only the selected channel drives the switch. Start with one differential pair and the shared driven ground. For EMG, follow [the board instructions](https://github.com/OpenBCI/Documentation/blob/e168ecdce018c1d2ce7a4fa0c545c8def4776eec/website/docs/GettingStarted/Biosensing-Setups/02-EMG-Setup.md#obtain-emg-data-with-openbci-ganglion-board). Use battery power and disconnect all electrodes before charging.
+
 Double-click **Open Signal Lab.html** in the extracted Mac kit. The five synthetic sessions run entirely in the browser with no installation, Bluetooth or board. Select **Quiet gestures** and **Play**, then jump to **After · music** to hear the detected notes. Use **Data & formats** to inspect individual exports. You can also [open the signal lab online](https://linked.davidtphung.com/datasets/).
 
 ## Launch

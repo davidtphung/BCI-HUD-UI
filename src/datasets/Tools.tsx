@@ -144,11 +144,13 @@ type FileName = keyof typeof exportsByName
 
 function save(name: FileName, data: Dataset) {
   const file = exportsByName[name].make(data)
-  const type = name.endsWith('.csv')
-    ? 'text/csv'
-    : name.endsWith('.jsonl')
-      ? 'application/x-ndjson'
-      : 'application/json'
+  const type = name.endsWith('.txt')
+    ? 'text/plain'
+    : name.endsWith('.csv')
+      ? 'text/csv'
+      : name.endsWith('.jsonl')
+        ? 'application/x-ndjson'
+        : 'application/json'
   const url = URL.createObjectURL(new Blob([file], { type }))
   const a = document.createElement('a')
   a.href = url
@@ -159,6 +161,7 @@ function save(name: FileName, data: Dataset) {
 function inspect(name: FileName, data: Dataset) {
   if (name === 'recording.json') return JSON.stringify(data.segments[0].frames[0], null, 2)
   const file = exportsByName[name].make(data)
+  if (name.endsWith('.txt')) return file.split('\n', 8).join('\n')
   if (name.endsWith('.csv')) return file.split('\n', 4).join('\n')
   if (name.endsWith('.jsonl')) return JSON.stringify(JSON.parse(file.split('\n', 1)[0]), null, 2)
   return JSON.stringify(JSON.parse(file).runs[0].frames[0], null, 2)
@@ -199,11 +202,13 @@ export function Exports({ data, base }: { data: Dataset; base: string }) {
         <div className="sample">
           <div>
             <span>
-              {file.endsWith('.csv')
-                ? 'First 3 rows'
-                : file.endsWith('.jsonl')
-                  ? 'First message'
-                  : 'First frame'}
+              {file.endsWith('.txt')
+                ? 'Header + 2 samples'
+                : file.endsWith('.csv')
+                  ? 'First 3 rows'
+                  : file.endsWith('.jsonl')
+                    ? 'First message'
+                    : 'First frame'}
             </span>
             <button className="solid" onClick={() => save(file, data)}>
               <Download size={16} />
@@ -215,11 +220,22 @@ export function Exports({ data, base }: { data: Dataset; base: string }) {
           </pre>
         </div>
       </div>
-      <p className="subtle">
-        Open recording.json with <a href={base + 'recorder/'}>Open session JSON</a>. In{' '}
-        <a href={base}>Spring Lab</a>, choose Signal settings → Playback for playback.json. The cursor
-        path is scripted. Both files use the same switch times.
-      </p>
+      {file === 'openbci.txt' ? (
+        <p className="subtle">
+          In{' '}
+          <a href="https://github.com/OpenBCI/OpenBCI_GUI/releases" target="_blank" rel="noreferrer">
+            OpenBCI GUI
+          </a>
+          , choose Playback, select the saved TXT and start the session. EXG channels 0–3 map to CH1–4.
+          The clock and signal are simulated.
+        </p>
+      ) : (
+        <p className="subtle">
+          Open recording.json with <a href={base + 'recorder/'}>Open session JSON</a>. In{' '}
+          <a href={base}>Spring Lab</a>, choose Signal settings → Playback for playback.json. The cursor
+          path is scripted. Both files use the same switch times.
+        </p>
+      )}
     </section>
   )
 }

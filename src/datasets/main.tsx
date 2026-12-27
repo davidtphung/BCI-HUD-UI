@@ -69,9 +69,15 @@ function Lab() {
               play.
             </p>
           </div>
-          <a className="jump" href="#formats">
-            <FileCode2 size={17} /> Data &amp; formats
-          </a>
+          <div className="data-links">
+            <a className="jump" href={base + 'channels/'}>
+              <Waves size={17} />
+              Channel lab
+            </a>
+            <a className="jump" href="#formats">
+              <FileCode2 size={17} /> Data &amp; formats
+            </a>
+          </div>
         </div>
         <div className="deck">
           <div className="choices">
@@ -116,6 +122,11 @@ function Lab() {
         <Exports data={data} base={base} />
         <div className="method">
           <strong>About these signals</strong>
+          <p>
+            <a href={base + 'channels/#pytorch'}>
+              Learn PyTorch with these datasets <ArrowRight size={14} />
+            </a>
+          </p>
           <p>
             Each run uses the same generated inputs before and after calibration. A 50 or 60 Hz notch
             filter removes mains hum. The switch uses a 100 ms RMS window and a 350 ms lockout.
