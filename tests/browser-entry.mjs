@@ -16,6 +16,8 @@ try {
     [plain, true, '/kit/'],
     [secure, true, '/datasets/'],
     [plain, true, '/datasets/'],
+    [secure, true, '/channels/'],
+    [plain, true, '/channels/?channel=4#pytorch'],
     [secure, true, '/'],
     [plain, true, '/'],
     [plain, true, '/return/?view=3d#product'],
@@ -43,7 +45,7 @@ try {
       const response = await route.fetch({ maxRedirects: 0 })
       if (response.status() === 200) {
         const target = new URL(request.url()).pathname
-        assert.ok(['/', '/return/', '/kit/', '/datasets/'].includes(target))
+        assert.ok(['/', '/return/', '/kit/', '/datasets/', '/channels/'].includes(target))
         const expected = await readFile('published' + target + 'index.html')
         if (!(await response.body()).equals(expected)) return route.abort()
       } else if (response.headers().location !== request.url().replace('http:', 'https:'))
@@ -59,7 +61,7 @@ try {
     await page.goto(initial + path, { waitUntil: 'commit' })
     if (js) {
       await page.waitForURL(secure + path)
-      const selector = path.startsWith('/return/') ? '.product' : path === '/kit/' ? 'a[download]' : path === '/datasets/' ? '.scope canvas' : '.field'
+      const selector = path.startsWith('/channels/') ? '.channel-scope canvas' : path.startsWith('/return/') ? '.product' : path === '/kit/' ? 'a[download]' : path === '/datasets/' ? '.scope canvas' : '.field'
       await page.locator(selector).waitFor()
       if (path === '/#atlas') await page.locator('.eras button[aria-pressed=true]').waitFor()
       assert.equal(await page.evaluate(() => window.isSecureContext), true)

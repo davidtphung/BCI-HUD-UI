@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 env:
-  EXPECTED_SHA256: dde2b6526b3883a48fc30ad605de8745bf5728010ffc985bb1c7104c8f0c9145
+  EXPECTED_SHA256: 8625ea497242a4d9dd53caf82f7d91da44b2d30f96bc934ed40f300869fe69cd
 jobs:
   first-visit:
     runs-on: ubuntu-latest
@@ -38,7 +38,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v6
         with:
-          ref: b5c7c690af06d87a54eb13f6645f707f6c6bde19
+          ref: b5c72eb9fa323e9483bb5e631280288c9f235784
           path: release
           sparse-checkout: |
             bridge
@@ -71,6 +71,7 @@ jobs:
         shell: bash
         run: |
           unzip -p Telepathy-Ganglion-Mac.zip 'Telepathy-Ganglion-Mac/Open Signal Lab.html' > "Open Signal Lab.html"
+          unzip -p Telepathy-Ganglion-Mac.zip 'Telepathy-Ganglion-Mac/Open Channel Lab.html' > "Open Channel Lab.html"
           node --input-type=module <<'JS'
           import { chromium } from 'playwright'
           import { pathToFileURL } from 'node:url'
@@ -87,11 +88,18 @@ jobs:
             await page.getByText(/9 of 9 checks passed/).waitFor()
             await page.getByRole('button',{name:'Play',exact:true}).click()
             await page.waitForFunction(()=>Number(document.querySelector('.scrub input').value)>20)
+            await page.goto(pathToFileURL('Open Channel Lab.html').href)
+            await page.getByRole('button',{name:'CH3',exact:true}).click()
+            await page.getByLabel('Signal condition').selectOption('flat')
+            await page.getByRole('cell',{name:'Flat',exact:true}).waitFor()
+            await page.getByRole('button',{name:'RMS',exact:true}).click()
+            await page.getByRole('button',{name:'Jump to Hold'}).click()
+            assert.equal(await page.getByLabel('Trace time').inputValue(),'600')
             assert.deepEqual(faults,[])
-            console.log('::notice title=Offline viewer::Opened the Mac ZIP HTML directly with networking disabled. Preset switch, nine checks and playback passed.')
+            console.log('::notice title=Offline viewer::Opened both Mac ZIP viewers directly with networking disabled. CH3 flat lead, filtered traces and timing verified. Preset switch, nine checks and playback passed.')
           } finally {await browser.close()}
           JS
-          for test in datasets kit-experience signal-check stream-guard; do
+          for test in channels datasets kit-experience signal-check stream-guard; do
             ../node_modules/.bin/tsx "tests/$test-browser.ts" 2>&1 | tee "$RUNNER_TEMP/$test.log" || {
               echo "::error title=$test::$(tail -18 "$RUNNER_TEMP/$test.log" | tr '\n' ' ')"
               exit 1
@@ -137,7 +145,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: b5c7c690af06d87a54eb13f6645f707f6c6bde19
+          ref: b5c72eb9fa323e9483bb5e631280288c9f235784
           sparse-checkout: |
             bridge
             tests
@@ -197,7 +205,7 @@ jobs:
                   raise RuntimeError('Launcher closed before serving the app')
               report = subprocess.run(['bash','Start.command','doctor'],text=True,capture_output=True)
               assert report.returncode == 1 and '4173=busy | 8765=busy' in report.stdout
-              for page in ['/', '/kit/', '/recorder/', '/datasets/']:
+              for page in ['/', '/kit/', '/recorder/', '/datasets/', '/channels/']:
                   with urllib.request.urlopen(origin + page, timeout=5) as response:
                       assert response.status == 200
                       assert b'name="telepathy-kit"' in response.read()
