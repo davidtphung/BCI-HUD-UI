@@ -83,6 +83,30 @@ python3 run.py --replay quiet --speed 8
 
 The runner checks digests, channel and clock alignment across five file formats, and the equality of repeated inputs. It independently implements the filters, RMS and switch logic, then checks the resulting calibration, pulses and scores against the recording. A nonzero exit means validation failed.
 
+## NumPy arrays
+
+The optional converter uses NumPy. Run `python3 arrays.py` in the extracted folder, or `python3 analysis/datasets/arrays.py` in the repository after generating the data. It writes `signals.npz` alongside the manifest, verifies each saved array and uses no pickled objects. You can use the Mac kit’s Python environment, which includes NumPy.
+
+```python
+import numpy as np
+
+with np.load("signals.npz", allow_pickle=False) as d:
+    print(d["channels_uv"].shape)   # (5, 14240, 4)
+    i = d["scenario"].tolist().index("quiet")
+    channel = int(d["switch_ch"][i]) - 1
+    trace = d["channels_uv"][i, :, channel]
+    clicks_ms = d["t_ms"][d["pulse"][i]]
+    print(trace.shape, clicks_ms)
+```
+
+| Shape | Arrays |
+| --- | --- |
+| Scalar | `format`, `simulated`, `hz` |
+| 5 presets | `scenario`, `switch_ch` (1–4), `notch_hz` |
+| 14,240 time points | `t_ms`, `segment` (1–5), `local_ms`, `cue` (lead, select, rest, slot or hold), `index` (1-based, 0 during lead-in) |
+| 5 × 14,240 × 4 | `channels_uv`, ordered by preset, time and channel |
+| 5 × 14,240 | `rms_uv`, `threshold_uv` (NaN during calibration), `gesture` and `artifact` interval masks, `pulse` onset mask, `note` (pitch at onset, otherwise −1) |
+
 ## Optional local WebSocket test
 
 Start the repository with `npm run dev` on the default port 5173. Stop any existing bridge on port 8765. In another terminal at the repository root, use a virtual environment with `websockets==15.0.1`. If the Mac kit already installed the package, its Python works too.

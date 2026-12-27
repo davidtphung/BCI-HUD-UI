@@ -90,7 +90,7 @@ for (const preset of presets) {
 }
 add('summary.csv', lines.join('\n') + '\n')
 add('Open Signal Lab.html', await viewer())
-for (const file of ['README.md', 'schema.json', 'run.py'])
+for (const file of ['README.md', 'schema.json', 'run.py', 'arrays.py'])
   add(file, readFileSync('analysis/datasets/' + file))
 for (const pkg of [
   'react',
