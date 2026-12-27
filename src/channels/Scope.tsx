@@ -13,6 +13,7 @@ type Props = {
   autoPlay?: boolean
   onFinish?: () => void
   originMs?: number
+  jump?: { sample: number }
   onChannel?: (n: 1 | 2 | 3 | 4) => void
 }
 
@@ -21,6 +22,7 @@ export function Scope({
   selected,
   preview = false,
   originMs = 0,
+  jump,
   onChannel,
   autoPlay = false,
   onFinish,
@@ -117,6 +119,14 @@ export function Scope({
     return () => resize.disconnect()
   }, [traces, selected, mode, count, originMs, preview, fullScale])
 
+  // Retain the user's Raw/RMS view across routing changes. A marker selects
+  // the exact sample in the six-second window, including at either edge.
+  useLayoutEffect(() => {
+    if (autoPlay) seek.current(0)
+    else if (!preview) seek.current(jump ? jump.sample - originMs / protocol.stepMs : 0)
+    play(autoPlay)
+  }, [autoPlay, signals, jump, preview, originMs])
+
   useLayoutEffect(() => {
     if (!playing) return
     const start = performance.now()
@@ -139,7 +149,7 @@ export function Scope({
       cancelAnimationFrame(frame)
       document.removeEventListener('visibilitychange', pause)
     }
-  }, [playing, count])
+  }, [playing, count, signals])
 
   function reposition(n: number) {
     play(false)

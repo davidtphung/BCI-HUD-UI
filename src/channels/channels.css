@@ -824,3 +824,72 @@
     padding: 19px;
   }
 }
+.code-details {
+  margin-bottom: 0;
+  border-bottom: 0;
+}
+.code-details + .lesson-results {
+  margin-top: 0;
+}
+.code-details[open] {
+  padding-bottom: 20px;
+}
+.batch-example {
+  margin: 12px 0;
+  background: #1b1c35;
+  border-radius: 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.batch-example pre {
+  color: #a3f7da;
+  padding: 0 19px 18px;
+  overflow: auto;
+  line-height: 1.65;
+}
+.batch-example button {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-self: end;
+  margin: 12px 12px 8px;
+  color: #fafaff;
+  background: #ffffff18;
+  min-height: 34px;
+  border-radius: 8px;
+  font-size: 13px;
+  padding: 0 12px;
+}
+.batch-example button:hover {
+  background: #ffffff30;
+}
+.code-details code {
+  font-family: var(--mono);
+  font-size: 13px;
+}
+.batch-strip {
+  display: flex;
+  gap: 2px;
+  margin: 19px 0 8px;
+}
+.batch-strip span {
+  height: 14px;
+  flex: 1;
+  background: #4f526f;
+  border-radius: 2px;
+}
+.batch-strip span[data-active='true'] {
+  background: #92f5d4;
+}
+.batch-count b {
+  color: #a3f7da;
+  font-weight: 620;
+}
+.empty-batch {
+  margin-top: 17px;
+  padding: 12px 15px;
+  border-radius: 12px;
+  background: #fff5e3;
+  color: #6a430a;
+  font-size: 14px;
+}

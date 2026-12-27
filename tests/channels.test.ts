@@ -5,6 +5,21 @@ import { makeTrace, cases, windowSignals, type Scenario } from '../src/channels/
 import { guiText } from '../src/datasets/openbci'
 import { readGui } from '../src/channels/readGui'
 import { routingSweep } from '../src/channels/sweep'
+import { batchSizes, sampleCounts, firstLabels } from '../src/channels/batch'
+
+test('each interactive batch matches the 16 reference tensors from PyTorch', () => {
+  assert.deepEqual(
+    sampleCounts.map((width) =>
+      batchSizes.map((count) => firstLabels(width, count).filter(Boolean).length),
+    ),
+    [
+      [2, 4, 4, 4],
+      [2, 2, 2, 6],
+      [1, 1, 3, 6],
+      [0, 0, 0, 0],
+    ],
+  )
+})
 
 test('all 48 combinations preserve 1,200 frames and distinguish adjacent response, mains, flat and swapped leads', () => {
   for (const channel of channelNumbers) {

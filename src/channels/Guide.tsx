@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { ArrowRight, ArrowUpRight, BookOpen, Github } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BookOpen, Github, Copy } from 'lucide-react'
 import { channelNumbers } from '../recorder/Rehearsal'
-import { studio } from './links'
+import { studio, setupGuide, teachingRelease } from './links'
+import { batchCode, batchSizes, sampleCounts, firstLabels } from './batch'
 import type { Settings } from '../recorder/protocol'
 
 const root = 'https://github.com/'
@@ -99,6 +100,9 @@ export function Wiring({
           OpenBCI’s EMG instructions <ArrowUpRight size={15} />
         </a>
         <div className="inline-links">
+          <a href={setupGuide} target="_blank" rel="noreferrer">
+            Two-page guide <ArrowUpRight size={15} />
+          </a>
           <a href={studio + 'kit/'}>
             Mac setup guide <ArrowRight size={15} />
           </a>
@@ -111,9 +115,49 @@ export function Wiring({
   )
 }
 
+function Code({ width, count }: { width: number; count: number }) {
+  const code = batchCode(width, count)
+  const [action, update] = useState<{ code: string; label: string }>()
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(code)
+      update({ code, label: 'Copied' })
+    } catch {
+      update({ code, label: 'Select text below' })
+    }
+  }
+  return (
+    <details className="lesson-results code-details">
+      <summary>Show Python for this batch</summary>
+      <p>
+        Run sections 1 and 2 in the notebook, then paste this code into a new cell. It takes the first{' '}
+        {count} windows of {width} samples each from Quiet gestures. A label is true when a gesture fills
+        at least half a window.
+      </p>
+      <div className="batch-example">
+        <button onClick={() => void copy()}>
+          <Copy size={14} />
+          {action?.code === code ? action.label : 'Copy code'}
+        </button>
+        <pre tabIndex={0} aria-label="Batch example">
+          <code>{code}</code>
+        </pre>
+      </div>
+      <p>
+        Expected output{' '}
+        <code>
+          torch.Size([{count}, 4, {width}]) torch.Size([{count}])
+        </code>
+      </p>
+    </details>
+  )
+}
+
 export function Lesson() {
   const [window, change] = useState(20)
   const [batch, size] = useState(32)
+  const labels = firstLabels(window, batch)
+  const positives = labels.filter(Boolean).length
   return (
     <section className="paper lesson" id="pytorch">
       <div className="eyebrow">03 · Learn PyTorch</div>
@@ -136,6 +180,9 @@ export function Lesson() {
           <Github size={16} />
           Preview notebook
         </a>
+        <a href={teachingRelease} target="_blank" rel="noreferrer">
+          Dataset bundle <ArrowUpRight size={15} />
+        </a>
       </div>
       <div className="batch-grid">
         <div>
@@ -152,7 +199,7 @@ export function Lesson() {
                 value={window}
                 onChange={(e) => change(+e.target.value)}
               >
-                {[10, 20, 40, 80].map((n) => (
+                {sampleCounts.map((n) => (
                   <option value={n} key={n}>
                     {n * 5} ms
                   </option>
@@ -162,7 +209,7 @@ export function Lesson() {
             <label>
               Batch size
               <select aria-label="Batch size" value={batch} onChange={(e) => size(+e.target.value)}>
-                {[8, 16, 32, 64].map((n) => (
+                {batchSizes.map((n) => (
                   <option key={n}>{n}</option>
                 ))}
               </select>
@@ -190,8 +237,27 @@ export function Lesson() {
             {(batch * 4 * window).toLocaleString('en-US')} readings ·{' '}
             {((batch * 4 * window * 4) / 1024).toLocaleString('en-US')} KiB as float32
           </p>
+          <div className="batch-strip" aria-hidden="true">
+            {labels.map((value, i) => (
+              <span key={i} data-active={value} />
+            ))}
+          </div>
+          <p role="status" className="batch-count">
+            Quiet gestures ·{' '}
+            <b>
+              {positives} of {batch}
+            </b>{' '}
+            windows labeled positive
+          </p>
         </div>
       </div>
+      {positives === 0 && (
+        <p className="empty-batch">
+          The longest gesture lasts 190 ms. A 400 ms window needs at least 200 ms of gesture time for a
+          positive label. Try 100 ms before training.
+        </p>
+      )}
+      <Code width={window} count={batch} />
       <details className="lesson-results">
         <summary>See the model results and their limits</summary>
         <p>

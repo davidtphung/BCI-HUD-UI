@@ -108,7 +108,7 @@ export type Annotation = {
 
 // The schedule is independent of threshold crossings. "gesture" marks intended
 // selections. Deliberately unwanted bursts have their own ground-truth label.
-function schedule(config: Preset, segment: number, start: number, task: Task) {
+export function schedule(config: Preset, segment: number, start: number, task: Task) {
   const events: Annotation[] = []
   const add = (
     index: number,

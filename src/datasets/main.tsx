@@ -14,6 +14,7 @@ import {
 import '@fontsource-variable/inter/index.css'
 import '@fontsource-variable/jetbrains-mono/index.css'
 import { ResearchCredit } from '../ui/ResearchCredit'
+import { teachingRelease } from '../channels/links'
 import { presets, simulate, type Preset } from './model'
 import { Player } from './Player'
 import { Compare, Checks, Exports } from './Tools'
@@ -122,6 +123,13 @@ function Lab() {
         <Exports data={data} base={base} />
         <div className="method">
           <strong>About these signals</strong>
+          <p>
+            Find both offline labs, the labeled sessions and the training notebook in the{' '}
+            <a href={teachingRelease} target="_blank" rel="noreferrer">
+              GitHub release <ArrowRight size={14} />
+            </a>
+            .
+          </p>
           <p>
             <a href={base + 'channels/#pytorch'}>
               Learn PyTorch with these datasets <ArrowRight size={14} />

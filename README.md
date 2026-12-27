@@ -120,6 +120,8 @@ Camera, board input and local file selection require a secure browser context su
 
 ## Four-channel simulation datasets
 
+[Browse the complete release](https://github.com/davidtphung/BCI-HUD-UI/releases/tag/ganglion-lab-v1.0.0) for the two-page guide, simulated OpenBCI playback tests, both offline labs and the training data.
+
 [Rehearse CH1–CH4](https://linked.davidtphung.com/channels/) · [Learn PyTorch](analysis/datasets/LEARN.md) · [Run the notebook in Colab](https://colab.research.google.com/github/davidtphung/BCI-HUD-UI/blob/claw/analysis/datasets/Ganglion.ipynb)
 
 Channel lab routes an isolated hold to each of four 200 Hz inputs. Compare raw µV and filtered RMS, simulate swapped leads or shared interference and inspect an OpenBCI GUI file locally. The 24-second playback test marks the four hold cues at 2, 8, 14 and 20 seconds. The recorder checks all four inputs together and uses one explicitly selected switch. The six-second check is unscored and does not calibrate the board.

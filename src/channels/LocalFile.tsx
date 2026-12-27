@@ -7,6 +7,7 @@ import { protocol, type Settings } from '../recorder/protocol'
 
 function Preview({ trace, notch }: { trace: ReturnType<typeof readGui>; notch: Settings['notch'] }) {
   const [start, seek] = useState(0)
+  const [jump, setJump] = useState<{ sample: number }>()
   const signals = useMemo(
     () => windowSignals(trace.frames.slice(start, start + length), notch),
     [trace, start, notch],
@@ -32,11 +33,11 @@ function Preview({ trace, notch }: { trace: ReturnType<typeof readGui>; notch: S
             <select
               aria-label="Jump to a marker"
               value=""
-              onChange={(e) =>
-                seek(
-                  Math.min(Math.max(0, +e.target.value - 2 * protocol.hz), trace.frames.length - length),
-                )
-              }
+              onChange={(e) => {
+                const sample = Number(e.target.value)
+                setJump({ sample })
+                seek(Math.min(Math.max(0, sample - 2 * protocol.hz), trace.frames.length - length))
+              }}
             >
               <option value="" disabled>
                 {trace.markers.length} markers{trace.markers.length > 100 ? ' · first 100 listed' : ''}
@@ -65,7 +66,10 @@ function Preview({ trace, notch }: { trace: ReturnType<typeof readGui>; notch: S
               max={trace.frames.length - length}
               step={1}
               value={start}
-              onChange={(e) => seek(e.currentTarget.valueAsNumber)}
+              onChange={(e) => {
+                setJump(undefined)
+                seek(e.currentTarget.valueAsNumber)
+              }}
             />
           </label>
         )}
@@ -74,7 +78,7 @@ function Preview({ trace, notch }: { trace: ReturnType<typeof readGui>; notch: S
           restarts at the left edge. Allow 0.5 s for settling.
         </p>
       </div>
-      <Scope signals={signals} originMs={start * protocol.stepMs} />
+      <Scope signals={signals} originMs={start * protocol.stepMs} jump={jump} />
     </div>
   )
 }

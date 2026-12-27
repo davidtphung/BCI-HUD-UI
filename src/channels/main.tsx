@@ -148,7 +148,6 @@ function Channels() {
             </button>
           </div>
           <Scope
-            key={channel + '-' + scene + '-' + notch + '-' + tour}
             signals={signals}
             selected={channel}
             preview
