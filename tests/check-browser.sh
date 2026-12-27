@@ -4,7 +4,7 @@ suite=$1
 log=$(mktemp)
 trap 'rm -f "$log"' EXIT
 if ! npm run "test:$suite" 2>&1 | tee "$log"; then
-  reason=$(grep -EA2 -m1 'Error|Timeout|net::|FAILED|assertion' "$log" | tr '\n' ' ' || echo 'See the test log')
+  reason=$(grep -EA10 -m1 'Error|Timeout|net::|FAILED|assertion' "$log" | tr '\n' ' ' || echo 'See the test log')
   echo "::error title=$suite::${reason:0:480}"
   exit 1
 fi

@@ -30,11 +30,19 @@ try {
     await page.setViewportSize({ width, height: 850 })
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
   }
-  assert.ok(
-    await page
-      .locator('.product img')
-      .evaluateAll((imgs) => imgs.every((i) => (i as HTMLImageElement).naturalWidth > 0)),
+  // Font readiness does not guarantee image readiness over the public CDN.
+  // Require the hero and all four thumbnails, and fail on any broken image.
+  const images = page.locator('.product img')
+  await images.nth(4).waitFor({ state: 'attached' })
+  assert.equal(await images.count(), 5)
+  await page.waitForFunction(() =>
+    Array.from(document.querySelectorAll<HTMLImageElement>('.product img')).every((img) => img.complete),
   )
+  const sizes = await images.evaluateAll((els) => els.map((el) => {
+    const img = el as HTMLImageElement
+    return [img.currentSrc, img.naturalWidth, img.naturalHeight] as const
+  }))
+  for (const [src, width, height] of sizes) assert.ok(width > 0 && height > 0, 'Broken image ' + src)
   await button('View in 3D').click()
   const canvas = page.locator('.product canvas')
   await canvas.waitFor()
