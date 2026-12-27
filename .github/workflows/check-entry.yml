@@ -36,9 +36,12 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v6
         with:
-          ref: cdcd246f00105a4c164059463f6e46f568bef764
+          ref: 7c1dae859f237740c760682774a2fb3232cbd253
           path: release
-          sparse-checkout: bridge
+          sparse-checkout: |
+            bridge
+            src
+            tests
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
@@ -58,3 +61,21 @@ jobs:
           python bridge/smoke.py --studio
           cd ..
           node tests/studio-bridge.mjs
+
+      - name: Exercise both camera modes with Chrome's synthetic video
+        working-directory: release
+        env:
+          CHROMIUM_PATH: /usr/bin/google-chrome
+          TEST_URL: https://linked.davidtphung.com/
+        run: |
+          ../node_modules/.bin/tsx tests/camera-browser.ts
+          echo '::notice title=Camera::Face and hand models loaded over HTTPS. Both pinch modes switched and released the camera.'
+      - name: Run the published two-take practice, export and local replay
+        working-directory: release
+        env:
+          CHROMIUM_PATH: /usr/bin/google-chrome
+          TEST_URL: https://linked.davidtphung.com/
+          RECORDER_PRACTICE: "1"
+        run: |
+          ../node_modules/.bin/tsx tests/recorder-browser.ts
+          echo '::notice title=Practice::Both practice rounds, five recorded segments, WAV and JSON exports, case study, raw replay and damaged file rejection passed on the public release.'

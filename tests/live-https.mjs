@@ -11,6 +11,7 @@ const pages = [
   '/',
   '/case-study/',
   '/usability/',
+  '/recorder/',
   '/videos/',
   '/return/',
   '/return/play/',
