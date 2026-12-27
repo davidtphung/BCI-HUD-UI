@@ -2,6 +2,10 @@
 
 Use the **four-channel OpenBCI Ganglion** from your EXG Experiment Bundle. This independent research prototype reads surface muscle activity to operate a switch. It has no diagnostic or treatment function. The software check uses generated data and does not establish that a physical board, electrodes or Bluetooth work.
 
+## Try the samples first
+
+Double-click **Open Signal Lab.html** in the extracted Mac kit. The five synthetic sessions run entirely in the browser with no installation, Bluetooth or board. Select **Quiet gestures** and **Play**, then jump to **After · music** to hear the detected notes. Use **Data & formats** to inspect individual exports. You can also [open the signal lab online](https://linked.davidtphung.com/datasets/).
+
 ## Launch
 
 1. For a session, install Python 3.11 or 3.12 if needed. With Homebrew you can run `brew install python@3.12`. Reopen Terminal afterwards. The menu and basic diagnostic instructions also work without Python.

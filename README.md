@@ -118,6 +118,14 @@ Camera, board input and local file selection require a secure browser context su
 - [Compare feedback recipes](https://linked.davidtphung.com/#webgrid). Choose one grid size and keep it constant through all four conditions.
 - To try playback without a recording, run `python3 analysis/synthetic.py` and choose the generated synthetic.json in Signal settings → Playback. The built-in playback stream is also synthetic.
 
+## Four-channel simulation datasets
+
+[Open the signal lab](https://linked.davidtphung.com/datasets/) or visit `/datasets/` in Vite. Five seeded sessions span all four switch channels, 50 and 60 Hz hum, weak gestures, unwanted activations and repeat presses. The offline Mac kit includes **Open Signal Lab.html**. No board or installation is required to replay these sessions.
+
+Run `npm run datasets` after `npm ci` for a portable viewer, recorder and Spring Lab JSON, labeled CSV, synthetic bridge messages, invalid input fixtures and a Python validator. Find the ZIP and its extracted contents in `datasets-generated/`. Run `python3 analysis/datasets/run.py` to reproduce the detector results from the raw inputs. See the [data dictionary and run instructions](analysis/datasets/README.md) and [JSON Schema](analysis/datasets/schema.json).
+
+Use `npm run test:datasets` with the site running and `TEST_URL` set to its origin. To check the single-file viewer with networking disabled, generate the bundle and run `OFFLINE_LAB="datasets-generated/Telepathy-Simulations/Open Signal Lab.html" npm run test:datasets`.
+
 ## Portfolio and study materials
 
 [Case study](docs/case-study.md) · [Preview the Figma screens](https://linked.davidtphung.com/preview/?file=studio) · [Design, personas and journeys](docs/design/README.md) · [Iterations](docs/iterations/README.md) · [Daily Life briefs](docs/briefs/README.md) · [Study kit](docs/study/README.md) · [Analysis notebook](analysis/session.ipynb) · [60-second script](docs/demo.md) · [Interview notes](docs/interview.md) · [Assumptions](docs/assumptions.md)

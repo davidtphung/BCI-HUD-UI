@@ -145,6 +145,15 @@
     font-size: 12px;
   }
 }
+@media (min-width: 761px) and (max-width: 1220px), (max-width: 495px) {
+  .kit-shortcuts {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .kit-shortcuts a {
+    justify-content: center;
+  }
+}
 @media (max-width: 460px) {
   .kit-shortcuts {
     justify-content: center;

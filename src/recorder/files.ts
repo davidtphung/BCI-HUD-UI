@@ -89,14 +89,14 @@ export type Review = { summary: Summary; segments?: Segment[] }
 // A summary alone can only be rescored from the switch times it contains.
 export function readRecording(value: unknown): Review {
   const summary = readSummary(value)
-  const raw = value as { segments?: unknown; source?: unknown; complete?: unknown }
+  const raw = value as { segments?: unknown; source?: unknown; complete?: unknown; simulated?: unknown }
   if (raw.segments === undefined) return { summary }
   check(
     Array.isArray(raw.segments) &&
       raw.segments.length === 5 &&
       raw.complete === true &&
       raw.source === summary.source &&
-      summary.source !== 'Example',
+      (summary.source === 'Example' ? raw.simulated === true : raw.simulated === undefined),
   )
   const { settings } = summary
   const order = ['targets', 'music', 'calibration', 'targets', 'music'] as const
@@ -123,6 +123,15 @@ export function readRecording(value: unknown): Review {
           entry.received_ms >= 0,
       )
       const { t_ms, received_ms, ch, board_id, packet, brainflow_ms } = entry
+      if (summary.source === 'Example') {
+        check(
+          board_id === undefined &&
+            packet === undefined &&
+            brainflow_ms === undefined &&
+            t_ms === (last ? last.t_ms + p.stepMs : 0) &&
+            received_ms === t_ms,
+        )
+      }
       const row: Sample = { t_ms, received_ms, ch: [ch[0], ch[1], ch[2], ch[3]] }
       const within = segment.frames.length > 0
       if (last) {

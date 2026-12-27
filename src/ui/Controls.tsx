@@ -393,7 +393,7 @@ export function Settings({
         <>
           <p>
             Loop a synthetic four-channel stream or replay the most recent completed trial in a session
-            file.
+            file. <a href="./datasets/">Try simulated datasets</a>
           </p>
           <input
             type="file"

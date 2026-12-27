@@ -8,6 +8,8 @@
   },
   "scripts": {
     "dev": "vite",
+    "datasets": "tsx scripts/datasets.ts",
+    "test:datasets": "tsx tests/datasets-browser.ts",
     "build": "tsc --noEmit && vite build && node scripts/package-kit.mjs",
     "preview": "vite preview",
     "test": "tsx --test tests/*.test.ts",
@@ -45,6 +47,7 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "5.2.0",
+    "esbuild": "0.28.2",
     "fflate": "0.8.4",
     "playwright": "1.62.1",
     "prettier": "3.8.1",

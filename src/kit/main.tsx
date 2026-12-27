@@ -76,6 +76,9 @@ function Intro() {
           )}
         </div>
         <div className="kit-shortcuts">
+          <a href="../datasets/">
+            Signal datasets <ArrowUpRight size={15} />
+          </a>
           <a href="../videos/#switch">
             <CirclePlay size={16} /> Watch demo · 25s
           </a>
@@ -108,7 +111,9 @@ function Guide() {
             <div className="step">
               <h3>Check the software</h3>
               <p>
-                Unzip the whole kit in <strong>Downloads</strong>. Keep the files together. You’ll need{' '}
+                Unzip the whole kit in <strong>Downloads</strong>. Keep the files together. To replay
+                simulated data offline, open <strong>Open Signal Lab.html</strong>. For the launcher,
+                you’ll need{' '}
                 <a href="https://www.python.org/downloads/macos/" target="_blank" rel="noreferrer">
                   Python 3.11 or 3.12
                 </a>{' '}

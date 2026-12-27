@@ -1,0 +1,248 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:telepathy:simulation:1",
+  "title": "Telepathy Studio simulated recorder, playback or bridge message",
+  "oneOf": [
+    { "$ref": "#/$defs/recording" },
+    { "$ref": "#/$defs/playback" },
+    { "$ref": "#/$defs/message" }
+  ],
+  "$defs": {
+    "unit": { "type": "number", "minimum": 0, "maximum": 1 },
+    "tick": { "type": "integer", "minimum": 0, "multipleOf": 5 },
+    "channels": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": { "type": "number", "minimum": -1000000000, "maximum": 1000000000 },
+      "description": "Four raw microvolt samples in CH1 through CH4 order"
+    },
+    "identity": {
+      "type": "object",
+      "required": ["format", "simulated", "scenario", "seed", "sample_rate_hz", "units"],
+      "properties": {
+        "format": { "const": "telepathy-simulation/1" },
+        "simulated": { "const": true },
+        "scenario": { "enum": ["quiet", "clean", "artifacts", "mains", "repeat"] },
+        "seed": { "type": "integer" },
+        "sample_rate_hz": { "const": 200 },
+        "units": { "const": "µV" }
+      }
+    },
+    "sample": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["t_ms", "received_ms", "ch", "rms_uv", "pulse"],
+      "properties": {
+        "t_ms": { "$ref": "#/$defs/tick" },
+        "received_ms": { "$ref": "#/$defs/tick" },
+        "ch": { "$ref": "#/$defs/channels" },
+        "rms_uv": { "type": "number", "minimum": 0 },
+        "pulse": { "type": "boolean" }
+      }
+    },
+    "segment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task",
+        "condition",
+        "complete",
+        "leadMs",
+        "thresholdUv",
+        "pulsesMs",
+        "displayCues",
+        "frames"
+      ],
+      "properties": {
+        "task": { "enum": ["targets", "music", "calibration"] },
+        "condition": { "enum": ["before", "calibration", "after"] },
+        "complete": { "const": true },
+        "leadMs": { "const": 2000 },
+        "thresholdUv": { "type": ["null", "number"], "exclusiveMinimum": 0 },
+        "pulsesMs": { "type": "array", "items": { "$ref": "#/$defs/tick" } },
+        "displayCues": { "const": [] },
+        "frames": { "type": "array", "items": { "$ref": "#/$defs/sample" } }
+      },
+      "if": { "properties": { "task": { "const": "calibration" } } },
+      "then": {
+        "properties": {
+          "frames": { "minItems": 2400, "maxItems": 2400 },
+          "thresholdUv": { "type": "null" },
+          "pulsesMs": { "const": [] }
+        }
+      },
+      "else": {
+        "properties": {
+          "frames": { "minItems": 2960, "maxItems": 2960 },
+          "thresholdUv": { "type": "number" }
+        }
+      }
+    },
+    "round": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["targetPulseMs", "musicPulseMs", "fatigueStart", "fatigueEnd"],
+      "properties": {
+        "targetPulseMs": { "type": "array", "items": { "$ref": "#/$defs/tick" } },
+        "musicPulseMs": { "type": "array", "items": { "$ref": "#/$defs/tick" } },
+        "fatigueStart": { "type": "null" },
+        "fatigueEnd": { "type": "null" }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "source", "settings", "calibration", "before", "after"],
+      "properties": {
+        "version": { "const": "telepathy-ganglion/1" },
+        "source": { "const": "Example" },
+        "settings": {
+          "type": "object",
+          "required": ["channel", "notch"],
+          "additionalProperties": false,
+          "properties": { "channel": { "enum": [1, 2, 3, 4] }, "notch": { "enum": [50, 60] } }
+        },
+        "calibration": {
+          "type": "object",
+          "required": ["restUv", "activeUv"],
+          "additionalProperties": false,
+          "properties": {
+            "restUv": { "type": "number", "minimum": 0 },
+            "activeUv": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "before": { "$ref": "#/$defs/round" },
+        "after": { "$ref": "#/$defs/round" }
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["segment", "index", "start_ms", "end_ms", "kind", "amplitude_uv", "pitch"],
+      "properties": {
+        "segment": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "index": { "type": "integer", "minimum": 1, "maximum": 16 },
+        "start_ms": { "$ref": "#/$defs/tick" },
+        "end_ms": { "$ref": "#/$defs/tick" },
+        "kind": { "enum": ["select", "rest", "slot", "hold", "gesture", "artifact", "pulse", "note"] },
+        "amplitude_uv": { "type": ["number", "null"], "minimum": 0 },
+        "pitch": { "enum": [null, 0, 2, 3, 5] }
+      }
+    },
+    "recording": {
+      "$ref": "#/$defs/identity",
+      "required": ["source", "complete", "protocol", "summary", "metrics", "segments", "annotations"],
+      "properties": {
+        "source": { "const": "Example" },
+        "complete": { "const": true },
+        "protocol": {
+          "type": "object",
+          "required": ["version", "hz", "stepMs"],
+          "properties": {
+            "version": { "const": "telepathy-ganglion/1" },
+            "hz": { "const": 200 },
+            "stepMs": { "const": 5 }
+          }
+        },
+        "summary": { "$ref": "#/$defs/summary" },
+        "metrics": { "type": "object", "required": ["before", "after", "delta"] },
+        "segments": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "allOf": [{ "items": { "$ref": "#/$defs/segment" } }],
+          "prefixItems": [
+            { "properties": { "condition": { "const": "before" }, "task": { "const": "targets" } } },
+            { "properties": { "condition": { "const": "before" }, "task": { "const": "music" } } },
+            {
+              "properties": {
+                "condition": { "const": "calibration" },
+                "task": { "const": "calibration" }
+              }
+            },
+            { "properties": { "condition": { "const": "after" }, "task": { "const": "targets" } } },
+            { "properties": { "condition": { "const": "after" }, "task": { "const": "music" } } }
+          ]
+        },
+        "annotations": { "type": "array", "items": { "$ref": "#/$defs/event" } }
+      }
+    },
+    "playbackFrame": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "t_ms",
+        "ch",
+        "x",
+        "y",
+        "intent_energy",
+        "confidence",
+        "commit_pulse",
+        "trigger_state",
+        "packet_dropped",
+        "noiseLevel",
+        "latencyMs"
+      ],
+      "properties": {
+        "source": { "const": "Playback" },
+        "t_ms": { "$ref": "#/$defs/tick" },
+        "ch": { "$ref": "#/$defs/channels" },
+        "x": { "$ref": "#/$defs/unit" },
+        "y": { "$ref": "#/$defs/unit" },
+        "intent_energy": { "$ref": "#/$defs/unit" },
+        "confidence": { "const": 1 },
+        "commit_pulse": { "type": "boolean" },
+        "trigger_state": { "enum": ["commit", null] },
+        "packet_dropped": { "const": false },
+        "noiseLevel": { "const": 0 },
+        "latencyMs": { "const": 0 }
+      }
+    },
+    "playback": {
+      "$ref": "#/$defs/identity",
+      "required": ["synthetic", "runs"],
+      "properties": {
+        "synthetic": { "const": true },
+        "runs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["complete", "frames"],
+            "properties": {
+              "complete": { "const": true },
+              "frames": {
+                "type": "array",
+                "minItems": 14240,
+                "maxItems": 14240,
+                "items": { "$ref": "#/$defs/playbackFrame" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "message": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["board", "board_id", "hz", "packet", "t_ms", "brainflow_ms", "ch"],
+        "properties": {
+          "board": { "const": "Synthetic" },
+          "board_id": { "const": -1 },
+          "hz": { "const": 200 },
+          "packet": { "type": "integer", "minimum": 0, "maximum": 255 },
+          "t_ms": { "$ref": "#/$defs/tick" },
+          "brainflow_ms": { "$ref": "#/$defs/tick" },
+          "ch": { "$ref": "#/$defs/channels" }
+        }
+      }
+    }
+  }
+}

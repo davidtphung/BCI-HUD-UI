@@ -40,6 +40,7 @@ import { stats } from './engine/scoring'
 import type { ZeroHapticReticle } from './shaders/ZeroHapticReticle'
 import { FrameMeter } from './engine/FrameMeter'
 import { readPhrase } from './engine/phrase'
+import type { StudioSample } from './datasets/studio'
 import { IdentityBar, Engineering, Portfolio } from './ui/Portfolio'
 import { DemoButton, DemoStrip, DemoOutcome } from './ui/GuidedDemo'
 import { TestButton, TestStrip, ParkButton, TestSummary, TestCoach } from './ui/ComparisonView'
@@ -53,12 +54,16 @@ const modes = [
   ['Daily Life', Monitor, 'Make music and explore everyday tasks with a single input.'],
   ['HUD Atlas', Layers3, 'Five interface concepts from 1988 to 2026. Switch eras with keys 1–5.'],
 ] as const
-function App() {
+function App({ sample }: { sample?: StudioSample }) {
   const [r] = useState(() => {
     const rt = new Runtime()
     if (location.hash === '#music' || readPhrase(location.hash)) rt.setMode('Daily Life')
     if (location.hash === '#atlas') rt.setMode('HUD Atlas')
     if (location.hash === '#webgrid') rt.setMode('WebGrid')
+    if (sample) {
+      rt.opts.frequency = sample.notch
+      void rt.source('Playback', sample.adapter)
+    }
     return rt
   })
   const [meter] = useState(() => new FrameMeter())
@@ -77,6 +82,12 @@ function App() {
   const sourceMenu = useRef<HTMLDetailsElement>(null)
   const scopeToggle = useRef<HTMLButtonElement>(null)
   const { mode, opts: s, demo, comparison, parked } = r
+  const replay = sample && r.adapter === sample.adapter ? sample : undefined
+  useEffect(() => {
+    if (sample && !replay && location.hash.startsWith('#dataset/')) {
+      history.replaceState(null, '', location.pathname + location.search)
+    }
+  }, [sample, replay])
   useEffect(() => {
     // Only reveal the chart on explicit open. Never scroll an ongoing trial.
     if (osc && !r.trial) wave.current?.parentElement?.scrollIntoView({ block: 'nearest' })
@@ -371,13 +382,28 @@ function App() {
                 <CircleHelp size={17} />
               </button>
             </div>
-            <p>{modes.find(([m]) => m === mode)![2]}</p>
+            {replay ? (
+              <p>
+                Simulated playback ·{' '}
+                <a className="link" href={'./datasets/#' + replay.id}>
+                  {replay.title}
+                </a>
+              </p>
+            ) : (
+              <p>{modes.find(([m]) => m === mode)![2]}</p>
+            )}
           </div>
-          {lab && (
-            <div className="test-actions">
-              <TestButton r={r} start={startTest} />
-              <DemoButton r={r} start={startDemo} />
-            </div>
+          {replay ? (
+            <button className="outline" onClick={() => void r.source('Simulator')}>
+              Stop playback
+            </button>
+          ) : (
+            lab && (
+              <div className="test-actions">
+                <TestButton r={r} start={startTest} />
+                <DemoButton r={r} start={startDemo} />
+              </div>
+            )
           )}
           <div className="sources" inert={!!comparison || !!demo || parked}>
             <details className="source-menu" ref={sourceMenu}>
@@ -435,7 +461,13 @@ function App() {
               <div className="signal">
                 <b className="live">
                   <i />
-                  {parked ? 'REST' : active ? r.seconds + 's' : 'LIVE'}
+                  {parked
+                    ? 'REST'
+                    : active
+                      ? r.seconds + 's'
+                      : r.chosen === 'Playback'
+                        ? 'REPLAY'
+                        : 'LIVE'}
                 </b>
                 <span title="Estimated signal-to-noise proxy">
                   SNR <b>{r.snr.toFixed(1)} dB</b>
@@ -535,6 +567,11 @@ function App() {
                 </span>
               ) : lab && r.demoResult ? (
                 <DemoOutcome r={r} />
+              ) : replay && !daily ? (
+                <span>
+                  Scripted cursor · {((replay.adapter.index % replay.length) / 200).toFixed(1)} /{' '}
+                  {replay.length / 200} s
+                </span>
               ) : daily ? (
                 <span>
                   {s.locked
@@ -834,5 +871,11 @@ function secureURL() {
 
 // Do not mount an insecure copy while the production head script navigates.
 if (location.protocol !== 'http:' || location.host !== import.meta.env.PAGES_HOST) {
-  createRoot(document.getElementById('root')!).render(<App />)
+  const root = createRoot(document.getElementById('root')!)
+  const hash = location.hash
+  if (window.isSecureContext && hash.startsWith('#dataset/')) {
+    void import('./datasets/studio')
+      .then(({ studioSample }) => root.render(<App sample={studioSample(hash)} />))
+      .catch(() => root.render(<App />))
+  } else root.render(<App />)
 }

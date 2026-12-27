@@ -33,6 +33,9 @@ export function Setup({ c, review }: { c: Controller; review: (s: Review) => voi
           registered and how each round felt.
         </p>
         <div className="rec-links">
+          <a className="report-link" href="../datasets/">
+            Run simulated datasets <ChevronRight size={16} />
+          </a>
           <button className="report-link" onClick={() => review({ summary: example() })}>
             Preview simulated results <ChevronRight size={16} />
           </button>

@@ -32,6 +32,7 @@ export default defineConfig({
         'case-study/index.html',
         'usability/index.html',
         'recorder/index.html',
+        'datasets/index.html',
         'kit/index.html',
         'preview/index.html',
         'videos/index.html',

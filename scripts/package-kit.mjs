@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto'
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename } from 'node:path'
 import { zipSync } from 'fflate'
+import { viewer } from './offline-viewer.mjs'
 
 const folder = 'Telepathy-Ganglion-Mac'
 const pdf = 'kit/Ganglion-Mac-Quick-Start.pdf'
@@ -46,6 +47,7 @@ for (const name of [
   add(name, readFileSync(name))
 add('README.txt', readFileSync('bridge/QUICKSTART.md'))
 add('Quick Start.pdf', readFileSync('dist/' + pdf))
+add('Open Signal Lab.html', Buffer.from(await viewer()))
 
 const site = [
   /^(apple-touch-icon\.png|favicon\.(ico|svg)|mark\.svg|bci_dsp\.wasm)$/,
@@ -66,7 +68,7 @@ for (const path of readdirSync('dist', { recursive: true }).sort()) {
   }
   add('dist/' + name, bytes)
 }
-for (const name of ['index.html', 'kit/index.html', 'recorder/index.html']) {
+for (const name of ['index.html', 'kit/index.html', 'recorder/index.html', 'datasets/index.html']) {
   if (!files[folder + '/dist/' + name]) throw new Error('Missing studio page ' + name)
 }
 const archive = zipSync(files, { level: 6 })

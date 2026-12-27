@@ -159,6 +159,9 @@ function SessionStudy() {
             Mac connection kit &amp; setup guide <ArrowRight size={16} />
           </a>
           <OpenReport load={(review) => set(review.summary)} />
+          <a href="../datasets/">
+            Run simulated datasets <ArrowRight size={16} />
+          </a>
           {result && (
             <button className="report-link" onClick={() => set(null)}>
               Clear local results

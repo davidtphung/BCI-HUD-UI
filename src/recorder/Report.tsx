@@ -209,7 +209,7 @@ export function Report({
       </div>
       <div className="pair-copy">
         {example
-          ? 'A generated signal runs twice. Two lighter gestures register after calibration, along with one unintended movement. No person supplied fatigue ratings.'
+          ? 'This example uses a generated signal. Compare missed cues with extra clicks at each threshold. No person supplied fatigue ratings.'
           : summary.source === 'Practice'
             ? 'This rehearsal uses generated samples controlled by keyboard or touch. It contains no board data.'
             : 'The local bridge reports a Ganglion stream. This single fixed-order session cannot separate calibration from practice, rest or fatigue.'}
