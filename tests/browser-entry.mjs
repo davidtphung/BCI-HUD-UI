@@ -76,6 +76,15 @@ try {
       assert.equal(state, 'secure')
       assert.deepEqual(issues, [])
     }
+    if (initial === secure && path === '/#atlas') {
+      await page.getByRole('button', {name:'Signal settings'}).click()
+      await page.getByRole('dialog').getByRole('button', {name:'Ganglion'}).click()
+      await page.waitForTimeout(1500)
+      notice('Ganglion connection attempt', state + ' | warnings ' + issues.join(' '))
+      await page.reload()
+      await page.locator('.eras button[aria-pressed=true]').waitFor()
+      notice('Atlas reload', state)
+    }
     await page.close()
   }
 } catch (e) {

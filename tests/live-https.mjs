@@ -55,6 +55,18 @@ for (const [type, query] of [
 ]) {
   query.then((values) => note(type, JSON.stringify(values))).catch((e) => note(type, e.code))
 }
+for (const ip of await resolve4(domain)) {
+  await check('Certificate ' + ip, async () => {
+    const [res] = await once(get(origin, {
+      method: 'HEAD', agent: false, signal: AbortSignal.timeout(9000),
+      family: 4, lookup: (_, opts, done) => done(null, ip, 4),
+    }), 'response')
+    const cert = res.socket.getPeerCertificate(true)
+    res.resume()
+    assert.equal(res.socket.authorized, true)
+    note('Valid TLS chain', ip, cert.subject.CN, cert.issuer.CN, cert.issuerCertificate.issuer.CN, cert.fingerprint256)
+  })
+}
 await check('Certificate', async () => {
   const [res] = await once(
     get(origin, { method: 'HEAD', signal: AbortSignal.timeout(15000) }),
