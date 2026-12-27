@@ -28,11 +28,16 @@ const modes = [
   },
 ]
 
-function CopyCommand({ value }: { value: string }) {
+export function launcherCommand(mode: string) {
+  return 'cd "$HOME/Downloads/Telepathy-Ganglion-Mac" &&\nbash Start.command ' + mode
+}
+
+export function CopyCommand({ value, label: name }: { value: string; label?: string }) {
   const [label, setLabel] = useState('Copy')
   return (
     <button
       type="button"
+      aria-label={name}
       className="copy-command"
       onClick={async () => {
         try {
@@ -49,10 +54,9 @@ function CopyCommand({ value }: { value: string }) {
   )
 }
 
-export function Terminal() {
-  const [index, choose] = useState(0)
+export function Terminal({ index, choose }: { index: number; choose: (i: number) => void }) {
   const mode = modes[index]
-  const value = 'cd "$HOME/Downloads/Telepathy-Ganglion-Mac" &&\nbash Start.command ' + mode.command
+  const value = launcherCommand(mode.command)
   return (
     <section className="terminal" aria-labelledby="command-heading">
       <h3 id="command-heading">
@@ -77,7 +81,7 @@ export function Terminal() {
         <p>
           Type <code>cd</code> followed by a space, drag the extracted folder into Terminal, then press
           Return. Run <code>bash Start.command</code> for the menu. Press 1 for the check, 2 to rehearse,
-          3 for USB or 4 for native Bluetooth.
+          3 for USB, 4 for native Bluetooth or 5 for <a href="#diagnostics">setup diagnostics</a>.
         </p>
       </details>
     </section>

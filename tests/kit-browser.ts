@@ -21,12 +21,15 @@ try {
   await page.routeWebSocket(/^ws:\/\/localhost:8765\/?$/, (ws) => {
     connections++
     let index = 0
+    const start = performance.now()
     clearInterval(timer)
-    timer = setInterval(() => {
-      if (sending)
+    const id = (timer = setInterval(() => {
+      // Match a 200 Hz acquisition clock even when the host delays a timer callback.
+      const due = Math.floor((performance.now() - start) / 5) - index
+      if (sending && due > 0)
         ws.send(
           JSON.stringify(
-            Array.from({ length: 4 }, () => {
+            Array.from({ length: due }, () => {
               const i = index++
               return {
                 board: 'Ganglion',
@@ -36,8 +39,8 @@ try {
             }),
           ),
         )
-    }, 20)
-    ws.onClose(() => clearInterval(timer))
+    }, 20))
+    ws.onClose(() => clearInterval(id))
   })
   await page.goto(origin + 'case-study/#openbci')
   await text('3/3 intended · 0 extra').waitFor()

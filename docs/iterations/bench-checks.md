@@ -5,7 +5,7 @@ These retrospective checks use simulated input and a Chromium viewport. They mea
 | Rejected default | What happened                                                             | What changed                                                                                                         |
 | ---------------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | Mandatory dwell  | Three accurate selections required **2.4 s** of waiting.                  | Dwell is optional in Spring Lab. A switch can confirm as soon as the target has focus.                               |
-| Always-on traces | The open oscilloscope covered **6 of 6** target centers at 390 × 844.     | A compact strip shows signal status. Open the traces on demand and close them to resume aiming.                      |
+| Signal overlay   | The old oscilloscope covered **6 of 6** target centers at 390 × 844.      | Docking the four traces below the task reduced coverage to **0 of 6** while the monitor was open.                    |
 | Bouncy cursor    | The cursor overshot by **37 px** at damping 8 and **5 px** at damping 18. | Damping 18 kept the cursor inside the target after entry in this test. Spring Lab uses it as the adjustable default. |
 
 ## Reproduce the checks
@@ -35,7 +35,7 @@ The [selection state machine](../../src/engine/CustomSpringAnimator.ts) receives
 
 ### Target coverage
 
-The browser uses the [Spring Lab layout](../../src/eras/eras.ts) to locate each target center. At each point, `document.elementFromPoint` identifies which element would receive a tap. The canvas receives all six before opening the scope and again after closing it. While open, the scope receives all six.
+The browser uses the [Spring Lab layout](../../src/eras/eras.ts) to locate each target center. At each point, `document.elementFromPoint` identifies which element would receive a tap. In the [previous release](https://github.com/davidtphung/BCI-HUD-UI/blob/e6e33860643f6c7a8c9c536860445a5ea6d37009/tests/occlusion.ts) the scope intercepted all six taps at 390 × 844. The docked version leaves the canvas reachable at all six centers before, during and after expansion. The check covers 320, 390, 768 and 1440 px widths, verifies the standard task keeps its size and document position, and repeats the expanded check in fullscreen at 390 and 1440 px.
 
 ### Cursor overshoot
 

@@ -1,6 +1,7 @@
 import { playNote } from '../engine/audio'
 import { openBridge } from './bridge'
 import { simulatedFrame } from './practice'
+import { Rehearsal, type CheckResult } from './Rehearsal'
 import { Session } from './Session'
 import { position, type Sample, type Settings } from './protocol'
 
@@ -11,10 +12,13 @@ export class Controller {
   connection: 'offline' | 'waiting' | 'connected' = 'offline'
   hz = 0
   message = ''
+  check?: Rehearsal
+  checkResult?: CheckResult
+  checkNotice = ''
   held = false
   private pulseUntil = -Infinity
   press(down: boolean) {
-    if (down && !this.held) this.pulseUntil = performance.now() + 160
+    if (down && !this.held && !this.check) this.pulseUntil = performance.now() + 160
     this.held = down
     this.draw()
   }
@@ -32,13 +36,37 @@ export class Controller {
   get ready() {
     return this.mode === 'Practice' || (this.connection === 'connected' && !this.flat)
   }
+  private clearCheck(notice = '') {
+    this.check = this.checkResult = undefined
+    this.checkNotice = notice
+    this.held = false
+    this.pulseUntil = -Infinity
+  }
+  setSettings(change: Partial<Settings>) {
+    if (this.session) return
+    const settings = { ...this.settings, ...change }
+    if (settings.channel === this.settings.channel && settings.notch === this.settings.notch) return
+    this.clearCheck()
+    this.settings = settings
+    this.draw()
+  }
+  beginCheck() {
+    if (!this.ready || this.session || this.check) return
+    this.clearCheck()
+    this.check = new Rehearsal(this.settings)
+    this.draw()
+  }
+  stopCheck() {
+    if (this.session) return
+    this.clearCheck()
+    this.draw()
+  }
   disconnect() {
     this.stop?.()
     this.stop = undefined
     this.connection = 'offline'
     this.preview = []
-    this.held = false
-    this.pulseUntil = -Infinity
+    this.clearCheck()
     this.hz = 0
   }
   clear() {
@@ -49,13 +77,19 @@ export class Controller {
     this.draw()
   }
   private interrupt(reason: string) {
+    const checking = !!this.check
     this.disconnect()
+    if (checking) this.checkNotice = 'Check stopped. Reconnect the board to try again.'
     this.message = reason
     this.session?.interrupt(reason)
     this.draw()
   }
   hide() {
     this.held = false
+    if (this.check || this.checkResult) {
+      this.clearCheck('The page was hidden. Keep this tab visible and try again.')
+      this.draw()
+    }
     if (this.session?.active)
       this.interrupt(
         'The page was hidden during a timed task. The incomplete recording has no comparison.',
@@ -99,9 +133,9 @@ export class Controller {
     this.draw()
   }
   create() {
-    if (!this.ready || this.session) return
+    if (!this.ready || this.session || this.check) return
+    this.clearCheck()
     this.session = new Session(this.mode, { ...this.settings })
-    this.held = false
     this.draw()
   }
   advance(rating: number | null = null) {
@@ -116,11 +150,25 @@ export class Controller {
   }
   private ingest(rows: Sample[]) {
     const session = this.session
+    const phase = this.check?.phase
     const previous = session?.screen
     const cue = () => (session?.active ? position(session.active.task, session.active.elapsed) : -1)
     const previousCue = cue()
     this.preview.push(...rows)
     if (this.preview.length > 240) this.preview.splice(0, this.preview.length - 240)
+    if ((this.check || this.checkResult) && this.mode === 'Ganglion' && this.flat)
+      this.clearCheck('The selected channel went flat. Verify the signal before retrying.')
+    if (this.check) {
+      for (const row of rows) {
+        const result = this.check.push(row)
+        if (result) {
+          this.checkResult = result
+          this.check = undefined
+          this.held = false
+          break
+        }
+      }
+    }
     if (session?.active) {
       if (session.source === 'Ganglion' && this.flat) {
         this.interrupt(
@@ -140,9 +188,10 @@ export class Controller {
     }
     const now = performance.now()
     if (
+      phase !== this.check?.phase ||
       previous !== session?.screen ||
       previousCue !== cue() ||
-      now - this.lastPaint >= (session?.active ? 50 : 180)
+      now - this.lastPaint >= (session?.active ? 50 : this.check ? 100 : 180)
     ) {
       this.draw()
       this.lastPaint = now

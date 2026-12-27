@@ -96,10 +96,7 @@ footer a,
 .guide-heading a,
 .terminal h3,
 .terminal button,
-.channels a,
-.scope figcaption,
-.scope span,
-.scope-foot {
+.channels a {
   display: flex;
   align-items: center;
   gap: 7px;
@@ -119,10 +116,10 @@ nav {
 }
 .intro {
   display: grid;
-  grid-template-columns: 1.09fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
   gap: 5%;
-  padding: clamp(40px, 5.6vw, 82px) 0;
+  padding: clamp(40px, 4.6vw, 64px) 0;
 }
 .label {
   font: 630 12px var(--mono);
@@ -176,39 +173,6 @@ h1 {
 .meta a {
   font: 550 12px var(--mono);
   text-decoration: underline;
-}
-.scope {
-  padding: 24px 28px;
-  border-radius: 24px;
-  color: white;
-  background: radial-gradient(ellipse at 18% 0%, #322e5b, transparent 74%), #14162e;
-  box-shadow: 0 32px 48px -30px #21205260;
-  font: 500 12px var(--mono);
-}
-.scope figcaption {
-  justify-content: space-between;
-  color: #c2c2e1;
-  flex-wrap: wrap;
-}
-.scope figcaption span:first-child {
-  color: white;
-  font:
-    600 15px 'Inter Variable',
-    sans-serif;
-}
-.scope > svg {
-  display: block;
-  width: 100%;
-  margin: 17px 0 21px;
-}
-.scope-foot {
-  border-top: 1px solid #393d5b;
-  padding-top: 17px;
-  color: #81efd6;
-}
-.scope-foot span {
-  margin-left: auto;
-  color: white;
 }
 h2 {
   font-weight: 660;
@@ -404,9 +368,6 @@ footer {
     grid-template-columns: 1fr 1fr;
     gap: 7px;
   }
-  .scope {
-    padding: 21px;
-  }
   .intro {
     gap: 4%;
   }
@@ -420,10 +381,6 @@ footer {
 @media (max-width: 920px) {
   .intro {
     grid-template-columns: 1fr 1fr;
-  }
-  .scope-foot,
-  .scope figcaption {
-    font-size: 11px;
   }
   .actions {
     gap: 4px 20px;
@@ -500,16 +457,6 @@ footer {
     gap: 6px 20px;
     margin-top: 22px;
   }
-  .scope {
-    padding: 18px;
-    border-radius: 17px;
-  }
-  .scope > svg {
-    margin: 12px 0;
-  }
-  .scope-foot {
-    padding-top: 12px;
-  }
   .guide-heading {
     font-size: 13px;
     padding-bottom: 19px;
@@ -554,11 +501,6 @@ footer {
   .terminal button {
     padding-inline: 6px;
   }
-  .scope-foot,
-  .scope figcaption {
-    font-size: 10px;
-    gap: 4px;
-  }
   .guide-heading {
     gap: 8px;
   }
@@ -574,18 +516,11 @@ footer {
     font-size: 12px;
     gap: 7px;
   }
-  .modes svg,
-  .scope-foot svg {
+  .modes svg {
     display: none;
   }
   .modes button {
     font-size: 11.5px;
     padding-inline: 3px;
-  }
-  .scope {
-    padding: 13px;
-  }
-  .scope figcaption span:first-child {
-    font-size: 13px;
   }
 }

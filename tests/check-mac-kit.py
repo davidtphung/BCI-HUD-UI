@@ -15,7 +15,7 @@ assert digest == expected, 'Mac kit checksum mismatch'
 folder = 'Telepathy-Ganglion-Mac/'
 launcher = ['Start.command'] + ['bridge/' + name for name in (
     'mac.sh', 'requirements.txt', 'stream.py', 'local_kit.py', 'test_local_kit.py',
-    'smoke.py', 'QUICKSTART.md'
+    'smoke.py', 'doctor.py', 'QUICKSTART.md'
 )]
 with ZipFile(archive) as zip_file:
     names = zip_file.namelist()

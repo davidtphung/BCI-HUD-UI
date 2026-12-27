@@ -15,9 +15,9 @@ try {
   await page.getByRole('link', { name: 'Videos', exact: true }).click()
   await page.waitForURL(new URL('videos/', root).href)
   const choices = page.locator('nav .item')
-  assert.equal(await choices.count(), 7)
+  assert.equal(await choices.count(), 8)
   if (process.env.CAPTURE) await page.screenshot({ path: process.env.CAPTURE + 'gallery.png' })
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < 8; i++) {
     await choices.nth(i).click()
     await page.locator('nav .item[aria-current]').waitFor()
     const id = (await choices.nth(i).getAttribute('href')).slice(1)
@@ -40,7 +40,19 @@ try {
     await page.waitForFunction(() => document.querySelector('video').ended)
     console.log(id, 'played and sought to end', duration)
   }
-  for (const path of ['videos/#model', 'return/', '']) {
+  await page.goto(new URL('kit/', root).href)
+  await page.getByRole('link', { name: 'Watch demo · 25s' }).click()
+  await page.waitForURL(new URL('videos/#switch', root).href)
+  await page.getByRole('heading', { name: 'A quiet pulse, a new melody' }).waitFor()
+  await page.locator('summary').click()
+  await page
+    .getByText(/The same pulse now plays C/)
+    .last()
+    .waitFor()
+  await page.getByRole('link', { name: 'Try it live' }).click()
+  await page.waitForURL(new URL('kit/#switch', root).href)
+  await page.locator('#switch').waitFor()
+  for (const path of ['videos/#model', 'videos/#switch', 'return/', '']) {
     await page.goto(new URL(path, root).href)
     await page.locator('header,.identity').first().waitFor()
     await page.evaluate(() => document.fonts.ready)
@@ -55,7 +67,7 @@ try {
     }
   }
   assert.deepEqual(errors, [])
-  console.log('7 films played with timed captions, seeking and responsive layouts.')
+  console.log('8 films played with timed captions, seeking and responsive layouts.')
 } finally {
   await b.close()
 }

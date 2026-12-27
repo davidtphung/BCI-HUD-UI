@@ -8,7 +8,7 @@ A playable design study of what happens between intention, feedback and selectio
 
 ## Interaction films
 
-[Watch seven captioned walkthroughs](https://linked.davidtphung.com/videos/). The films show scripted simulator runs, including an intentional baseline miss, and an accelerated product rotation. Each clip links to its interactive tool. Run `node tests/videos.mjs` with `TEST_URL` pointing to a server supporting range requests to verify playback, seeking and caption tracks.
+[Watch eight captioned walkthroughs](https://linked.davidtphung.com/videos/). [A quiet pulse, a new melody](https://linked.davidtphung.com/videos/#switch) demonstrates generated signals, a missed note, calibration and loop playback in 25 seconds. The films show scripted simulator runs, including an intentional baseline miss, and an accelerated product rotation. Each clip links to its interactive tool. Run `node tests/videos.mjs` with `TEST_URL` pointing to a server supporting range requests to verify playback, seeking and caption tracks.
 
 ## Return
 
@@ -57,6 +57,8 @@ Move to the mint circle and click. Arrow keys move, Enter selects, Space telepor
 
 [Mac connection kit & setup guide](https://linked.davidtphung.com/kit/) · [One-page PDF](https://linked.davidtphung.com/kit/Ganglion-Mac-Quick-Start.pdf) · [Launcher instructions](bridge/QUICKSTART.md)
 
+Before downloading, [play one switch](https://linked.davidtphung.com/kit/#switch) with Space or tap a pad. **Quiet** replays a simulated gesture below 40 µV. Choose **Calibrate example** to replay those samples against the midpoint of simulated rest and activation. The guide uses the recorder’s filter and switch detector. Its timings are sample-clock examples. **Edit in studio** passes only one to eight pitch indexes in the URL fragment, clears that fragment’s note data on arrival and lets you edit or save a WAV.
+
 Use **Download Mac kit** on the guide page to get the launcher and a prebuilt studio. Unzip the whole folder in Downloads. With Python 3.11 or 3.12 installed, run these two lines in Terminal. The first run needs internet to install BrainFlow.
 
 ```sh
@@ -66,9 +68,11 @@ bash Start.command check
 
 Look for 400 synthetic frames. Run `bash Start.command` for the menu. Choose 2 to rehearse without a board, 3 for a BLED112 or 4 for compatible native Bluetooth. The launcher opens the local studio or recorder at `http://127.0.0.1:4173`. Only that origin can connect to this bridge. Use Control+C to stop before changing modes. Check the [setup and safety guide](bridge/QUICKSTART.md) before connecting a board.
 
+For offline diagnostics, run `bash Start.command doctor` or choose **5**. No installation or board access is needed. Paste only the last line beginning with `Ganglion kit |` into [Setup diagnostics](https://linked.davidtphung.com/kit/#diagnostics). It interprets the report in your browser. USB counts reflect possible serial ports. They do not identify a board.
+
 [Open the setup drawer](https://linked.davidtphung.com/#openbci) · [Record two takes](https://linked.davidtphung.com/recorder/) · [Compare in the case study](https://linked.davidtphung.com/case-study/#session)
 
-The [recorder guide](docs/study/ganglion.md) covers connection, privacy and scoring. Use a current bridge for board recording. Choose **Practice** to try the protocol with Space or touch. The recorder compares eight selection cues, optional fatigue ratings and a 16-step music phrase before and after calibration. Inspect individual samples, replay or save both takes as WAV, print the report, or save a summary and a separate four-channel JSON recording. Opening the raw file replays all five segments through the detector. The recorder stops on disconnection. Only free play falls back to simulation.
+The [recorder guide](docs/study/ganglion.md) covers connection, privacy and scoring. Use a current bridge for board recording. The optional [signal check](https://linked.davidtphung.com/recorder/#signal-check) uses two seconds each of rest, activation and release. Its results stay separate from calibration and session exports. Choose **Practice** to try the protocol with Space or touch. The recorder compares eight selection cues, optional fatigue ratings and a 16-step music phrase before and after calibration. Inspect individual samples, replay or save both takes as WAV, print the report, or save a summary and a separate four-channel JSON recording. Opening the raw file replays all five segments through the detector. The recorder stops on disconnection. In free play, the studio shows the source, measured sample rate, two seconds of channel traces and interruption count. A stream fault cancels an active board trial and clears calibration. After reconnecting, verify the source and recalibrate before using the switch again.
 
 ### Run from a source checkout on Mac
 
@@ -121,6 +125,8 @@ Camera, board input and local file selection require a secure browser context su
 ## Browser tests and deployment
 
 After `npm run build`, run `python3 tests/check-mac-kit.py` to verify the archive contents, launcher permissions and checksum. Serve the production build with `npm run preview`. In a second terminal run `npm run test:mac-kit` to verify entry points, commands, the PDF and the downloaded ZIP against the build. Use `TEST_URL` if your URL differs from `http://127.0.0.1:4173/`. Stop the preview before running the kit. From an extracted kit, run `bash Start.command practice --no-browser`, then run `LOCAL_KIT=1 npm run test:mac-kit` in the checkout to verify the packaged UI and synthetic bridge.
+
+Run `npm run test:kit-experience` for the switch, simulated calibration, editor, WAV and offline diagnostic checks alone. Use `npm run test:signal-check` and `npm run test:stream-guard` to exercise rehearsal, mocked stream faults and recovery. To regenerate the one-page PDF, use `npm run kit:guide` with Playwright Chromium. `CHROMIUM_PATH` can point to an existing Chromium executable.
 
 With the app running, use `npm run test:recorder` for the full mocked bridge and practice flows and `npm run test:camera` for the local face and hand models. See [recorder checks](docs/study/ganglion.md#check-the-implementation) for options.
 

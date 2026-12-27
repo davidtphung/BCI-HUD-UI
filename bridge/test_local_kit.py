@@ -1,5 +1,10 @@
 """No hardware required. Run .venv/bin/python -m unittest discover -s bridge."""
+import os
+import shutil
 import socket
+import subprocess
+import sys
+import tempfile
 import unittest
 from contextlib import redirect_stdout
 from io import StringIO
@@ -8,6 +13,7 @@ from unittest.mock import patch
 
 import local_kit as kit
 import stream
+import doctor
 
 
 class MacKitTests(unittest.TestCase):
@@ -25,16 +31,15 @@ class MacKitTests(unittest.TestCase):
                 self.assertIsNone(options.port)
                 self.assertFalse(options.native)
 
-    def test_return_defaults_to_software_check_and_no_hardware(self):
+    def test_return_declines_reading_a_board(self):
         with patch("builtins.input", return_value=""):
-            self.assertEqual(kit.choose_mode(), "check")
             with self.assertRaises(SystemExit):
                 kit.board_options("native")
 
     def test_usb_port_picker_ignores_bluetooth_and_mac_debug_ports(self):
         ports = [Path("/dev/cu." + name) for name in
                  ["Bluetooth-Incoming-Port", "debug-console", "wlan-debug", "usbmodemABC"]]
-        with patch.object(Path, "glob", return_value=ports):
+        with patch.object(Path, "iterdir", return_value=ports):
             with patch("builtins.input", side_effect=["1", "y"]):
                 options = kit.board_options("usb")
             self.assertEqual(options.port, "/dev/cu.usbmodemABC")
@@ -56,7 +61,7 @@ class MacKitTests(unittest.TestCase):
         row = dict(board="Ganglion", board_id=1, hz=200, t_ms=15,
                    ch=[1, 2, 3, 4], packet=8, brainflow_ms=23.8)
         self.assertEqual(kit.check_row(row, 1, 10), 15)
-        for change in [dict(board="Synthetic"), dict(board_id=46), dict(hz=250),
+        for change in [dict(board="Synthetic"), dict(board_id=46), dict(board_id=True), dict(hz=250),
                        dict(t_ms=10), dict(t_ms=25), dict(ch=[1, 2, 3]),
                        dict(ch=[1, 2, 3, float("nan")]), dict(packet=None),
                        dict(brainflow_ms=float("inf"))]:
@@ -74,6 +79,130 @@ class MacKitTests(unittest.TestCase):
                     with self.assertRaisesRegex(kit.SetupError, str(port)):
                         asyncio.run(kit.session("check", False))
                     start.assert_not_called()
+
+    def test_start_failure_releases_board_and_preserves_reason(self):
+        import asyncio
+        with patch.object(stream, 'BoardShim') as shim:
+            board = shim.return_value
+            board.get_exg_channels.return_value = [1, 2, 3, 4]
+            board.start_stream.side_effect = RuntimeError("Cannot start")
+            with self.assertRaisesRegex(RuntimeError, "Cannot start"):
+                asyncio.run(stream.run(kit.board_options('check')))
+            board.stop_stream.assert_not_called()
+            board.release_session.assert_called_once()
+
+
+class LauncherTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory(prefix='Extracted kit with spaces ')
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name).resolve()
+        for name in ('Start.command', 'bridge/mac.sh', 'bridge/doctor.py', 'bridge/requirements.txt'):
+            dest = self.root / name
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(doctor.ROOT / name, dest)
+        for name in ('bridge/local_kit.py', 'bridge/stream.py'):
+            (self.root / name).write_text('raise AssertionError("Opened device software")\n')
+        for path in ('index.html', 'recorder/index.html', 'kit/index.html'):
+            page = self.root / 'dist' / path
+            page.parent.mkdir(parents=True, exist_ok=True)
+            base = '../' if '/' in path else './'
+            page.write_text(f'<script src="{base}assets/app.js"></script>')
+        (self.root / 'dist/assets').mkdir()
+        (self.root / 'dist/assets/app.js').write_text('/* app */')
+        (self.root / 'dist/bci_dsp.wasm').write_bytes(b'wasm')
+        (self.root / 'dist/kit/Ganglion-Mac-Quick-Start.pdf').write_bytes(b'%PDF')
+        # Force tests to use the same supported Python running this suite.
+        (self.root / 'python3.12').symlink_to(sys.executable)
+        self.path = str(self.root) + os.pathsep + os.environ['PATH']
+
+    def launch(self, *args, answer=''):
+        return subprocess.run(['/bin/bash', 'Start.command', *args], cwd=self.root,
+                              env=dict(os.environ, PATH=self.path), text=True, input=answer,
+                              capture_output=True, timeout=8)
+
+    def test_menu_selection_precedes_bootstrap(self):
+        # The stub makes an accidental installation or hardware session impossible.
+        (self.root / 'bridge/mac.sh').write_text('echo "Selected $*"\n')
+        for reply, mode in [('', 'check'), ('1', 'check'), ('2', 'practice'),
+                            ('3', 'usb'), ('4', 'native'), ('5', 'doctor')]:
+            result = self.launch('--no-browser', answer=reply + '\n')
+            self.assertEqual(result.returncode, 0)
+            self.assertIn('Selected kit ' + mode + ' --no-browser', result.stdout)
+        self.assertNotIn('Selected kit', self.launch(answer='Q\n').stdout)
+        self.assertEqual(self.launch(answer='').returncode, 1)
+        self.assertEqual(self.launch('usb', 'native').returncode, 2)
+        self.assertEqual(self.launch('chekc').returncode, 2)
+        self.assertNotIn('Selected kit', self.launch('--help').stdout)
+
+    def test_fresh_diagnostics_without_installation_or_paths(self):
+        before = sorted(self.root.rglob('*'))
+        for result in [self.launch('doctor'), self.launch(answer='5\n')]:
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertNotIn(str(self.root), result.stdout)
+            self.assertNotIn('/dev/', result.stdout)
+            self.assertEqual(result.stderr, '')
+            self.assertRegex(result.stdout.splitlines()[-1],
+                             r'^Ganglion kit \| files=ok \| python=3\.1[12] \| packages=install '
+                             r'\| 4173=free \| 8765=free \| serial=\d+$')
+        self.assertEqual(sorted(self.root.rglob('*')), before)
+
+    def test_missing_python_still_gives_directions(self):
+        tools = self.root / 'tools'
+        tools.mkdir()
+        (tools / 'dirname').symlink_to(shutil.which('dirname'))
+        # Direct invocation avoids Start.command adding standard Homebrew directories.
+        result = subprocess.run(['/bin/bash', 'bridge/mac.sh', 'kit', 'doctor'], cwd=self.root,
+                                env={'PATH': str(tools)}, text=True, capture_output=True, timeout=8)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('brew install python@3.12', result.stdout)
+        self.assertIn('python=missing | packages=unknown', result.stdout)
+        self.assertFalse((self.root / '.venv').exists())
+
+    def test_partial_kit_and_broken_environment(self):
+        # A missing JS chunk should be detected even when all HTML is present.
+        (self.root / 'dist/assets/app.js').write_bytes(b'')
+        (self.root / '.venv').mkdir()
+        result = self.launch('doctor')
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('files=incomplete | python=broken | packages=unknown', result.stdout)
+        self.assertIn('fresh kit', result.stdout)
+        self.assertEqual(list((self.root / '.venv').iterdir()), [])
+
+    def test_stale_or_missing_packages_are_detected_without_loading_them(self):
+        env = self.root / '.venv'
+        env.mkdir()
+        self.assertEqual(doctor.package_status(self.root), 'repair')
+        pins = (self.root / 'bridge/requirements.txt').read_text()
+        (env / 'studio-requirements.txt').write_text(pins)
+        site = env / 'lib' / ('python%d.%d' % sys.version_info[:2]) / 'site-packages'
+        for line in pins.splitlines():
+            package, version = line.split('==')
+            metadata = site / f'{package}-{version}.dist-info' / 'METADATA'
+            metadata.parent.mkdir(parents=True)
+            metadata.write_text(f'Version: {version}\n')
+            (site / package).mkdir()
+            (site / package / '__init__.py').write_text('raise AssertionError("Imported package")')
+        self.assertEqual(doctor.package_status(self.root), 'ready')
+        (site / 'brainflow/__init__.py').rename(site / 'brainflow/absent.py')
+        self.assertEqual(doctor.package_status(self.root), 'repair')
+
+    def test_busy_local_port_and_serial_count_never_contact_devices(self):
+        with socket.socket() as existing:
+            existing.bind((kit.HOST, 0))
+            existing.listen(1)
+            self.assertEqual(doctor.port_status(existing.getsockname()[1]), 'busy')
+        ports = [Path('/dev/cu.usbmodemPRIVATE123'), Path('/dev/cu.Bluetooth-Incoming-Port'),
+                 Path('/dev/tty.usbmodemALSO_PRIVATE'), Path('/dev/cu.debug-console')]
+        report = StringIO()
+        with (patch.object(Path, 'iterdir', return_value=ports),
+              patch.object(socket.socket, 'connect', side_effect=AssertionError),
+              patch.object(socket.socket, 'listen', side_effect=AssertionError),
+              redirect_stdout(report)):
+            doctor.diagnose('ok', '3.12', self.root)
+        self.assertIn('serial=1', report.getvalue())
+        self.assertNotIn('PRIVATE', report.getvalue())
+        self.assertNotIn(str(self.root), report.getvalue())
 
 
 if __name__ == "__main__":

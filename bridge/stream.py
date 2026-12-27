@@ -3,17 +3,22 @@ import argparse
 import asyncio
 import json
 import math
-from pathlib import Path
 
 from brainflow.board_shim import BoardShim, BoardIds, BrainFlowInputParams
 from websockets.asyncio.server import serve
 from websockets.exceptions import ConnectionClosed
 
+if __package__:
+    from .doctor import serial_candidates
+else:
+    from doctor import serial_candidates
+
 
 def choose_usb():
-    ports = sorted(p for p in Path('/dev').glob('cu.*')
-                   if 'bluetooth' not in p.name.lower()
-                   and p.name not in ('cu.debug-console', 'cu.wlan-debug'))
+    try:
+        ports = serial_candidates()
+    except OSError:
+        raise SystemExit("Cannot list USB ports. Verify the receiver in OpenBCI GUI and retry.") from None
     if not ports:
         raise SystemExit("No /dev/cu.* serial device found. Check the BLED112 and USB adapter, or try native BLE.")
     print("Choose the Ganglion serial device you identified when plugging in the dongle.")
@@ -59,8 +64,10 @@ async def run(options, *, local_ready=None):
         origins = ["http://127.0.0.1:4173"]
     print("Allowed browser origins:", ", ".join(origins), flush=True)
     board.prepare_session()
+    started = False
     try:
         board.start_stream()
+        started = True
         async with serve(accept, "127.0.0.1", 8765, origins=origins, max_size=1024, compression=None):
             print(f"Listening on 127.0.0.1:8765 | {board_id=} | {rate} Hz → 200 Hz", flush=True)
             if local_ready is not None:
@@ -104,7 +111,9 @@ async def run(options, *, local_ready=None):
                             await peer.close()
     finally:
         try:
-            board.stop_stream()
+            # Stopping an unstarted BrainFlow stream can mask the original error.
+            if started:
+                board.stop_stream()
         finally:
             board.release_session()
 

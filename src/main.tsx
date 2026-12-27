@@ -39,6 +39,7 @@ import { Scoreboard } from './ui/Scoreboard'
 import { stats } from './engine/scoring'
 import type { ZeroHapticReticle } from './shaders/ZeroHapticReticle'
 import { FrameMeter } from './engine/FrameMeter'
+import { readPhrase } from './engine/phrase'
 import { IdentityBar, Engineering, Portfolio } from './ui/Portfolio'
 import { DemoButton, DemoStrip, DemoOutcome } from './ui/GuidedDemo'
 import { TestButton, TestStrip, ParkButton, TestSummary, TestCoach } from './ui/ComparisonView'
@@ -55,7 +56,7 @@ const modes = [
 function App() {
   const [r] = useState(() => {
     const rt = new Runtime()
-    if (location.hash === '#music') rt.setMode('Daily Life')
+    if (location.hash === '#music' || readPhrase(location.hash)) rt.setMode('Daily Life')
     if (location.hash === '#atlas') rt.setMode('HUD Atlas')
     if (location.hash === '#webgrid') rt.setMode('WebGrid')
     return rt
@@ -74,7 +75,12 @@ function App() {
   const chart = useRef<HTMLCanvasElement>(null),
     wave = useRef<HTMLCanvasElement>(null)
   const sourceMenu = useRef<HTMLDetailsElement>(null)
+  const scopeToggle = useRef<HTMLButtonElement>(null)
   const { mode, opts: s, demo, comparison, parked } = r
+  useEffect(() => {
+    // Only reveal the chart on explicit open. Never scroll an ongoing trial.
+    if (osc && !r.trial) wave.current?.parentElement?.scrollIntoView({ block: 'nearest' })
+  }, [osc, r])
   function startTest() {
     showScope(false)
     r.stopComparison()
@@ -296,6 +302,27 @@ function App() {
             ? 'Cycling highlights · reduced motion in settings'
             : ''
   const physicsMode = lab || (atlas && r.era.id === 5)
+  const traces = osc && !demo && !comparison && (
+    <section id="live-scope" className="scope" aria-label="Filtered signal traces">
+      <div className="row">
+        <span>1–45 Hz · 2 s</span>
+        <span>
+          {r.frame.source} · {s.frequency} Hz notch
+        </span>
+        <button
+          type="button"
+          aria-label="Close traces"
+          onClick={() => {
+            showScope(false)
+            scopeToggle.current?.focus()
+          }}
+        >
+          <ChevronDown />
+        </button>
+      </div>
+      <canvas ref={wave} aria-label="Two seconds of filtered activity on channels 1 through 4" />
+    </section>
+  )
   return (
     <div className={s.high ? 'root contrast' : 'root'}>
       <header>
@@ -438,6 +465,8 @@ function App() {
                 <button
                   disabled={parked}
                   aria-expanded={osc}
+                  ref={scopeToggle}
+                  aria-controls={osc ? 'live-scope' : undefined}
                   className="scopeBtn"
                   aria-label="Four-channel oscilloscope"
                   onClick={() => showScope(!osc)}
@@ -445,17 +474,6 @@ function App() {
                   <AudioLines />
                   <ChevronDown />
                 </button>
-              </div>
-            )}
-            {osc && !demo && !comparison && (
-              <div className="scope">
-                <div className="row">
-                  <span>Filtered channels · 1–45 Hz</span>
-                  <span>
-                    {r.frame.source} · {s.frequency} Hz notch
-                  </span>
-                </div>
-                <canvas ref={wave} />
               </div>
             )}
             <div className="field" hidden={daily}>
@@ -575,7 +593,9 @@ function App() {
                 </div>
               )}
             </div>
+            {full && traces}
           </div>
+          {!full && traces}
           {comparison ? (
             <TestCoach test={comparison} />
           ) : (

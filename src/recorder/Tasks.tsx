@@ -237,6 +237,33 @@ function Calibrate({ segment: s }: { segment: Segment }) {
   )
 }
 
+export function PracticeSwitch({ c }: { c: Controller }) {
+  return (
+    <button
+      className="rec-primary rec-pulse"
+      aria-pressed={c.held}
+      onPointerDown={(e) => {
+        if (e.button !== 0) return
+        e.currentTarget.setPointerCapture(e.pointerId)
+        c.press(true)
+      }}
+      onLostPointerCapture={() => c.press(false)}
+      onPointerUp={() => c.press(false)}
+      onPointerCancel={() => c.press(false)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') c.press(true)
+      }}
+      onKeyUp={(e) => {
+        if (e.key === 'Enter') c.press(false)
+      }}
+      onBlur={() => c.press(false)}
+      onContextMenu={(e) => e.preventDefault()}
+    >
+      Practice switch · Space
+    </button>
+  )
+}
+
 export function TaskView({ c }: { c: Controller }) {
   const session = c.session!,
     s = session.active!
@@ -252,7 +279,6 @@ export function TaskView({ c }: { c: Controller }) {
         : 'Switch calibration'
   const setup = s.elapsed < 0
   const practice = session.source === 'Practice'
-  const action = (held: boolean) => c.press(held)
   return (
     <div className="rec-task">
       <div className="rec-task-header">
@@ -303,27 +329,7 @@ export function TaskView({ c }: { c: Controller }) {
         </div>
       </div>
       {practice ? (
-        <button
-          className="rec-primary rec-pulse"
-          aria-pressed={c.held}
-          onPointerDown={(e) => {
-            if (e.button !== 0) return
-            e.currentTarget.setPointerCapture(e.pointerId)
-            action(true)
-          }}
-          onLostPointerCapture={() => action(false)}
-          onPointerUp={() => action(false)}
-          onPointerCancel={() => action(false)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') action(true)
-          }}
-          onKeyUp={(e) => {
-            if (e.key === 'Enter') action(false)
-          }}
-          onContextMenu={(e) => e.preventDefault()}
-        >
-          Practice switch · Space
-        </button>
+        <PracticeSwitch c={c} />
       ) : (
         <p className="rec-board-hint">
           Only the selected muscle channel can trigger a click. Keep this tab visible.

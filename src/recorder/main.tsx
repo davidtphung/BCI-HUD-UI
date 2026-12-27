@@ -34,6 +34,14 @@ function Recorder() {
     view(undefined)
   }
   useLayoutEffect(() => {
+    if (location.hash === '#signal-check') {
+      const panel = document.getElementById('signal-check')
+      if (panel) {
+        panel.focus({ preventScroll: true })
+        panel.scrollIntoView({ block: 'center' })
+        return
+      }
+    }
     window.scrollTo(0, 0)
     const title = document.querySelector('main h1')
     if (title instanceof HTMLElement) {
@@ -45,19 +53,26 @@ function Recorder() {
     const keyboard = (e: KeyboardEvent) => {
       if (
         e.code !== 'Space' ||
-        !c.session?.active ||
+        !(c.session?.active || c.check) ||
         c.mode !== 'Practice' ||
         e.altKey ||
         e.metaKey ||
         e.ctrlKey
       )
         return
-      if (e.target instanceof HTMLButtonElement && !e.target.classList.contains('rec-pulse')) return
+      if (
+        e.target instanceof HTMLElement &&
+        e.target.closest('button, input, summary, a, select') &&
+        !e.target.closest('.rec-pulse')
+      ) {
+        if (e.type === 'keyup' && c.held) c.press(false)
+        return
+      }
       e.preventDefault()
       if (!e.repeat) c.press(e.type === 'keydown')
     }
     const release = () => {
-      c.held = false
+      if (c.held) c.press(false)
     }
     const visibility = () => {
       if (document.hidden) c.hide()

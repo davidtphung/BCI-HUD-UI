@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Play, Square, Undo2, Trash2, Disc, Music2 } from 'lucide-react'
 import { Player } from './Player'
 import { renderLoop } from '../engine/wave'
+import { readPhrase } from '../engine/phrase'
 import { notes, playNote, enableAudio, tone } from '../engine/audio'
 import type { Frame } from '../adapters/SignalAdapter'
 export const scenes = ['Music maker', 'Desktop', 'Text entry', 'Smart home', 'Quick phrases', 'Joystick']
@@ -15,14 +16,18 @@ export type Access = {
 }
 function Music({ locked }: { locked: boolean }) {
   const [listening, listen] = useState(false)
-  const [steps, setSteps] = useState<number[]>(Array(8).fill(-1)),
+  const [imported] = useState(() => readPhrase(location.hash))
+  const [steps, setSteps] = useState<number[]>(() => imported ?? Array(8).fill(-1)),
     [previous, save] = useState<number[]>()
   const [playing, play] = useState(false),
     [voice, V] = useState(0),
     [bpm, B] = useState(90)
   const [beat, T] = useState(-1),
     [record, R] = useState(false),
-    [cursor, C] = useState(0)
+    [cursor, C] = useState(() => Math.max(0, steps.indexOf(-1)))
+  useEffect(() => {
+    if (imported) history.replaceState(history.state, '', '#music')
+  }, [imported])
   const live = useRef({ steps, voice })
   live.current = { steps, voice }
   useEffect(() => {
@@ -78,7 +83,11 @@ function Music({ locked }: { locked: boolean }) {
         <Player locked={locked} />
       ) : (
         <>
-          <p>Play a pad to hear a note. Turn on Record to fill the eight steps, then play your loop.</p>
+          <p>
+            {imported && steps === imported
+              ? 'Your switch demo notes are ready. Play the loop or save a WAV. Select a step and then a pad to edit it.'
+              : 'Play a pad to hear a note. Turn on Record to fill the eight steps, then play your loop.'}
+          </p>
           <div className="pads">
             {notes.map((n, i) => (
               <button style={{ '--h': 245 - i * 12 } as CSSProperties} key={n} onClick={() => note(i)}>
@@ -391,14 +400,26 @@ export function DailyLife({
           el
         ).querySelectorAll<HTMLButtonElement>('button:not(:disabled)'),
       )
+    const stale = (f: Frame) =>
+      (f.source === 'Webcam' && f.packet_dropped) ||
+      (f.source === 'Ganglion' &&
+        ((f.packet_dropped && f.latencyMs >= 75) || performance.now() - f.t_ms >= 75))
     const focus = (b?: HTMLElement) => {
       if (b === hover) return
       hover?.classList.remove('scan')
       hover = b
       clearTimeout(timer)
       b?.classList.add('scan')
-      if (b && !pinch && access.dwell && !access.scan)
-        timer = window.setTimeout(() => b.click(), access.speed)
+      if (b && !pinch && access.dwell && !access.scan) {
+        // Recheck at activation. The bridge can disconnect or go quiet
+        // between the last aim update and this timer.
+        const source = frame().source
+        timer = window.setTimeout(() => {
+          const f = frame()
+          if (!document.hidden && !access.locked && f.source === source && !stale(f) && el.contains(b))
+            b.click()
+        }, access.speed)
+      }
     }
     const scan = window.setInterval(() => {
       if (access.scan && !access.locked) {
@@ -408,8 +429,15 @@ export function DailyLife({
     }, access.speed)
     const aim = window.setInterval(() => {
       const f = frame()
-      if (access.scan || access.locked || f.source === 'Simulator') return
-      if (f.source === 'Webcam' && f.packet_dropped) {
+      if (
+        access.scan ||
+        access.locked ||
+        f.source === 'Simulator' ||
+        f.source === 'Synthetic' ||
+        f.source === 'Unknown'
+      )
+        return
+      if (stale(f)) {
         focus()
         return
       }

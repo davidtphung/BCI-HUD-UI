@@ -24,7 +24,10 @@ with warnings.catch_warnings():
 from websockets.asyncio.client import connect
 from websockets.exceptions import WebSocketException
 
-from stream import run, choose_usb
+if __package__:
+    from .stream import run, choose_usb
+else:
+    from stream import run, choose_usb
 
 HOST = "127.0.0.1"
 PORT = 4173
@@ -75,20 +78,6 @@ class Studio(SimpleHTTPRequestHandler):
         return super().send_head()
 
 
-def choose_mode():
-    print("1  Software check     Synthetic only, then stop")
-    print("2  Rehearse           Open the local studio with a test signal")
-    print("3  Ganglion USB       BLED112 dongle on this Mac")
-    print("4  Ganglion native    Built-in Bluetooth on a compatible Mac")
-    print("Q  Quit")
-    while True:
-        choice = input("Choose 1, 2, 3 or 4 [1] ").strip().lower() or "1"
-        if choice == "q":
-            raise SystemExit(0)
-        if choice in ("1", "2", "3", "4"):
-            return MODES[int(choice)-1]
-
-
 def board_options(mode):
     synthetic = mode in ("practice", "check")
     port = None
@@ -116,7 +105,8 @@ def check_board_profiles():
 def check_row(row, expected_id, previous):
     expected_name = "Synthetic" if expected_id == -1 else "Ganglion"
     if (not isinstance(row, dict) or row.get("board") != expected_name
-            or row.get("board_id") != expected_id or row.get("hz") != 200):
+            or type(row.get("board_id")) is not int or row["board_id"] != expected_id
+            or row.get("hz") != 200):
         raise SetupError("The stream source does not match the selected mode. Stop other bridges.")
     channels = row.get("ch")
     if (not isinstance(channels, list) or len(channels) != 4
@@ -224,13 +214,13 @@ async def session(mode, auto_open):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", nargs="?", choices=MODES)
+    parser.add_argument("mode", nargs="?", choices=MODES, default="check")
     parser.add_argument("--no-browser", action="store_true", help="Print the local URL without opening it")
     args = parser.parse_args()
     BoardShim.disable_board_logger()
     logging.getLogger("websockets.server").setLevel(logging.CRITICAL)
     try:
-        asyncio.run(session(args.mode or choose_mode(), not args.no_browser))
+        asyncio.run(session(args.mode, not args.no_browser))
     except KeyboardInterrupt:
         print("\nStopped. The local studio and bridge have closed.")
     except EOFError:

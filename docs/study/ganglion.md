@@ -10,8 +10,14 @@ This is a voluntary, nonclinical self-test. The switch measures muscle activity 
 
 1. Read the [OpenBCI Ganglion setup instructions](https://docs.openbci.com/GettingStarted/Boards/GanglionGS/) and [BrainFlow board notes](https://brainflow.readthedocs.io/en/stable/SupportedBoards.html). Follow the manufacturer’s guidance for your exact revision, leads, electrodes, reference and bias. Use battery power. Disconnect electrodes before charging. Stop for discomfort, uncertain wiring or an unstable signal.
 2. Check the four traces in OpenBCI GUI. Identify the channel that responds to a comfortable, voluntary muscle contraction. Quit the GUI so it releases the board.
-3. Use a current checkout of the `claw` branch. The recorder checks metadata that older bridges omit. Use Python 3.11 or 3.12. The Mac launcher installs the required packages in `.venv`. With a supported serial dongle, compare `ls /dev/cu.*` before and after plugging it in and select the new port. For a compatible native BLE setup, grant Terminal Bluetooth access when prompted.
-4. Choose **one** browser origin and transport from the table. Keep the terminal running. For local development, first run `npm ci && npm run dev` with Node 22.12+ in a separate terminal in the project directory.
+3. Follow the [Mac connection kit guide](https://linked.davidtphung.com/kit/). Keep the launcher running and use the local recorder it opens. If you already have a source checkout, you can use the commands below instead.
+4. Select **Connect Ganglion**. Check the raw traces and measured rate. Select the muscle channel and your local power frequency. Ask the player whether to play notes during recording. The source, channel and filter stay the same across both rounds.
+
+### From a source checkout
+
+Use a current checkout of the `claw` branch. The recorder checks metadata that older bridges omit. Use Python 3.11 or 3.12. The Mac launcher installs the required packages in `.venv`. With a supported serial dongle, compare `ls /dev/cu.*` before and after plugging it in and select the new port. For a compatible native BLE setup, grant Terminal Bluetooth access when prompted.
+
+Choose **one** browser origin and transport from the table. Keep the terminal running. For local development, first run `npm ci && npm run dev` with Node 22.12+ in a separate terminal in the project directory.
 
 | Browser | Serial BLE dongle | Compatible native BLE |
 | --- | --- | --- |
@@ -20,13 +26,23 @@ This is a voluntary, nonclinical self-test. The switch measures muscle activity 
 
 The bridge binds to loopback. The hosted option replaces the Vite origin list with the exact HTTPS site. Any tab on the allowed origin or a local process with access to the port may be able to read the stream. Only grant local network access on a trusted computer. If you see a certificate warning or your browser blocks the connection, use the local row. Stop the bridge with Control+C when finished.
 
-Select **Connect Ganglion**. Check the raw traces and the measured rate. Select the muscle channel and your local power frequency. Ask the player whether to play notes during recording. The source, channel and filter stay the same across both rounds. Agree to local recording and select **Start session**.
-
 **To rehearse without the board**, choose **Practice** and use Space or the on-screen switch. Practice runs use generated waveforms. **Preview simulated results** runs a fixed example with one extra rest click after calibration. The separate BrainFlow synthetic board can test the [studio connection](https://linked.davidtphung.com/#openbci) and is rejected by the recorder.
+
+## Optional six-second signal check
+
+For a quick rehearsal, open the [signal check](https://linked.davidtphung.com/recorder/#signal-check) and choose **Try with Practice**. This generates a simulated signal locally. With a connected board, ask permission first, then choose **Start signal check** in the recorder beside your live traces. Only the selected channel drives the check.
+
+1. **Rest** for two seconds with the switch up.
+2. **Hold** for two seconds. In Practice, hold Space or press and hold the on-screen switch. With the board, make one gentle contraction. Stop if uncomfortable.
+3. **Release** for two seconds. Let go and relax.
+
+Each value is the median of fifteen filtered 100 ms RMS windows in µV. The first half second of each phase allows time to respond. A clear increase requires a hold above 1.5 times rest plus 1 µV. Release should fall below the midpoint of rest and hold. If the levels stay close together or remain elevated, rest, verify the selected channel and retry without straining. This quick comparison cannot distinguish a voluntary gesture from noise.
+
+**Stop check** discards an attempt. Changing the source, channel or power frequency, hiding the tab, losing signal or starting a session clears the check. These readings stay out of recordings and exports. They never change the fixed 40 µV starting threshold or replace the longer calibration. You can skip the check or continue after a weak result.
 
 ## Run both takes
 
-The five timed segments total 71.2 seconds, including two seconds of unscored lead-in each. Keep this tab visible. Rest as long as needed between segments. Stop and clear at any point.
+Agree to local recording and select **Start session** or **Start practice**. The five timed segments total 71.2 seconds, including two seconds of unscored lead-in each. Keep this tab visible. Rest as long as needed between segments. Stop and clear at any point.
 
 | Segment | Instructions | Scored time |
 | --- | --- | --- |
@@ -65,4 +81,4 @@ Protect exported files as sensitive data. Keep them out of version control. Prin
 
 ## Check the implementation
 
-Run `npm test` for the detector, gesture and file checks. With Vite running and Playwright Chromium installed, run `npm run test:recorder` for both a mocked WebSocket and a mobile-sized keyboard rehearsal. The test exercises the real browser UI and signal processing with generated samples only. Run `npm run test:camera` for local MediaPipe model loading, switching and camera shutdown. Set `CAMERA_Y4M` to an absolute path to a compatible local YUV4MPEG2 hand clip for an additional landmark check. These tests do not validate physical-device performance.
+Run `npm test` for the detector, gesture and file checks. With Vite running and Playwright Chromium installed, run `npx tsx tests/signal-check-browser.ts` for the optional rehearsal and `npm run test:recorder` for both a mocked WebSocket and a mobile-sized keyboard rehearsal. The tests exercise the real browser UI and signal processing with generated samples only. Run `npm run test:camera` for local MediaPipe model loading, switching and camera shutdown. Set `CAMERA_Y4M` to an absolute path to a compatible local YUV4MPEG2 hand clip for an additional landmark check. These tests do not validate physical-device performance.

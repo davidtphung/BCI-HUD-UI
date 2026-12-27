@@ -72,6 +72,7 @@ export async function loadKernel() {
     return new Fallback()
   }
 }
+export const switchRefractoryMs = 350
 export class Detector {
   threshold = 40
   status = 'Uncalibrated'
@@ -114,7 +115,7 @@ export class Detector {
     }
     if (this.status !== 'Calibrated') return false
     const active = emg > this.threshold || Math.abs(eog) > 100
-    const fire = active && !this.held && t - this.last >= 350
+    const fire = active && !this.held && t - this.last >= switchRefractoryMs
     if (fire) {
       this.last = t
       this.pulses++

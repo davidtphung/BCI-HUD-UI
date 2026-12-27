@@ -31,6 +31,7 @@ function Command({ text }: { text: string }) {
 export function MacSetup({ recorder = false }: { recorder?: boolean }) {
   const [mode, set] = useState(recorder ? 'usb' : 'synthetic')
   const hosted = location.origin === 'https://linked.davidtphung.com'
+  const diagnostics = <a href={(recorder ? '../' : './') + 'kit/#diagnostics'}>Setup diagnostics</a>
   if (packagedKit)
     return (
       <div className="kit-guide">
@@ -41,7 +42,8 @@ export function MacSetup({ recorder = false }: { recorder?: boolean }) {
         </p>
         <p>
           To switch modes, press Control+C in Terminal and run <code>bash Start.command</code> again.
-          Choose 2 to rehearse, 3 for a BLED112 or 4 for compatible built-in Bluetooth.
+          Choose 2 to rehearse, 3 for a BLED112 or 4 for compatible built-in Bluetooth. Choose 5 for{' '}
+          {diagnostics}.
         </p>
         <p>
           Use Practice in the recorder for a rehearsal. Press Control+C when finished to release the
@@ -53,7 +55,7 @@ export function MacSetup({ recorder = false }: { recorder?: boolean }) {
     <div className="kit-guide">
       <p>
         The Mac kit opens its own local studio. The commands below are for a Git checkout if you want to
-        connect this page directly.
+        connect this page directly. For help with the downloaded kit, open {diagnostics}.
       </p>
       <p>
         Use Python 3.11 or 3.12 on the Mac connected to your kit. In Terminal, start in the project

@@ -1,22 +1,13 @@
-import { channelsValid } from '../adapters/SignalAdapter'
+import { channelsValid, follows } from '../adapters/GanglionStream'
 import type { Sample } from './protocol'
+
+export { follows }
 
 // Unlike the interactive simulator adapter, a recorder must never fill in
 // missing frames or reconnect and splice a second stream into a measurement.
 const signalError = 'Invalid bridge data. Use the supplied four-channel Ganglion bridge.'
 const gapError = 'The bridge stream was interrupted. Check the signal and start a fresh session.'
-// BrainFlow may unpack two samples from one BLE packet. Firmware 2 uses
-// 0 as an uncompressed reference, then 1–100 or 101–200. Firmware 3
-// cycles 0–99 or 100–199. Support either compression mode at rollover.
-export function follows(previous: number, next: number) {
-  if (next === previous + 1) return true
-  if (previous === 0) return next === 101
-  if (previous === 99) return next === 0
-  if (previous === 100) return next === 0 || next === 1
-  if (previous === 199) return next === 100
-  if (previous === 200) return next === 0 || next === 101
-  return false
-}
+
 export class VerifiedStream {
   private first?: number
   private connectedAt = 0

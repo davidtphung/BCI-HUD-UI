@@ -223,16 +223,38 @@ export function scope(canvas: HTMLCanvasElement, r: Runtime) {
   const size = fit(canvas)
   if (!size) return
   const { g, w, h } = size
-  const rows = r.history.slice(-260)
+  // Board samples come from the full validated stream. Gaps stay blank.
+  const board = ['Ganglion', 'Synthetic', 'Unknown'].includes(r.frame.source)
+  const now = r.frame.t_ms
+  const rows = (board ? r.monitor : r.history).filter((row) => now - row.t < 2000)
+  const scale = Math.min(18, h / 8 - 3)
+  g.strokeStyle = '#ffffff12'
+  g.beginPath()
+  for (let i = 0; i <= 4; i++) {
+    const x = 48 + (i * (w - 54)) / 4
+    g.moveTo(x, 0)
+    g.lineTo(x, h)
+  }
+  g.stroke()
   for (let i = 0; i < 4; i++) {
     const y = ((i + 0.5) * h) / 4
+    g.strokeStyle = '#ffffff14'
+    g.beginPath()
+    g.moveTo(48, y)
+    g.lineTo(w - 6, y)
+    g.stroke()
     g.strokeStyle = ['#a78aff', '#60ebcb', '#efaf69', '#82baff'][i]
     g.lineWidth = 1.3
     g.beginPath()
     g.fillStyle = g.strokeStyle
     g.font = '11px monospace'
     g.fillText('CH ' + (i + 1), 8, y + 3)
-    rows.forEach(({ ch }, j) => g.lineTo(52 + (j * (w - 55)) / 260, y - clamp(ch[i] * 0.7, -18, 18)))
+    rows.forEach(({ ch, t }, j) => {
+      const x = w - 6 - ((now - t) * (w - 54)) / 2000
+      const py = y - clamp(ch[i] * 0.7, -scale, scale)
+      if (!j || t - rows[j - 1].t >= 75) g.moveTo(x, py)
+      else g.lineTo(x, py)
+    })
     g.stroke()
   }
 }

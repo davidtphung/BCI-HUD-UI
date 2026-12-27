@@ -4,16 +4,16 @@ Use the **four-channel OpenBCI Ganglion** from your EXG Experiment Bundle. This 
 
 ## Launch
 
-1. Install Python 3.11 or 3.12 if needed. With Homebrew you can run `brew install python@3.12`. Reopen Terminal afterwards.
+1. For a session, install Python 3.11 or 3.12 if needed. With Homebrew you can run `brew install python@3.12`. Reopen Terminal afterwards. The menu and basic diagnostic instructions also work without Python.
 2. **Mac ZIP** — extract the whole folder in Downloads. It includes a built studio, so you can skip Node and Git. **Source checkout** — from a checkout that includes `Start.command`, use Node 22.12+ and run `npm ci && npm run build` once. Run the launcher from the project root.
 3. In Terminal, change to the folder containing `Start.command`. If you unpacked the ZIP in Downloads, these are the two commands.
 
 ```sh
-cd "$HOME/Downloads/Telepathy-Ganglion-Mac"
+cd "$HOME/Downloads/Telepathy-Ganglion-Mac" &&
 bash Start.command
 ```
 
-If the path differs, type `cd ` with a trailing space, drag the extracted folder into Terminal, then press Return. The first run downloads packages from PyPI into an isolated .venv in that folder. Keep the extracted files together. Launch only a copy you trust. No administrator access or firmware update is required.
+If the path differs, type `cd ` with a trailing space, drag the extracted folder into Terminal, then press Return. The first run of modes 1–4 downloads packages from PyPI into an isolated .venv in that folder. Keep the extracted files together. Launch only a copy you trust. No administrator access or firmware update is required.
 
 | Choose | What happens |
 | --- | --- |
@@ -21,8 +21,20 @@ If the path differs, type `cd ` with a trailing space, drag the extracted folder
 | **2 · Rehearse** | Starts a synthetic bridge. In the studio choose **Connect bridge** to see four traces. In the recorder use **Practice** with Space or touch. It rejects the synthetic bridge for a hardware session. |
 | **3 · Ganglion USB** | For the Ganglion BLED112 receiver. Select the matching serial port, then confirm before opening a board. |
 | **4 · Ganglion native** | Uses built-in Bluetooth on a compatible Mac. Only grant Bluetooth permission to a trusted terminal. The BLED112 path is OpenBCI’s documented starting point. |
+| **5 · Setup diagnostics** | Checks the local setup offline. It opens no board, sends no data and installs nothing. See below for the meaning of each result. |
 
-To restart, run `bash Start.command` again. Direct modes are `check`, `practice`, `usb` and `native`, for example `bash Start.command usb`. Add `--no-browser` to leave browser navigation to you. No hardware session starts without a confirmation.
+To restart, run `bash Start.command` again. Direct modes are `check`, `practice`, `usb`, `native` and `doctor`, for example `bash Start.command usb`. Add `--no-browser` to leave browser navigation to you. Press Return at the menu for the software check or Q to quit. No hardware session starts without a confirmation.
+
+## Check setup offline
+
+In the extracted folder, run `bash Start.command doctor` or choose **5** in the menu. It does not start the studio or bridge. You can run it before the first installation and again after any setup change.
+
+- **Files** checks the studio, recorder and guide pages and the scripts and styles they reference. Extract the whole ZIP again if any are missing.
+- **Python and packages** checks for a supported interpreter and local package files. `install` is expected on a fresh copy. Run `bash Start.command check` with internet to install or update packages and exercise BrainFlow. If a damaged environment persists, extract a fresh copy in a writable folder.
+- **Ports** checks whether the studio and bridge could bind locally to 4173 and 8765. A running kit already uses these ports. Stop it with Control+C before starting another copy.
+- **Serial** counts candidate serial ports by name without opening them. A count of zero is normal without a USB receiver. Other USB devices may appear in the count. Confirm your BLED112 in OpenBCI GUI before selecting a port.
+
+An `unknown` result means a check could not run. For step-by-step help, paste only the final line into the [setup guide](https://linked.davidtphung.com/kit/#diagnostics). The browser reads it locally. Look for the line beginning with `Ganglion kit |`. It omits device IDs, usernames, paths and signal values. The report does not measure electrode contact or pair the board. Run the software check before a real take.
 
 ## First real take
 
@@ -30,7 +42,7 @@ To restart, run `bash Start.command` again. Direct modes are `check`, `practice`
 - Follow the [Ganglion section of the EMG guide](https://github.com/OpenBCI/Documentation/blob/master/website/docs/GettingStarted/Biosensing-Setups/02-EMG-Setup.md#obtain-emg-data-with-openbci-ganglion-board). Start with one comfortable forearm action. In that example, CH1 uses the channel 1 pair and a separate D_G reference. In the [combined EXG example](https://github.com/OpenBCI/Documentation/blob/master/website/docs/GettingStarted/Biosensing-Setups/04-ExG-Setup.md#exg-measurement-with-ganglion-boards), EMG uses CH4. Follow one setup, including the switch positions for that setup.
 - For the BLED112, run `ls /dev/cu.*` before and after plugging it in. Note the new device. In [OpenBCI GUI](https://github.com/OpenBCI/OpenBCI_GUI/releases), choose Ganglion (live), the BLED112 transport and your board ID. Confirm your chosen muscle signal changes with a gentle flex and release. Quit the GUI before using BrainFlow.
 - Keep only your intended Ganglion on nearby. BrainFlow can automatically select a discoverable board. Start mode 3 or 4. Four hundred samples are checked in memory. No file is written from those samples. A transport pass does not assess electrode quality. A flat unused channel may be expected. Check the selected channel in the GUI if it is flat.
-- Choose **Connect Ganglion** in [the local recorder](http://127.0.0.1:4173/recorder/). Choose the verified muscle channel and the local mains setting. Leave this tab visible. Complete eight selection cues, compose a short phrase, calibrate with five seconds of rest and five seconds of gentle activation, then repeat both tasks. Rest as needed between tasks. Fatigue ratings are optional.
+- Choose **Connect Ganglion** in [the local recorder](http://127.0.0.1:4173/recorder/). Choose the verified muscle channel and the local mains setting. Leave this tab visible. You can first run the six-second signal check. Rest, activate gently and release for two seconds each. It neither records a take nor changes your threshold. Complete eight selection cues, compose a short phrase, calibrate with five seconds of rest and five seconds of gentle activation, then repeat both tasks. Rest as needed between tasks. Fatigue ratings are optional.
 - Review the two recordings, play the phrases and inspect the signal at both thresholds. If desired, save the raw recording before opening the summary in the case study. Session JSON can contain sensitive four-channel signals. Keep it private. Reloading the page clears the in-memory recording.
 - To play freely, open [the local studio](http://127.0.0.1:4173/#openbci) after ending the recording. Choose **Connect bridge**, confirm **Ganglion · live**, select the same EMG channel and calibrate there. Choose **Scan notes**. The studio and recorder have separate calibrations.
 - Press **Control+C** in Terminal to close the bridge and release the board. Closing the browser tab alone leaves the bridge running.

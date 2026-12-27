@@ -1,3 +1,6 @@
+import { GanglionStream, channelsValid, staleMs, type Board, type BridgeRow } from './GanglionStream'
+export { channelsValid }
+
 export type Channels = [number, number, number, number]
 export type Source = 'Simulator' | 'Webcam' | 'Ganglion' | 'Playback'
 export type Pulse = 'commit' | 'undo' | 'cancel' | null
@@ -10,7 +13,7 @@ export interface Frame {
   trigger_state: Pulse
   packet_dropped: boolean
   ch: Channels
-  source: Source
+  source: Source | Board
   confidence: number
   latencyMs: number
   noiseLevel: number
@@ -21,7 +24,7 @@ export interface InputAdapter {
 }
 export const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x))
 export const defaults = { jitter: 1.5, drift: 0.6, latency: 45, drop: 0, spikes: 0, emi: 2 }
-export const blank = (source: Source, t = 0): Frame => ({
+export const blank = (source: Frame['source'], t = 0): Frame => ({
   t_ms: t,
   x: 0.485,
   y: 0.51,
@@ -113,9 +116,6 @@ export class ConstraintSim implements InputAdapter {
 }
 export { ConstraintSim as MouseNoiseSim }
 
-export const channelsValid = (a: unknown): a is Channels =>
-  Array.isArray(a) && a.length === 4 && a.every((n) => Number.isFinite(n) && Math.abs(n) <= 1e9)
-
 // Files are untrusted. Copy only fields used for playback, never arbitrary
 // metadata that could otherwise end up in a later session export.
 function playbackFrame(value: unknown): Frame {
@@ -174,23 +174,36 @@ export class Playback implements InputAdapter {
   }
 }
 
-type Packet = Partial<Frame> & { board?: string }
 export class GanglionWS implements InputAdapter {
   private ws?: WebSocket
   private retry = 0
+  private timeout = 0
   private stopped = false
-  private buffer: Packet[] = []
+  private paused = false
+  private buffer: { row: BridgeRow; received: number }[] = []
   private latest = blank('Ganglion')
   private lastData = -Infinity
-  board = ''
   private arrivals: number[] = []
   private started = -Infinity
+  private stream = new GanglionStream()
+  interruptions = 0
+  lastIssue = ''
+  get board() {
+    return this.stream.board ?? ''
+  }
+  get boardId() {
+    return this.stream.id
+  }
+  get legacy() {
+    return this.stream.legacy
+  }
   get live() {
-    return performance.now() - this.lastData <= 350
+    return performance.now() - this.lastData <= staleMs
   }
   get incomingHz() {
-    if (!this.live || performance.now() - this.started < 1000) return null
-    return this.arrivals.filter((t) => performance.now() - t < 1000).length
+    const now = performance.now()
+    if (!this.live || now - this.started < 1000) return null
+    return this.arrivals.filter((t) => now - t < 1000).length
   }
   constructor(
     readonly sim: ConstraintSim,
@@ -200,92 +213,115 @@ export class GanglionWS implements InputAdapter {
     this.connect()
   }
   private connect() {
+    if (this.stopped || this.paused) return
     this.status('Waiting for BrainFlow · simulator active')
     let socket: WebSocket
     try {
       socket = this.ws = new WebSocket(this.url)
     } catch {
-      this.schedule()
+      this.schedule('Bridge unavailable')
       return
     }
+    // The peer can connect and never send a sample. Include the initial wait
+    // and use a watchdog independent of the canvas animation loop.
+    this.timeout = window.setTimeout(() => this.schedule('No samples received'), 7500)
     socket.onmessage = ({ data }) => {
-      if (this.stopped || socket !== this.ws || typeof data !== 'string' || data.length > 65536) return
-      let msg
+      if (socket !== this.ws) return
+      const now = performance.now()
+      const first = this.lastData === -Infinity
+      if (!first && now - this.lastData > staleMs) return this.schedule('Signal stalled')
+      let batch
       try {
-        msg = JSON.parse(data)
-      } catch {
-        return
+        batch = this.stream.receive(data, now)
+      } catch (e) {
+        return this.schedule(e instanceof Error ? e.message : 'Invalid bridge data')
       }
-      for (const p of Array.isArray(msg) ? msg : [msg]) {
-        if (!p || !channelsValid(p.ch)) continue
-        const now = performance.now()
-        const identity = p.board === 'Ganglion' || p.board === 'Synthetic' ? p.board : 'Unknown'
-        if (!this.live || this.board !== identity) {
-          this.buffer = []
-          this.arrivals = []
-          this.started = now
-          this.latest = blank('Ganglion')
-          this.board = identity
-          this.status(identity === 'Synthetic' ? 'Synthetic board · live' : identity + ' · live')
-        }
-        this.lastData = now
+      if (this.buffer.length + batch.length > staleMs / 5) return this.schedule('Studio fell behind')
+      window.clearTimeout(this.timeout)
+      this.timeout = window.setTimeout(() => this.schedule('Signal stalled'), staleMs)
+      this.lastData = now
+      for (const row of batch) {
         this.arrivals.push(now)
-        while (this.arrivals.length > 1000 || now - this.arrivals[0] >= 1000) this.arrivals.shift()
-        this.buffer.push(p)
-        if (this.buffer.length > 48) this.buffer.shift()
+        this.buffer.push({ row, received: now })
+      }
+      while (this.arrivals.length && now - this.arrivals[0] >= 1000) this.arrivals.shift()
+      if (first) {
+        this.started = now
+        this.status(this.board === 'Synthetic' ? 'Synthetic board · live' : this.board + ' · live')
       }
     }
-    socket.onclose = () => {
-      if (socket === this.ws) this.schedule()
+    socket.onclose = socket.onerror = () => {
+      if (socket === this.ws) this.schedule('Disconnected')
     }
-    socket.onerror = () => socket.close()
   }
-  private schedule() {
-    if (this.stopped) return
+  private clear() {
+    window.clearTimeout(this.timeout)
+    window.clearTimeout(this.retry)
+    const socket = this.ws
+    // Invalidate callbacks before closing. A late event from an old peer must
+    // never replace a newer connection or schedule an extra retry.
     this.ws = undefined
+    socket?.close()
     this.lastData = -Infinity
-    this.board = ''
     this.buffer = []
-    this.status('Disconnected · simulator active · retrying')
+    this.arrivals = []
+    this.stream = new GanglionStream()
+    this.latest = blank('Ganglion')
+  }
+  private schedule(issue: string) {
+    if (this.stopped || this.paused) return
+    if (this.lastData !== -Infinity) this.interruptions++
+    this.lastIssue = issue
+    this.clear()
+    this.status(issue + ' · simulator active · retrying')
     this.retry = window.setTimeout(() => this.connect(), 3000)
   }
-  sample(t: number) {
-    if (!this.live) {
-      if (this.lastData !== -Infinity) {
-        // A stalled peer may never finish its closing handshake.
-        const stale = this.ws
-        this.schedule()
-        stale?.close()
-      }
+  pause(hidden: boolean) {
+    if (this.stopped || this.paused === hidden) return
+    this.paused = hidden
+    if (hidden) {
+      this.clear()
+      this.status('Bridge paused · tab hidden')
+    } else this.connect()
+  }
+  sample(t: number): Frame {
+    const now = performance.now()
+    if (now - this.lastData > staleMs) {
+      if (this.lastData !== -Infinity) this.schedule('Signal stalled')
       return this.sim.sample(t)
     }
-    const p = this.buffer.shift()
-    if (!p)
+    const next = this.buffer.shift()
+    if (!next)
       return {
         ...this.latest,
         t_ms: t,
+        latencyMs: now - this.lastData,
+        confidence: 0,
+        intent_energy: 0,
         trigger_state: null,
         commit_pulse: false,
         packet_dropped: true,
-      } as Frame
+      }
+    // A fresh tail cannot make an old queued gesture safe to execute.
+    if (now - next.received > staleMs) {
+      this.schedule('Studio fell behind')
+      return this.sim.sample(t)
+    }
+    const p = next.row
     const axis = (v: unknown, fallback: number) =>
       typeof v === 'number' && Number.isFinite(v) ? clamp(v) : fallback
-    const row: Frame = {
-      ...blank('Ganglion', t),
-      ch: p.ch!,
+    return (this.latest = {
+      ...blank(p.board, t),
+      ch: p.ch,
       x: axis(p.x, this.sim.pointer.x),
       y: axis(p.y, this.sim.pointer.y),
-      intent_energy: axis(p.intent_energy, 0),
       confidence: axis(p.confidence, 0.8),
-      packet_dropped: !!p.packet_dropped,
-      latencyMs: Math.max(0, performance.now() - this.lastData),
-    }
-    return (this.latest = row)
+      latencyMs: Math.max(0, now - next.received),
+    })
   }
   dispose() {
     this.stopped = true
-    clearTimeout(this.retry)
-    this.ws?.close()
+    this.clear()
   }
 }
 export { GanglionWS as GanglionWebSocket }

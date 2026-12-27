@@ -262,11 +262,11 @@ export function KilledIdeas() {
         </li>
         <li>
           <h4>
-            Always-on EEG traces <b>6 of 6 targets covered</b>
+            Signal overlay <b>6 → 0 targets covered</b>
           </h4>
           <p>
-            On a 390 × 844 phone viewport the expanded scope covered all six target centers. I kept a
-            one-line signal strip and put the traces behind a toggle.
+            On a 390 × 844 phone viewport the overlay blocked all six target centers. I moved the traces
+            below the task so every target stays reachable with the monitor open.
           </p>
         </li>
         <li>

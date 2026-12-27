@@ -1,10 +1,13 @@
+import { useLayoutEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   ArrowRight,
+  ArrowDown,
   ArrowUpRight,
   Download,
   FileText,
   Github,
+  CirclePlay,
   LockKeyhole,
   ShieldCheck,
 } from 'lucide-react'
@@ -14,6 +17,7 @@ import { ResearchCredit } from '../ui/ResearchCredit'
 import { packagedKit } from '../ui/packagedKit'
 import { SignalFigure } from './SignalFigure'
 import { Terminal } from './Terminal'
+import { Diagnostics } from './Diagnostics'
 import './kit.css'
 
 const source = 'https://github.com/davidtphung/BCI-HUD-UI'
@@ -62,7 +66,7 @@ function Intro() {
             </>
           ) : (
             <>
-              ZIP · ~33 MB · Launcher, studio &amp; guide{' '}
+              ZIP · ~34 MB · Launcher, studio &amp; guide{' '}
               {window.isSecureContext && (
                 <a href={files + 'SHA256.txt'} target="_blank" rel="noreferrer">
                   SHA-256
@@ -71,6 +75,17 @@ function Intro() {
             </>
           )}
         </div>
+        <div className="kit-shortcuts">
+          <a href="../videos/#switch">
+            <CirclePlay size={16} /> Watch demo · 25s
+          </a>
+          <a href="../recorder/#signal-check" aria-label="Try a signal check">
+            Signal check <ArrowUpRight size={15} />
+          </a>
+          <a href="#diagnostics">
+            Setup help <ArrowDown size={15} />
+          </a>
+        </div>
       </div>
       <SignalFigure />
     </section>
@@ -78,117 +93,126 @@ function Intro() {
 }
 
 function Guide() {
+  const [mode, choose] = useState(0)
   return (
-    <section className="guide" aria-labelledby="steps">
-      <div className="guide-heading">
-        <h2 id="steps">Setup guide</h2>
-        <a href={source + '/blob/claw/Start.command'} target="_blank" rel="noreferrer">
-          <Github size={17} /> Launcher source <ArrowUpRight size={15} />
-        </a>
-      </div>
-      <ol>
-        <li>
-          <div className="step">
-            <h3>Check the software</h3>
-            <p>
-              Unzip the whole kit in <strong>Downloads</strong>. Keep the files together. You’ll need{' '}
-              <a href="https://www.python.org/downloads/macos/" target="_blank" rel="noreferrer">
-                Python 3.11 or 3.12
-              </a>{' '}
-              and internet for the first run. The launcher installs BrainFlow inside the kit folder.
-            </p>
-            <p>
-              Open Terminal, paste both lines and press Return. Try <strong>Rehearse</strong> after the
-              check passes. Press <kbd>Control</kbd>&nbsp;+&nbsp;<kbd>C</kbd> in Terminal before
-              switching modes.
-            </p>
-          </div>
-          <Terminal />
-        </li>
-        <li>
-          <div className="step">
-            <h3>Verify the muscle signal</h3>
-            <p>
-              Read the{' '}
-              <a
-                href="https://docs.openbci.com/GettingStarted/Boards/GanglionGS/"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Ganglion guide
-              </a>{' '}
-              for your board revision. Follow one wiring example and use the matching channel and switch
-              positions.
-            </p>
-            <p>
-              <strong>Use battery power only.</strong> Disconnect electrodes before charging. Stop if
-              uncomfortable or unsure of the setup.
-            </p>
-          </div>
-          <div className="notes">
-            <div className="channels">
-              <a
-                href={docs + '02-EMG-Setup.md#obtain-emg-data-with-openbci-ganglion-board'}
-                target="_blank"
-                rel="noreferrer"
-              >
-                CH1 · Forearm EMG <ArrowUpRight size={15} />
-              </a>
-              <a
-                href={docs + '04-ExG-Setup.md#exg-measurement-with-ganglion-boards'}
-                target="_blank"
-                rel="noreferrer"
-              >
-                CH4 · Combined EXG <ArrowUpRight size={15} />
-              </a>
+    <>
+      <section className="guide" aria-labelledby="steps">
+        <div className="guide-heading">
+          <h2 id="steps">Setup guide</h2>
+          <a href={source + '/blob/claw/Start.command'} target="_blank" rel="noreferrer">
+            <Github size={17} /> Launcher source <ArrowUpRight size={15} />
+          </a>
+        </div>
+        <ol>
+          <li>
+            <div className="step">
+              <h3>Check the software</h3>
+              <p>
+                Unzip the whole kit in <strong>Downloads</strong>. Keep the files together. You’ll need{' '}
+                <a href="https://www.python.org/downloads/macos/" target="_blank" rel="noreferrer">
+                  Python 3.11 or 3.12
+                </a>{' '}
+                and internet for the first run. The launcher installs BrainFlow inside the kit folder.
+              </p>
+              <p>
+                Open Terminal, paste both lines and press Return. Try <strong>Rehearse</strong> after the
+                check passes. Press <kbd>Control</kbd>&nbsp;+&nbsp;<kbd>C</kbd> in Terminal before
+                switching modes.
+              </p>
             </div>
-            <p>
-              For a BLED112 receiver, run <code>ls /dev/cu.*</code> before and after plugging it in. Note
-              the new port.
-            </p>
-            <p>
-              In{' '}
-              <a href="https://github.com/OpenBCI/OpenBCI_GUI/releases" target="_blank" rel="noreferrer">
-                OpenBCI GUI
-              </a>
-              , choose Ganglion (live), the receiver and your board ID. Check that a gentle flex and
-              release change the intended channel. <strong>Quit the GUI</strong> before launching the
-              bridge.
-            </p>
-          </div>
-        </li>
-        <li>
-          <div className="step">
-            <h3>Record two takes</h3>
-            <p>
-              Keep only your intended board powered on nearby. Run the <strong>USB dongle</strong>{' '}
-              command above for a BLED112, or <strong>Native BLE</strong> for compatible built-in
-              Bluetooth. Confirm with <kbd>y</kbd>. Keep Terminal open.
-            </p>
-            <p>
-              Use the <strong>local recorder</strong> that opens after the check passes. The kit accepts
-              connections only from its own page at <code>127.0.0.1:4173</code>.
-            </p>
-          </div>
-          <div className="notes">
-            <p>
-              Click <strong>Connect Ganglion</strong>. Choose your verified muscle channel and local 50
-              or 60 Hz setting. Start only with recording consent.
-            </p>
-            <p>
-              Follow eight cues, then compose a phrase. Calibrate with five seconds each of rest and
-              gentle activation. Repeat both tasks to compare accuracy, optional fatigue ratings and
-              music.
-            </p>
-            <p>
-              Save only what you need. Raw JSON contains private four-channel signals. Closing the page
-              clears the recording. Press <kbd>Control</kbd>&nbsp;+&nbsp;<kbd>C</kbd> in Terminal to
-              release the board.
-            </p>
-          </div>
-        </li>
-      </ol>
-    </section>
+            <Terminal index={mode} choose={choose} />
+          </li>
+          <li>
+            <div className="step">
+              <h3>Verify the muscle signal</h3>
+              <p>
+                Read the{' '}
+                <a
+                  href="https://docs.openbci.com/GettingStarted/Boards/GanglionGS/"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Ganglion guide
+                </a>{' '}
+                for your board revision. Follow one wiring example and use the matching channel and
+                switch positions.
+              </p>
+              <p>
+                <strong>Use battery power only.</strong> Disconnect electrodes before charging. Stop if
+                uncomfortable or unsure of the setup.
+              </p>
+            </div>
+            <div className="notes">
+              <div className="channels">
+                <a
+                  href={docs + '02-EMG-Setup.md#obtain-emg-data-with-openbci-ganglion-board'}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  CH1 · Forearm EMG <ArrowUpRight size={15} />
+                </a>
+                <a
+                  href={docs + '04-ExG-Setup.md#exg-measurement-with-ganglion-boards'}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  CH4 · Combined EXG <ArrowUpRight size={15} />
+                </a>
+              </div>
+              <p>
+                For a BLED112 receiver, run <code>ls /dev/cu.*</code> before and after plugging it in.
+                Note the new port.
+              </p>
+              <p>
+                In{' '}
+                <a
+                  href="https://github.com/OpenBCI/OpenBCI_GUI/releases"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  OpenBCI GUI
+                </a>
+                , choose Ganglion (live), the receiver and your board ID. Check that a gentle flex and
+                release change the intended channel. <strong>Quit the GUI</strong> before launching the
+                bridge.
+              </p>
+            </div>
+          </li>
+          <li>
+            <div className="step">
+              <h3>Record two takes</h3>
+              <p>
+                Keep only your intended board powered on nearby. Run the <strong>USB dongle</strong>{' '}
+                command above for a BLED112, or <strong>Native BLE</strong> for compatible built-in
+                Bluetooth. Confirm with <kbd>y</kbd>. Keep Terminal open.
+              </p>
+              <p>
+                Use the <strong>local recorder</strong> that opens after the check passes. The kit
+                accepts connections only from its own page at <code>127.0.0.1:4173</code>.
+              </p>
+            </div>
+            <div className="notes">
+              <p>
+                Click <strong>Connect Ganglion</strong>. Choose your verified muscle channel and local 50
+                or 60 Hz setting. Try the optional six-second signal check. Rest, activate gently and
+                release for two seconds each. Start a session only with recording consent.
+              </p>
+              <p>
+                Follow eight cues, then compose a phrase. Calibrate with five seconds each of rest and
+                gentle activation. Repeat both tasks to compare accuracy, optional fatigue ratings and
+                music.
+              </p>
+              <p>
+                Save only what you need. Raw JSON contains private four-channel signals. Closing the page
+                clears the recording. Press <kbd>Control</kbd>&nbsp;+&nbsp;<kbd>C</kbd> in Terminal to
+                release the board.
+              </p>
+            </div>
+          </li>
+        </ol>
+      </section>
+      <Diagnostics onCheck={() => choose(0)} />
+    </>
   )
 }
 
@@ -243,6 +267,9 @@ function Help() {
 }
 
 function Kit() {
+  useLayoutEffect(() => {
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView()
+  }, [])
   return (
     <>
       <header>

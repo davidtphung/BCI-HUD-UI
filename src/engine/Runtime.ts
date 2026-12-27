@@ -5,6 +5,7 @@ import {
   Playback,
   blank,
   clamp,
+  type Channels,
   type Frame,
   type InputAdapter,
   type Source,
@@ -90,13 +91,35 @@ export class Runtime {
   getFrame = () => this.frame
   kernel: Kernel = new Fallback()
   detector = new Detector()
+  // Keep the most recent two seconds of actual samples separate from the
+  // decimated timeline. An empty decoder tick isn't a measured zero.
+  monitor: { t: number; raw: Channels; ch: number[] }[] = []
+  private requireRelease = false
+  get flatChannel() {
+    const n = this.monitor.length
+    if (n < 200) return false
+    let lo = Infinity,
+      hi = -Infinity
+    for (let i = n - 1; i >= n - 200; i--) {
+      const v = this.monitor[i].raw[this.emgChannel]
+      lo = Math.min(lo, v)
+      hi = Math.max(hi, v)
+      if (hi - lo >= 0.1) return false
+    }
+    return true
+  }
   emgChannel = 0
   blink = false
   resetSwitch() {
     this.detector = new Detector()
     this.kernel.dsp_reset(this.opts.frequency)
     this.history = []
-    this.pendingTap = 0
+    this.monitor = []
+    this.requireRelease = false
+    this.pending = this.pendingTap = 0
+    this.samples = this.received = this.snr = 0
+    this.signalPower = this.noisePower = this.previousSample = 0
+    this.rate = this.chosen === 'Ganglion' ? 0 : 200
     this.engine.machine.reset()
   }
   targets: Target[] = []
@@ -324,10 +347,15 @@ export class Runtime {
       settings: {
         ...this.opts,
         sim: { ...this.sim.settings },
-        source: this.chosen,
+        source: this.sourceLabel,
         ...(this.camera && { cameraMode: this.camera.mode }),
         board: this.adapter instanceof GanglionWS && this.adapter.live ? this.adapter.board : null,
-        ...(this.chosen === 'Ganglion' && {
+        ...(this.adapter instanceof GanglionWS &&
+          this.adapter.live && {
+            boardId: this.adapter.boardId ?? null,
+            legacyBridge: this.adapter.legacy,
+          }),
+        ...(this.sourceLabel === 'Ganglion' && {
           emgChannel: this.emgChannel + 1,
           blink: this.blink,
           thresholdUv: this.detector.status === 'Calibrated' ? this.detector.threshold : null,
@@ -350,17 +378,19 @@ export class Runtime {
     this.chosen = source
     this.endLabInteraction()
     this.sourceMessage = ''
-    this.sim.reset()
     this.blink = false
-    this.resetSwitch()
+    this.changeStream()
     this.refresh()
     try {
       if (source === 'Ganglion')
         this.adapter = new GanglionWS(this.sim, (s) => {
           if (request !== this.sourceRequest) return
           // Never combine real, synthetic and fallback frames in one benchmark.
-          if (this.trial && (this.trial.settings.board || s.endsWith('· live'))) this.cancel()
-          this.resetSwitch()
+          const connected = this.adapter instanceof GanglionWS && this.adapter.live
+          if (connected || this.free.settings.board || this.trial?.settings.board) {
+            if (this.trial) this.cancel()
+            this.changeStream()
+          }
           this.sourceMessage = s
           this.refresh()
         })
@@ -397,6 +427,13 @@ export class Runtime {
     }
     this.refresh()
   }
+  private changeStream() {
+    this.clearInput()
+    this.resetSwitch()
+    this.frame = { ...blank('Simulator', this.currentT), confidence: 0, packet_dropped: true }
+    this.engine.begin(this.currentT)
+    this.beginFreeRun()
+  }
   toast(text: string) {
     this.status = text
     this.statusUntil = performance.now() + 1250
@@ -408,14 +445,17 @@ export class Runtime {
     this.reset()
     this.refresh()
   }
-  reset() {
-    this.endLabInteraction()
+  private beginFreeRun() {
     if (this.free.events.length) {
       this.free.duration = Math.round(this.currentT - this.free.start - this.demoTime)
       this.runs.push(this.free)
     }
     this.demoTime = 0
     this.free = this.createRun(performance.now(), 0)
+  }
+  reset() {
+    this.endLabInteraction()
+    this.beginFreeRun()
     this.pendingTap = 0
     this.selected = this.pending = 0
     this.moved = false
@@ -491,6 +531,7 @@ export class Runtime {
     this.refresh()
   }
   pause(hidden: boolean, t = performance.now()) {
+    if (this.adapter instanceof GanglionWS) this.adapter.pause(hidden)
     if (hidden) {
       this.camera?.invalidate()
       this.pauseAt = t
@@ -620,35 +661,59 @@ export class Runtime {
   }
   private tick(t: number) {
     this.currentT = t
+    // Sample before finalizing. If the browser wakes after a long stall, the
+    // bridge must invalidate the trial even if the watchdog hasn't run yet.
+    // Keep queued simulator samples on their original latency schedule.
+    const f = (this.frame =
+      this.demoTime && this.adapter === this.sim
+        ? { ...this.sim.sample(t - this.demoTime), t_ms: t }
+        : this.adapter.sample(t))
     if (this.trial && t >= this.trial.start + this.trial.duration) {
       this.end(t)
       return
     }
-    // Keep queued simulator samples on their original latency schedule.
-    const f = (this.frame =
-        this.demoTime && this.adapter === this.sim
-          ? { ...this.sim.sample(t - this.demoTime), t_ms: t }
-          : this.adapter.sample(t)),
-      s = this.opts,
+    const s = this.opts,
       e = this.engine
     if (f.source !== 'Simulator') this.moved = true
     const valid = !f.packet_dropped
-    const filtered = f.ch.map((x, i) =>
-      f.source === 'Ganglion' && !valid ? 0 : this.kernel.dsp_sample(i, x),
-    )
+    const board = this.adapter instanceof GanglionWS && f.source !== 'Simulator'
+    const filtered = f.ch.map((x, i) => (board && !valid ? 0 : this.kernel.dsp_sample(i, x)))
+    if (board && valid) {
+      this.monitor.push({ t, raw: f.ch, ch: filtered })
+      while (this.monitor.length > 401 || this.monitor[0].t < t - 2000) this.monitor.shift()
+    }
     if (f.source === 'Ganglion') {
-      const rms = this.kernel.dsp_rms(this.emgChannel)
-      f.intent_energy = this.detector.status === 'Calibrated' ? clamp(rms / this.detector.threshold) : 0
-      // The board transmits samples. Only the local detector can emit a switch event.
-      f.commit_pulse = valid && this.detector.step(t, rms, this.blink ? filtered[1] : 0)
-      f.trigger_state = f.commit_pulse ? 'commit' : null
+      const flat = this.flatChannel
+      if (s.locked || flat) {
+        if ((flat && this.detector.status !== 'Uncalibrated') || this.detector.progress !== null)
+          this.detector = new Detector()
+        this.requireRelease = this.detector.status === 'Calibrated'
+      } else if (valid) {
+        const rms = this.kernel.dsp_rms(this.emgChannel)
+        const eog = this.blink ? filtered[1] : 0
+        if (this.requireRelease && this.detector.status === 'Calibrated') {
+          // A contraction that started under Neural Lock can't fire on unlock.
+          if (rms < this.detector.threshold && Math.abs(eog) <= 100) {
+            this.requireRelease = false
+            this.detector.step(t, rms, eog)
+          }
+        } else {
+          this.requireRelease = false
+          f.intent_energy =
+            this.detector.status === 'Calibrated' ? clamp(rms / this.detector.threshold) : 0
+          f.commit_pulse = this.detector.step(t, rms, eog)
+          f.trigger_state = f.commit_pulse ? 'commit' : null
+        }
+      }
     }
     // Relative SNR proxy: filtered power vs. high-frequency sample difference.
-    const channel = f.source === 'Ganglion' ? this.emgChannel : 0
-    this.signalPower += 0.01 * (filtered[channel] ** 2 - this.signalPower)
-    this.noisePower += 0.01 * ((f.ch[channel] - this.previousSample) ** 2 / 2 - this.noisePower)
-    this.previousSample = f.ch[channel]
-    this.snr = 10 * Math.log10(Math.max(0.01, this.signalPower) / Math.max(0.01, this.noisePower))
+    if (!board || valid) {
+      const channel = f.source === 'Ganglion' ? this.emgChannel : 0
+      this.signalPower += 0.01 * (filtered[channel] ** 2 - this.signalPower)
+      this.noisePower += 0.01 * ((f.ch[channel] - this.previousSample) ** 2 / 2 - this.noisePower)
+      this.previousSample = f.ch[channel]
+      this.snr = 10 * Math.log10(Math.max(0.01, this.signalPower) / Math.max(0.01, this.noisePower))
+    }
     this.received += +valid
     if (++this.samples === 200) {
       this.rate = this.received
@@ -735,6 +800,7 @@ export class Runtime {
     if (
       this.panel ||
       (this.pinching && !valid) ||
+      (board && !valid && f.latencyMs >= 75) ||
       s.locked ||
       this.penalty > t ||
       (this.trial && t < this.trial.start) ||
@@ -744,6 +810,9 @@ export class Runtime {
       e.machine.reset()
       return
     }
+    // Batched WebSocket delivery leaves brief empty ticks. Neither dwell
+    // nor a buffered gesture may commit on a missing sample.
+    if (board && !valid) return
     if (this.daily) {
       if (burst && valid && t - this.lastPulse > 320) {
         window.dispatchEvent(new Event('studio-switch'))
@@ -763,6 +832,8 @@ export class Runtime {
     if (pulse) this.pendingTap = 0
     const dwell =
       !s.scan &&
+      f.source !== 'Synthetic' &&
+      f.source !== 'Unknown' &&
       !(f.source === 'Webcam' && (!valid || this.pinching)) &&
       (s.dwell || [1, 2, 3].includes(id)) &&
       (this.moved || f.source !== 'Simulator')

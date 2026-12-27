@@ -43,7 +43,8 @@ function Screening() {
       </header>
       <main>
         <div className="kicker">
-          <Film size={16} /> Interaction films <span>/</span> {String(index + 1).padStart(2, '0')} of 07
+          <Film size={16} /> Interaction films <span>/</span> {String(index + 1).padStart(2, '0')} of{' '}
+          {String(films.length).padStart(2, '0')}
         </div>
         <div className="heading">
           <h1>{film.title}</h1>

@@ -37,6 +37,7 @@ for (const name of [
   'bridge/mac.sh',
   'bridge/requirements.txt',
   'bridge/stream.py',
+  'bridge/doctor.py',
   'bridge/smoke.py',
   'bridge/local_kit.py',
   'bridge/test_local_kit.py',

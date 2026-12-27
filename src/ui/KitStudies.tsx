@@ -141,12 +141,15 @@ function SessionStudy() {
       <div>
         <p>
           A lower switch threshold can recover quiet gestures. It can also play a note when a musician
-          intended silence. The recorder measures both outcomes and lets you hear the phrases.
+          intended silence. <a href="../kit/#switch">Try the quiet pulse</a>, calibrate the example and
+          play it again. The samples stay the same. Only the threshold changes.
         </p>
         <p>
           Use the same muscle channel for two rounds of eight cues and sixteen music steps. Start with a
           fixed 40 µV threshold. Between rounds, measure five seconds each of rest and gentle activation.
-          Rate fatigue before and after each round if you want to track effort.
+          Rate fatigue before and after each round if you want to track effort. The optional{' '}
+          <a href="../recorder/#signal-check">six-second signal check</a> lets you rehearse the movement
+          without adding it to the results.
         </p>
         <div className="proof-links rec-study-links">
           <a className="case-cta" href="../recorder/">

@@ -13,6 +13,7 @@ import {
 import { MacSetup } from '../ui/MacSetup'
 import { packagedKit } from '../ui/packagedKit'
 import { Monitor } from './Monitor'
+import { SignalCheck } from './SignalCheck'
 import type { Controller } from './Controller'
 import { OpenReport } from './Report'
 import type { Review } from './files'
@@ -38,6 +39,13 @@ export function Setup({ c, review }: { c: Controller; review: (s: Review) => voi
           <OpenReport load={review} />
         </div>
         <Monitor c={c} />
+        <SignalCheck
+          c={c}
+          startPractice={() => {
+            consent(false)
+            c.setMode('Practice')
+          }}
+        />
         <div className="rec-summary">
           <div>
             <Target />
@@ -133,10 +141,7 @@ export function Setup({ c, review }: { c: Controller; review: (s: Review) => voi
               <button
                 key={n}
                 aria-pressed={c.settings.channel === n}
-                onClick={() => {
-                  c.settings.channel = n
-                  c.draw()
-                }}
+                onClick={() => c.setSettings({ channel: n })}
               >
                 CH{n}
               </button>
@@ -150,10 +155,7 @@ export function Setup({ c, review }: { c: Controller; review: (s: Review) => voi
               <button
                 key={hz}
                 aria-pressed={c.settings.notch === hz}
-                onClick={() => {
-                  c.settings.notch = hz
-                  c.draw()
-                }}
+                onClick={() => c.setSettings({ notch: hz })}
               >
                 {hz} Hz
               </button>
@@ -185,7 +187,21 @@ export function Setup({ c, review }: { c: Controller; review: (s: Review) => voi
             to this local recording.
           </label>
         </div>
-        <button className="rec-primary" disabled={!agreed || !c.ready} onClick={() => c.create()}>
+        {c.ready && (
+          <a className="rec-check-link" href="#signal-check">
+            {c.check
+              ? 'Return to signal check'
+              : c.checkResult
+                ? 'Review signal check'
+                : 'Optional signal check'}{' '}
+            <ChevronRight size={16} />
+          </a>
+        )}
+        <button
+          className="rec-primary"
+          disabled={!agreed || !c.ready || !!c.check}
+          onClick={() => c.create()}
+        >
           Start {practice ? 'practice' : 'session'} <ArrowRight />
         </button>
       </section>
