@@ -17,4 +17,14 @@ bash Train.command --practice "$HOME/Downloads/Ganglion-Live-Practice/Chords.jso
 
 Each 500 ms training example contains 100 samples from each of the four leads. **windows.npz** includes 108 windows, split by round into 72 training windows and 36 evaluation windows. The report scores each held-out cue once. Use **recording-01.npz** for the full 14,400 samples per channel. The ZIP contains a working PyTorch DataLoader example and individual file checksums.
 
+## Work through the example
+
+Open [Ganglion-Live.ipynb](Ganglion-Live.ipynb) locally in the same directory as the extracted files, or use [learn.py](learn.py) with the kit's Python environment. Both files are included in the ZIP. You can run every step without installing Jupyter.
+
+```sh
+.venv-train/bin/python "$HOME/Downloads/Ganglion-Live-Practice/learn.py"
+```
+
+The seven sections check the source, keep trials together, build batches, remove line noise, fit four independent PyTorch gates and compare three thresholds. The final results match the production trainer on the supplied generated example. For your own complete take, run the kit trainer first. In a local copy of the lesson, point `my_run` to its output folder. Keep notebook outputs private.
+
 To verify the archive, save the adjacent **SHA256SUMS** and ZIP in one folder, then run `shasum -a 256 -c SHA256SUMS` there. Keep real signals separate from generated files and off public repositories.
