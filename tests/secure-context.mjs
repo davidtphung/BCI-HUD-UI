@@ -30,6 +30,15 @@ try {
     const response = await page.goto(root + path)
     assert.equal(response.status(), 200)
     if (path.includes('#')) await page.locator('#' + path.split('#')[1]).waitFor({ timeout: 12000 })
+    if (path === 'channels/#pytorch') {
+      const release = page.getByRole('link', { name: 'Dataset bundle', exact: true })
+      assert.equal(
+        await release.getAttribute('href'),
+        'https://github.com/davidtphung/BCI-HUD-UI/releases/tag/ganglion-lab-v1.0.0',
+      )
+      await page.getByText('Show Python for this batch', { exact: true }).click()
+      assert.match(await page.getByLabel('Batch example').innerText(), /first_batch\(20, 32\)/)
+    }
     assert.equal(await page.evaluate(() => window.isSecureContext), true)
     assert.match((await response.securityDetails()).protocol, /TLS 1\.[23]/)
     assert.equal(await page.getByText(/Simulator only\. Camera/).count(), 0)
