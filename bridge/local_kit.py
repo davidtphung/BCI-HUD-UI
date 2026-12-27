@@ -6,6 +6,7 @@ import contextlib
 import json
 import logging
 import math
+import re
 import socket
 import sys
 import threading
@@ -44,7 +45,7 @@ class Studio(SimpleHTTPRequestHandler):
     """Only serve published static files, never the checkout or its logs."""
     extensions_map = {**SimpleHTTPRequestHandler.extensions_map,
                       ".js": "text/javascript", ".wasm": "application/wasm",
-                      ".woff2": "font/woff2", ".vtt": "text/vtt"}
+                      ".woff2": "font/woff2", ".vtt": "text/vtt", ".mp4": "video/mp4"}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(BUILD), **kwargs)
@@ -56,6 +57,8 @@ class Studio(SimpleHTTPRequestHandler):
         self.send_error(404)
 
     def end_headers(self):
+        if getattr(self, "video", False):
+            self.send_header("Accept-Ranges", "bytes")
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("X-Content-Type-Options", "nosniff")
@@ -64,6 +67,8 @@ class Studio(SimpleHTTPRequestHandler):
         super().end_headers()
 
     def send_head(self):
+        self.video = False
+        self.remaining = None
         if self.headers.get("Host") != f"{HOST}:{PORT}":
             self.send_error(403)
             return
@@ -75,7 +80,58 @@ class Studio(SimpleHTTPRequestHandler):
                 or path.name == "CNAME" or path.suffix.lower() in {".json", ".wav", ".csv"}):
             self.send_error(404)
             return
+        self.video = path.suffix.lower() == ".mp4"
+        # Safari probes the first two bytes. Browsers also request open-ended
+        # or suffix ranges on a seek. Only process a single range for an
+        # authorized video, leaving all other static responses to the stdlib.
+        if self.video and self.command == "GET" and "If-Range" not in self.headers:
+            requested = self.headers.get("Range", "")
+            match = re.fullmatch(r"bytes=([0-9]{0,18})-([0-9]{0,18})", requested.strip(), re.I)
+            if match and any(match.groups()):
+                return self.video_part(path, *match.groups())
         return super().send_head()
+
+    def video_part(self, path, first, last):
+        try:
+            size = path.stat().st_size
+            start = int(first) if first else max(0, size - int(last))
+            end = min(int(last), size - 1) if first and last else size - 1
+            if start > end:
+                self.send_response(416)
+                self.send_header("Content-Range", f"bytes */{size}")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            source = path.open("rb")
+        except OSError:
+            self.send_error(404)
+            return
+        try:
+            source.seek(start)
+            self.remaining = end - start + 1
+            self.send_response(206)
+            self.send_header("Content-Type", "video/mp4")
+            self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+            self.send_header("Content-Length", str(self.remaining))
+            self.end_headers()
+            return source
+        except BaseException:
+            source.close()
+            raise
+
+    def copyfile(self, source, outputfile):
+        try:
+            if self.remaining is None:
+                return super().copyfile(source, outputfile)
+            while self.remaining:
+                block = source.read(min(64 * 1024, self.remaining))
+                if not block:
+                    break
+                outputfile.write(block)
+                self.remaining -= len(block)
+        except (BrokenPipeError, ConnectionResetError):
+            # Seeking or leaving the page can cancel a previous transfer.
+            pass
 
 
 def board_options(mode):

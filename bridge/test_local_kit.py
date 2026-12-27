@@ -5,8 +5,10 @@ import socket
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 from contextlib import redirect_stdout
+from http.client import HTTPConnection
 from io import StringIO
 from pathlib import Path
 from unittest.mock import patch
@@ -90,6 +92,69 @@ class MacKitTests(unittest.TestCase):
                 asyncio.run(stream.run(kit.board_options('check')))
             board.stop_stream.assert_not_called()
             board.release_session.assert_called_once()
+
+
+class VideoTests(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        root = Path(folder.name).resolve()
+        self.track = bytes(range(256)) * 300
+        (root / "sample.mp4").write_bytes(self.track)
+        (root / "other.txt").write_bytes(b"whole file")
+        (root / ".hidden.mp4").write_bytes(b"hidden")
+        (root / "data.json").write_bytes(b"private")
+        site = kit.ThreadingHTTPServer((kit.HOST, 0), kit.Studio)
+        self.addCleanup(site.server_close)
+        self.port = site.server_port
+        self.enterContext(patch.object(kit, "PORT", self.port))
+        self.enterContext(patch.object(kit, "BUILD", root))
+        thread = threading.Thread(target=site.serve_forever, kwargs={"poll_interval": 0.02})
+        thread.start()
+        self.addCleanup(thread.join)
+        self.addCleanup(site.shutdown)
+
+    def request(self, requested=None, *, path="/sample.mp4", method="GET", **headers):
+        if requested:
+            headers["Range"] = requested
+        connection = HTTPConnection(kit.HOST, self.port, timeout=4)
+        try:
+            connection.request(method, path, headers=headers)
+            response = connection.getresponse()
+            return response.status, response.headers, response.read()
+        finally:
+            connection.close()
+
+    def test_video_seeks_and_initial_metadata_probe(self):
+        total = len(self.track)
+        for header, start, stop in [
+            ("bytes=0-1", 0, 2), ("bytes=900-3199", 900, 3200), ("bytes=9-", 9, total),
+            ("bytes=-24", total - 24, total), ("bytes=10-999999", 10, total),
+        ]:
+            status, headers, data = self.request(header)
+            self.assertEqual(status, 206)
+            self.assertEqual(headers["Content-Type"], "video/mp4")
+            self.assertEqual(headers["Accept-Ranges"], "bytes")
+            self.assertEqual(headers["Content-Range"], f"bytes {start}-{stop-1}/{total}")
+            self.assertEqual(int(headers["Content-Length"]), stop - start)
+            self.assertEqual(data, self.track[start:stop])
+        status, headers, data = self.request(method="HEAD")
+        self.assertEqual((status, data), (200, b""))
+        self.assertEqual(headers["Accept-Ranges"], "bytes")
+        self.assertEqual(int(headers["Content-Length"]), total)
+
+    def test_video_ranges_preserve_host_and_file_restrictions(self):
+        for header in ("bytes=999999-", "bytes=9-5", "bytes=-0"):
+            status, headers, body = self.request(header)
+            self.assertEqual((status, body), (416, b""))
+            self.assertEqual(headers["Content-Range"], f"bytes */{len(self.track)}")
+        for path in ("/data.json", "/.hidden.mp4", "/absent.mp4"):
+            self.assertEqual(self.request("bytes=0-1", path=path)[0], 404)
+        self.assertEqual(self.request("bytes=0-1", Host="example.test")[0], 403)
+        self.assertEqual(self.request("bytes=0-1", path="/other.txt")[2], b"whole file")
+        for header in (None, "bytes=0-1,4-6", "bad"):
+            status, _, data = self.request(header)
+            self.assertEqual((status, data), (200, self.track))
 
 
 class LauncherTests(unittest.TestCase):
