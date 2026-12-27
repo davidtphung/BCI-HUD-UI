@@ -34,7 +34,7 @@ try {
       const release = page.getByRole('link', { name: 'Dataset bundle', exact: true })
       assert.equal(
         await release.getAttribute('href'),
-        'https://github.com/davidtphung/BCI-HUD-UI/releases/tag/ganglion-lab-v1.0.0',
+        'https://github.com/davidtphung/BCI-HUD-UI/releases/tag/ganglion-lab-v1.1.0',
       )
       await page.getByText('Show Python for this batch', { exact: true }).click()
       assert.match(await page.getByLabel('Batch example').innerText(), /first_batch\(20, 32\)/)
