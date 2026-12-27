@@ -238,6 +238,21 @@ h3 {
   letter-spacing: -0.023em;
   margin: 0 0 16px;
 }
+.music-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.music-option input {
+  width: 16px;
+  height: 16px;
+  accent-color: #9d81ff;
+  flex-shrink: 0;
+}
 .modes {
   display: flex;
   flex-wrap: wrap;

@@ -62,6 +62,9 @@ function Music({ locked }: { locked: boolean }) {
       <div className="flex items-center gap-2 flex-wrap">
         <Music2 size={19} />
         <b>Sound studio</b>
+        <a className="live-entry" href="./live/">
+          Play four channels <span aria-hidden="true">↗</span>
+        </a>
         <button
           onClick={() => {
             play(false)

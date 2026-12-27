@@ -68,7 +68,9 @@ function Channels() {
           <div>
             <div className="eyebrow">OpenBCI Ganglion · Four-channel EMG</div>
             <h1>Channel lab</h1>
-            <p>Route a simulated muscle signal, trace each lead and rehearse a switch.</p>
+            <p>
+              Rehearse a switch or <a href={studio + 'live/'}>play four notes in Ganglion Live</a>.
+            </p>
           </div>
           <div className="jump-links">
             <a href={studio + 'videos/#channels'} className="jump">

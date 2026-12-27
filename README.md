@@ -6,9 +6,21 @@ A playable design study of what happens between intention, feedback and selectio
 
 [![Telepathy Studio in Spring Lab. A mint target, a spring reticle and the Raw vs Elastic test.](docs/iterations/designer-lab.png)](https://linked.davidtphung.com/)
 
+## Ganglion Live
+
+[Play four channels](https://linked.davidtphung.com/live/) · [Mac kit](https://linked.davidtphung.com/kit/) · [PyTorch training guide](analysis/live/README.md)
+
+Use A, S, D and F to rehearse. For real surface EMG, check the [board setup](bridge/QUICKSTART.md), quit OpenBCI GUI and choose **6 · Ganglion Live** in the Mac launcher. Connect the four inputs in the local browser tab, turn sound on at low volume and calibrate. Independent gestures can play simultaneous notes.
+
+**Free play** captures raw four-channel µV samples at 200 Hz, timing, packet IDs and note decisions. Save JSON, MIDI or a WAV render. Use **Single notes** or **With chords** to collect prompts separately from predictions. Run `bash Train.command "take.json"` in the kit folder with a complete guided recording. The trainer holds out a full round or a separate take. Use `--practice` for generated signals only, or `--prepare-only` for free play. Keep all personal recordings and trained models off GitHub.
+
+Open the private **Cue report.html** in the training output to compare the recorded notes and offline model on the held-out prompts. Load **voice-model.json** under Voice settings to try it. Use the same inputs and line frequency.
+
+To test with generated signals, set `TEST_URL` to your running site and run `npm run test:live`. Set `LIVE_PYTHON` to a Python 3.11 or 3.12 executable with NumPy and PyTorch for the full 72-second emulated device, training and model reload check. Run `python3 tests/check-live-training.py` with the same dependencies for the dataset and split tests. These checks require no board.
+
 ## Interaction films
 
-[Watch nine captioned walkthroughs](https://linked.davidtphung.com/videos/). [Four channels, four notes](https://linked.davidtphung.com/videos/#channels) uses the simulated routing signals to play four pitches and show how to build a PyTorch batch. [A quiet pulse, a new melody](https://linked.davidtphung.com/videos/#switch) demonstrates generated signals, a missed note, calibration and loop playback in 25 seconds. The films show scripted simulator runs, including an intentional baseline miss, and an accelerated product rotation. Each clip links to its interactive tool. Run `node tests/videos.mjs` with `TEST_URL` pointing to a server supporting range requests to verify playback, seeking and caption tracks.
+[Watch ten captioned walkthroughs](https://linked.davidtphung.com/videos/). [Play, record and train](https://linked.davidtphung.com/videos/#live) shows a recorded four-voice Practice session, chord cues and a local model in 48 seconds. [Four channels, four notes](https://linked.davidtphung.com/videos/#channels) uses the simulated routing signals to play four pitches and show how to build a PyTorch batch. [A quiet pulse, a new melody](https://linked.davidtphung.com/videos/#switch) demonstrates generated signals, a missed note, calibration and loop playback in 25 seconds. The films show scripted simulator runs, including an intentional baseline miss, and an accelerated product rotation. Each clip links to its interactive tool. Run `node tests/videos.mjs` with `TEST_URL` pointing to a server supporting range requests to verify playback, seeking and caption tracks.
 
 ## Return
 

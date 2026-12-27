@@ -653,7 +653,7 @@ function App({ sample }: { sample?: StudioSample }) {
             <Activity aria-hidden="true" />
             <div>
               <h2>OpenBCI Ganglion</h2>
-              <p>Use one muscle gesture to play a note or choose a target.</p>
+              <p>Play four voices or use one muscle as a switch.</p>
             </div>
             <a
               href="#openbci"
@@ -667,6 +667,9 @@ function App({ sample }: { sample?: StudioSample }) {
             </a>
             <a href="./kit/">
               Mac connection kit <ArrowUpRight />
+            </a>
+            <a href="./live/">
+              Ganglion Live <ArrowUpRight />
             </a>
             <a href="./channels/">
               Channel lab <ArrowUpRight />

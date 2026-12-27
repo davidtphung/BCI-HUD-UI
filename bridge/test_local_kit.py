@@ -164,7 +164,8 @@ class VideoTests(unittest.TestCase):
         (root / "sample.mp4").write_bytes(self.track)
         (root / "other.txt").write_bytes(b"whole file")
         (root / ".hidden.mp4").write_bytes(b"hidden")
-        (root / "data.json").write_bytes(b"private")
+        for name in ("data.json", "recording.npz", "model.pt", "notes.mid"):
+            (root / name).write_bytes(b"private")
         site = kit.ThreadingHTTPServer((kit.HOST, 0), kit.Studio)
         self.addCleanup(site.server_close)
         self.port = site.server_port
@@ -209,7 +210,8 @@ class VideoTests(unittest.TestCase):
             status, headers, body = self.request(header)
             self.assertEqual((status, body), (416, b""))
             self.assertEqual(headers["Content-Range"], f"bytes */{len(self.track)}")
-        for path in ("/data.json", "/.hidden.mp4", "/absent.mp4"):
+        for path in ("/data.json", "/recording.npz", "/model.pt", "/notes.mid",
+                     "/.hidden.mp4", "/absent.mp4"):
             self.assertEqual(self.request("bytes=0-1", path=path)[0], 404)
         self.assertEqual(self.request("bytes=0-1", Host="example.test")[0], 403)
         self.assertEqual(self.request("bytes=0-1", path="/other.txt")[2], b"whole file")
@@ -229,7 +231,8 @@ class LauncherTests(unittest.TestCase):
             shutil.copyfile(doctor.ROOT / name, dest)
         for name in ('bridge/local_kit.py', 'bridge/stream.py'):
             (self.root / name).write_text('raise AssertionError("Opened device software")\n')
-        for path in ('index.html', 'recorder/index.html', 'kit/index.html', 'datasets/index.html', 'channels/index.html'):
+        for path in ('index.html', 'recorder/index.html', 'kit/index.html', 'datasets/index.html',
+                     'channels/index.html', 'live/index.html'):
             page = self.root / 'dist' / path
             page.parent.mkdir(parents=True, exist_ok=True)
             base = '../' if '/' in path else './'
@@ -260,6 +263,19 @@ class LauncherTests(unittest.TestCase):
         self.assertEqual(self.launch('usb', 'native').returncode, 2)
         self.assertEqual(self.launch('chekc').returncode, 2)
         self.assertNotIn('Selected kit', self.launch('--help').stdout)
+
+    def test_live_music_menu_and_direct_modes(self):
+        (self.root / 'bridge/mac.sh').write_text('echo "Selected $*"\n')
+        for mode, choice in [('usb', '1'), ('native', '2')]:
+            for result in [self.launch('--no-browser', answer='6\n' + choice + '\n'),
+                           self.launch(mode, '--music', '--no-browser')]:
+                self.assertEqual(result.returncode, 0)
+                self.assertIn(f'Selected kit {mode} --music --no-browser', result.stdout)
+            self.assertEqual(kit.studio_url(mode, True), kit.SITE + '/live/?source=ganglion')
+            self.assertEqual(kit.studio_url(mode), kit.SITE + '/recorder/')
+        self.assertEqual(self.launch('practice', '--music').returncode, 2)
+        with self.assertRaises(kit.SetupError):
+            kit.studio_url('practice', True)
 
     def test_fresh_diagnostics_without_installation_or_paths(self):
         before = sorted(self.root.rglob('*'))

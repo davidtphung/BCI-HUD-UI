@@ -33,6 +33,9 @@ export function Setup({ c, review }: { c: Controller; review: (s: Review) => voi
           registered and how each round felt.
         </p>
         <div className="rec-links">
+          <a className="report-link" href="../live/">
+            Ganglion Live · four voices <ChevronRight size={16} />
+          </a>
           <a className="report-link" href="../channels/">
             Channel lab <ChevronRight size={16} />
           </a>

@@ -34,8 +34,8 @@ function Intro() {
         <div className="label">OpenBCI · EXG Experiment Bundle</div>
         <h1>Ganglion on Mac</h1>
         <p>
-          Use a gentle muscle gesture to choose a target or play a note. The connection kit pairs your
-          four-channel Ganglion with a local copy of Telepathy Studio.
+          Play four notes with four muscle signals, record a performance or collect examples for PyTorch.
+          The Mac kit runs Telepathy Studio locally.
         </p>
         <div className="actions">
           {packagedKit ? (
@@ -66,7 +66,7 @@ function Intro() {
             </>
           ) : (
             <>
-              ZIP · ~34 MB · Launcher, studio &amp; guide{' '}
+              ZIP · Launcher, studio, PyTorch trainer &amp; guide{' '}
               {window.isSecureContext && (
                 <a href={files + 'SHA256.txt'} target="_blank" rel="noreferrer">
                   SHA-256
@@ -76,6 +76,9 @@ function Intro() {
           )}
         </div>
         <div className="kit-shortcuts">
+          <a href={packagedKit ? '../live/?source=ganglion' : '../live/'}>
+            Ganglion Live <ArrowUpRight size={15} />
+          </a>
           <a href="../channels/">
             Channel lab <ArrowUpRight size={15} />
           </a>
@@ -264,9 +267,13 @@ function Help() {
         <details>
           <summary>How do I play music outside a session?</summary>
           <p>
-            Finish the recording first. In the local studio, open Signal settings, choose Ganglion and
-            click Connect bridge. Look for Ganglion · live, select the same muscle channel, calibrate
-            again and choose Scan notes.
+            For four voices, choose <strong>6 · Ganglion Live</strong> in the Mac launcher and select
+            your receiver. In the local tab, connect, enable sound at low volume and calibrate. Choose a
+            guided take for PyTorch labels. <a href="../live/#connect">See the music setup</a>.
+          </p>
+          <p>
+            For one-switch play, open Signal settings in the studio. Choose Ganglion, connect the bridge,
+            select one muscle channel, calibrate and choose Scan notes.
           </p>
         </details>
       </div>

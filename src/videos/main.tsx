@@ -58,7 +58,7 @@ function Screening() {
               <video
                 key={film.id}
                 src={base + '.mp4'}
-                className={film.id === 'channels' ? 'wide-film' : undefined}
+                className={['channels', 'live'].includes(film.id) ? 'wide-film' : undefined}
                 controls
                 playsInline
                 preload="none"
@@ -85,6 +85,16 @@ function Screening() {
               </div>
             </div>
             <p>{film.description}</p>
+            {film.id === 'live' && (
+              <div className="film-lessons">
+                <a href="../live/#connect">
+                  Connect your kit <ArrowUpRight size={15} />
+                </a>
+                <a href="../live/#train">
+                  Train with PyTorch <ArrowUpRight size={15} />
+                </a>
+              </div>
+            )}
             {film.id === 'channels' && (
               <div className="film-lessons">
                 <a href="../channels/#pytorch">

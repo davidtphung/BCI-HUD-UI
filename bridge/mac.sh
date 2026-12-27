@@ -18,7 +18,7 @@ files=ok
 if [ "$mode" = kit ]; then
   if [ "$#" -eq 0 ]; then exec /bin/bash Start.command; fi
   for file in bridge/{local_kit.py,stream.py,doctor.py,requirements.txt} \
-              dist/{index.html,kit/index.html,recorder/index.html,channels/index.html,datasets/index.html,bci_dsp.wasm} \
+              dist/{index.html,kit/index.html,recorder/index.html,channels/index.html,datasets/index.html,live/index.html,bci_dsp.wasm} \
               dist/kit/Ganglion-Mac-Quick-Start.pdf; do
     [ -s "$file" ] || files=incomplete
   done

@@ -128,8 +128,27 @@
   }
 }
 .study-links.kit-entry {
+  flex-wrap: wrap;
   background: #f5f7fb;
   border-color: #dfe3ee;
+}
+.kit-entry > div {
+  min-width: min(100%, 185px);
+}
+.live-entry {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  background: #ddd5ff;
+  color: #27145d;
+  font-weight: 650;
+  font-size: 13px;
+  border-radius: 9px;
+}
+.live-entry:hover {
+  background: #efeaff;
 }
 
 .kit-session {

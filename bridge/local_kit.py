@@ -77,7 +77,8 @@ class Studio(SimpleHTTPRequestHandler):
             path = (path / "index.html").resolve()
         if (not path.is_relative_to(BUILD) or not path.is_file()
                 or any(part.startswith(".") for part in path.relative_to(BUILD).parts)
-                or path.name == "CNAME" or path.suffix.lower() in {".json", ".wav", ".csv"}):
+                or path.name == "CNAME" or path.suffix.lower() in {
+                    ".json", ".wav", ".csv", ".mid", ".npz", ".pt", ".npy"}):
             self.send_error(404)
             return
         self.video = path.suffix.lower() == ".mp4"
@@ -217,7 +218,16 @@ async def check_samples(expected_id):
         print("Flat channels:", ", ".join(flat), "— verify the muscle channel before recording.")
 
 
-async def session(mode, auto_open):
+def studio_url(mode, music=False):
+    if music:
+        if mode not in ("usb", "native"):
+            raise SetupError("Choose USB or native for live music.")
+        return SITE + "/live/?source=ganglion"
+    return SITE + ("/#openbci" if mode in ("practice", "check") else "/recorder/")
+
+
+async def session(mode, auto_open, music=False):
+    url = studio_url(mode, music)
     check_board_profiles()
     print("PASS  Ganglion USB and native profiles / 4 EXG channels / 200 Hz")
     print("MAP   CH1–CH4 = GUI EXG Channel 0–3 = BrainFlow rows 1–4 (µV)")
@@ -256,11 +266,14 @@ async def session(mode, auto_open):
             thread = threading.Thread(target=site.serve_forever, daemon=True)
             thread.start()
             try:
-                url = SITE + ("/#openbci" if options.synthetic else "/recorder/")
                 print("Studio:", url)
                 print("Channel lab:", SITE + "/channels/")
+                print("Ganglion Live:", SITE + ("/live/" if options.synthetic else "/live/?source=ganglion"))
                 if options.synthetic:
                     print("Choose Connect bridge to see test traces. In the recorder choose Practice.")
+                elif music:
+                    print("Choose Connect Ganglion. Lower volume, enable sound and calibrate all four voices.")
+                    print("Save JSON before leaving the tab. Use Train.command with a guided take.")
                 else:
                     print("Choose Connect Ganglion. Select the muscle channel you verified in the GUI.")
                 print("Keep this window open. Press Control+C here to stop and release the board.")
@@ -282,11 +295,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", nargs="?", choices=MODES, default="check")
     parser.add_argument("--no-browser", action="store_true", help="Print the local URL without opening it")
+    parser.add_argument("--music", action="store_true", help="Open the local four-channel instrument")
     args = parser.parse_args()
     BoardShim.disable_board_logger()
     logging.getLogger("websockets.server").setLevel(logging.CRITICAL)
     try:
-        asyncio.run(session(args.mode, not args.no_browser))
+        asyncio.run(session(args.mode, not args.no_browser, args.music))
     except KeyboardInterrupt:
         print("\nStopped. The local studio and bridge have closed.")
     except EOFError:

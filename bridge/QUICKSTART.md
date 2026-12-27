@@ -1,12 +1,20 @@
 # Telepathy Studio · Ganglion on Mac
 
-Use the **four-channel OpenBCI Ganglion** from your EXG Experiment Bundle. This independent research prototype reads surface muscle activity to operate a switch. It has no diagnostic or treatment function. The software check uses generated data and does not establish that a physical board, electrodes or Bluetooth work.
+Use the **four-channel OpenBCI Ganglion** from your EXG Experiment Bundle. This independent research prototype reads surface muscle activity to play four voices or operate a switch. It has no diagnostic or treatment function. The software check uses generated data and does not establish that a physical board, electrodes or Bluetooth work.
+
+## Play four voices and train on Mac
+
+Read **Play and train.txt** in the extracted kit. Verify each channel in OpenBCI GUI as described below and quit the GUI. Use a battery-powered board and disconnect electrodes before charging. OpenBCI’s four-muscle EMG setup needs four differential pairs plus the shared bottom D_G (nine leads and electrodes).
+
+From the extracted kit folder run `bash Start.command check`, then `bash Start.command usb --music` for the BLED112 or `bash Start.command native --music` for compatible built-in Bluetooth. Or choose **6** from the launcher. Keep Terminal open. In the local tab, choose **Connect Ganglion**, enable sound at low volume, set 50/60 Hz and calibrate for 15 seconds. Play individual notes or chords. Escape stops and mutes.
+
+Choose **Free play** for music, or **Single notes** or **With chords** to collect training cues. Review missed trials and save the private signal JSON. Use the command under your take in a second Terminal in the kit folder. `bash Train.command "take.json"` trains on a complete guided take. Use `--prepare-only` to prepare unlabeled signals and `--practice` for generated takes. No signal upload is needed. Save before closing the tab and press Control+C in the first Terminal to release the board.
 
 ## Try the samples first
 
 Double-click **Open Channel Lab.html** and choose **Play all 4 channels**. Each simulated channel rises and releases in sequence. To hear each one, lower the volume and turn on **Sound** below the traces. CH1 through CH4 play C4, E4, G4 and C5. The sound uses synthetic inputs only. Choose **Save four-channel test** for a 24-second synthetic file that you can select in OpenBCI GUI Playback. Markers 1–4 identify each hold cue. The simulations run offline. Navigation and lesson links in these standalone files open the web.
 
-For the local version, start the launcher in mode 2, 3 or 4 and open the Channel lab address printed in Terminal. It can inspect a four-channel 200 Hz GUI text recording locally. CH1 on the board corresponds to EXG Channel 0 in the GUI text file. CH4 corresponds to EXG Channel 3.
+For the local version, start the launcher in mode 2, 3, 4 or 6 and open the Channel lab address printed in Terminal. It can inspect a four-channel 200 Hz GUI text recording locally. CH1 on the board corresponds to EXG Channel 0 in the GUI text file. CH4 corresponds to EXG Channel 3.
 
 The recorder’s six-second check shows the rest, hold and release levels on all four inputs. Only the selected channel drives the switch. Start with one differential pair and the shared driven ground. For EMG, follow [the board instructions](https://github.com/OpenBCI/Documentation/blob/e168ecdce018c1d2ce7a4fa0c545c8def4776eec/website/docs/GettingStarted/Biosensing-Setups/02-EMG-Setup.md#obtain-emg-data-with-openbci-ganglion-board). Use battery power and disconnect all electrodes before charging.
 
@@ -23,7 +31,7 @@ cd "$HOME/Downloads/Telepathy-Ganglion-Mac" &&
 bash Start.command
 ```
 
-If the path differs, type `cd ` with a trailing space, drag the extracted folder into Terminal, then press Return. The first run of modes 1–4 downloads packages from PyPI into an isolated .venv in that folder. Keep the extracted files together. Launch only a copy you trust. No administrator access or firmware update is required.
+If the path differs, type `cd ` with a trailing space, drag the extracted folder into Terminal, then press Return. The first run of modes 1–4 and 6 downloads packages from PyPI into an isolated .venv in that folder. Keep the extracted files together. Launch only a copy you trust. No administrator access or firmware update is required.
 
 | Choose | What happens |
 | --- | --- |
@@ -32,6 +40,7 @@ If the path differs, type `cd ` with a trailing space, drag the extracted folder
 | **3 · Ganglion USB** | For the Ganglion BLED112 receiver. Select the matching serial port, then confirm before opening a board. |
 | **4 · Ganglion native** | Uses built-in Bluetooth on a compatible Mac. Only grant Bluetooth permission to a trusted terminal. The BLED112 path is OpenBCI’s documented starting point. |
 | **5 · Setup diagnostics** | Checks the local setup offline. It opens no board, sends no data and installs nothing. See below for the meaning of each result. |
+| **6 · Ganglion Live** | Select a receiver to play and record four independent voices. The equivalent commands use USB or native with `--music`. |
 
 To restart, run `bash Start.command` again. Direct modes are `check`, `practice`, `usb`, `native` and `doctor`, for example `bash Start.command usb`. Add `--no-browser` to leave browser navigation to you. Press Return at the menu for the software check or Q to quit. No hardware session starts without a confirmation.
 

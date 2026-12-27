@@ -57,7 +57,7 @@ footer b{font-weight:800;color:#151932}footer span{display:flex;gap:17px}
 </style>
 <header><div>${readFileSync('public/mark.svg', 'utf8')}Telepathy Studio</div><small>Quick start &nbsp; / &nbsp; OpenBCI EXG Experiment Bundle</small></header>
 <h1>Ganglion on Mac</h1>
-<p class="deck">Use one muscle switch to select targets and compose a phrase.</p>
+<p class="deck">Play four voices with muscle signals and record cues for PyTorch.</p>
 <div class="bar">
  <span>Ganglion<small>4 EXG channels</small></span><i>→</i>
  <span>BrainFlow<small>200 samples/s</small></span><i>→</i>
@@ -66,7 +66,7 @@ footer b{font-weight:800;color:#151932}footer span{display:flex;gap:17px}
 </div>
 <section><i>01</i><div>
  <h2>Check the software first</h2>
- <p>Unzip the kit in Downloads. Run both lines in Terminal. Modes 1–4 need Python 3.11 or 3.12 and internet on first use to install BrainFlow inside the kit.</p>
+ <p>Unzip the kit in Downloads. Run both lines in Terminal. Use Python 3.11 or 3.12 and internet on first use to install BrainFlow inside the kit.</p>
  <pre>cd "$HOME/Downloads/Telepathy-Ganglion-Mac" &amp;&amp;
 bash Start.command</pre>
  <p>Choose <b>1</b> and look for <b>PASS</b> with 400 generated frames. Run the last line again and choose <b>2</b> to rehearse. Press Control+C before switching modes.</p>
@@ -74,15 +74,15 @@ bash Start.command</pre>
 </div></section>
 <section><i>02</i><div>
  <h2>Verify the muscle signal in OpenBCI GUI</h2>
- <p>Use battery power only. Disconnect electrodes before charging. Follow the <a href="https://docs.openbci.com/GettingStarted/Boards/GanglionGS/">Ganglion guide</a> for your board revision. Pick the channel that matches your wiring.</p>
+ <p>Use battery power only. Disconnect electrodes before charging. Check your <a href="https://docs.openbci.com/GettingStarted/Boards/GanglionGS/">board revision</a> and follow the OpenBCI EMG setup.</p>
  <div class="ports"><p><b>CH1 · One muscle</b>For a first test, follow the <a href="${docs}02-EMG-Setup.md#obtain-emg-data-with-openbci-ganglion-board">forearm EMG guide</a> for the channel 1 pair and D_G.</p>
- <p><b>CH4 · Mixed recording</b>In OpenBCI’s <a href="${docs}04-ExG-Setup.md#exg-measurement-with-ganglion-boards">combined EXG example</a>, the muscle pair uses channel 4.</p></div>
+ <p><b>CH1–4 · Four muscles</b>Use switches up, four +/− pairs and one bottom D_G. Nine leads and nine electrodes.</p></div>
  <p>In <a href="https://github.com/OpenBCI/OpenBCI_GUI/releases">OpenBCI GUI</a>, select <b>Ganglion (live)</b>, your receiver and board ID. Stream data. Check for a change on a gentle flex and release. <b>Quit the GUI.</b></p>
 </div></section>
 <section><i>03</i><div>
- <h2>Record and listen to both takes</h2>
- <p>Run <code>bash Start.command</code> again. Choose <b>3 · Ganglion USB</b>. Select the <code>/dev/cu.*</code> port that appeared when the dongle was inserted. For compatible built-in Bluetooth, choose <b>4</b> instead. Confirm with <b>y</b> and keep Terminal open.</p>
- <p style="margin-top:7px">In the local recorder, click <b>Connect Ganglion</b>. Set your channel and local 50 or 60 Hz. Try the six-second signal check. Rest, activate gently and release. With consent, follow the cues, play a phrase, calibrate and repeat. Stop if uncomfortable.</p>
+ <h2>Play and record in Ganglion Live</h2>
+ <p>Run <code>bash Start.command</code> again. Choose <b>6</b>. Select your BLED112 and its new <code>/dev/cu.*</code> port or compatible built-in Bluetooth. Confirm with <b>y</b>. Keep Terminal open. Modes 3 and 4 open the one-switch study.</p>
+ <p style="margin-top:7px">In the local tab, click <b>Connect Ganglion</b>. Set 50 or 60 Hz, enable sound quietly and calibrate for 15 seconds. Stop if uncomfortable. Record <b>Single notes</b> for 48 seconds. Save JSON and copy the <a href="https://linked.davidtphung.com/live/#train">training command</a> under the take.</p>
  <p class="footnote"><b>Finish safely.</b> Raw JSON contains private signals. Save only what you need. Press Control+C in Terminal to release the board. For nonclinical use.</p>
 </div></section>
 <footer><b>NLT143 RESEARCH</b><span><a href="https://github.com/davidtphung/BCI-HUD-UI">GitHub</a><a href="https://linked.davidtphung.com/recorder/#signal-check">Try with Practice</a><a href="https://github.com/brainflow-dev/brainflow/tree/5.19.0">BrainFlow</a><a href="https://linked.davidtphung.com/case-study/#session">Case study</a></span></footer>

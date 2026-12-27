@@ -59,6 +59,15 @@ try {
     await button('CH2').waitFor()
     assert.equal(await button('CH2').getAttribute('aria-pressed'), 'true')
     assert.equal(await page.locator('.local-file input[type=file]').isEnabled(), published)
+    const live = (published ? host : 'preview.example.test') + '/live/?source=ganglion#train'
+    await page.goto('http://' + live, { waitUntil: 'commit' })
+    if (published) await page.waitForURL('https://' + live)
+    await page.getByRole('heading', { name: 'Ganglion Live' }).waitFor()
+    assert.equal(await button('Ganglion').isEnabled(), published)
+    assert.equal(await button('Ganglion').getAttribute('aria-pressed'), String(published))
+    await button('Practice').click()
+    assert.equal(await button('Record').isEnabled(), published)
+    assert.equal(await page.getByLabel('Voice model JSON').isEnabled(), published)
     await page.goto((published ? 'https://' : 'http://') + kit)
     await page.getByRole('heading', { name: 'Ganglion on Mac' }).waitFor()
     if (!published) {

@@ -28,13 +28,19 @@ function add(name, bytes) {
     bytes,
     {
       os: 3,
-      attrs: ((name === 'Start.command' ? 0o100755 : 0o100644) << 16) >>> 0,
+      attrs: ((name.endsWith('.command') ? 0o100755 : 0o100644) << 16) >>> 0,
       mtime: new Date(2026, 11, 27),
     },
   ]
 }
 for (const name of [
   'Start.command',
+  'Train.command',
+  'analysis/live/README.md',
+  'analysis/live/recording.py',
+  'analysis/live/report.py',
+  'analysis/live/train.py',
+  'analysis/live/requirements.txt',
   'bridge/mac.sh',
   'bridge/requirements.txt',
   'bridge/stream.py',
@@ -46,6 +52,7 @@ for (const name of [
 ])
   add(name, readFileSync(name))
 add('README.txt', readFileSync('bridge/QUICKSTART.md'))
+add('Play and train.txt', readFileSync('analysis/live/README.md'))
 add('Quick Start.pdf', readFileSync('dist/' + pdf))
 add('Open Signal Lab.html', Buffer.from(await viewer()))
 add('Open Channel Lab.html', Buffer.from(await viewer('channels')))
@@ -73,6 +80,7 @@ for (const name of [
   'index.html',
   'kit/index.html',
   'recorder/index.html',
+  'live/index.html',
   'datasets/index.html',
   'channels/index.html',
 ]) {

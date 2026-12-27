@@ -198,6 +198,80 @@
     ]
   },
   {
+    "id": "live",
+    "title": "Play, record and train",
+    "category": "Ganglion Live",
+    "href": "../live/",
+    "duration": 48,
+    "description": "A recorded Practice session with generated four-channel muscle signals and the instrument’s own audio. The chord exercise is excerpted from a 72-second take. The model runs locally and has only been tested here with simulated inputs.",
+    "steps": [
+      {
+        "at": 0,
+        "line": "[Four rising notes] Play four voices with generated muscle signals."
+      },
+      {
+        "at": 4,
+        "line": "For a board session, verify the leads in OpenBCI GUI. Quit the GUI."
+      },
+      {
+        "at": 6,
+        "line": "Choose option 6 in the Mac kit, connect and calibrate for 15 seconds."
+      },
+      {
+        "at": 9,
+        "line": "[C, E, G, high C] In Practice, A, S, D and F play one note each."
+      },
+      {
+        "at": 12,
+        "line": "[Two-note chords] Combine inputs to sustain more than one note."
+      },
+      {
+        "at": 16,
+        "line": "[Four notes together] Each channel has its own gate."
+      },
+      {
+        "at": 18,
+        "line": "Save raw JSON, MIDI notes or a WAV render of the performance."
+      },
+      {
+        "at": 22,
+        "line": "For training, follow the guided rest and gesture cues."
+      },
+      {
+        "at": 24,
+        "line": "[Low C] The first cue asks for channel one, then rest."
+      },
+      {
+        "at": 28,
+        "line": "The chord take includes six pairs. This excerpt skips ahead."
+      },
+      {
+        "at": 30,
+        "line": "[C and E] Channels one and two play together."
+      },
+      {
+        "at": 32,
+        "line": "Review the cues and exclude missed gestures before saving JSON."
+      },
+      {
+        "at": 36,
+        "line": "Run the command under your take. Only generated data uses the practice flag."
+      },
+      {
+        "at": 39,
+        "line": "Two rounds train the model. The final round checks unseen cues."
+      },
+      {
+        "at": 42,
+        "line": "Load voice-model.json under Voice settings. Match the source and lead layout."
+      },
+      {
+        "at": 44,
+        "line": "[Two pairs, then a chord] Check the new model at low volume."
+      }
+    ]
+  },
+  {
     "id": "worlds",
     "title": "Everyday interactions",
     "category": "Daily Life",

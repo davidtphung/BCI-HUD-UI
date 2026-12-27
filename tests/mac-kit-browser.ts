@@ -63,6 +63,12 @@ try {
     const command = 'cd "$HOME/Downloads/Telepathy-Ganglion-Mac" &&\nbash Start.command ' + cmd
     assert.equal(await page.evaluate(() => navigator.clipboard.readText()), command)
     assert.equal(await page.locator('pre code').innerText(), command)
+    if (cmd === 'usb' || cmd === 'native') {
+      const music = page.getByRole('checkbox', { name: /Open Ganglion Live/ })
+      await music.check()
+      assert.equal(await page.locator('pre code').innerText(), command + ' --music')
+      await music.uncheck()
+    }
   }
   for (const question of await page.locator('summary').all()) {
     await question.click()

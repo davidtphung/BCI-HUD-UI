@@ -20,5 +20,13 @@ telepathy-cursor-test*.json
 .ipynb_checkpoints/
 telepathy-ganglion*.json
 telepathy-ganglion*.wav
+telepathy-ganglion*.mid
+.venv-train/
+Ganglion-training*/
+Cue report.html
+voice-model.json
+model.pt
+recording-*.npz
+windows.npz
 OpenBCISession_*/
 OpenBCI-RAW-*.txt

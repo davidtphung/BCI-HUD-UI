@@ -56,7 +56,9 @@ export function CopyCommand({ value, label: name }: { value: string; label?: str
 
 export function Terminal({ index, choose }: { index: number; choose: (i: number) => void }) {
   const mode = modes[index]
-  const value = launcherCommand(mode.command)
+  const [live, setLive] = useState(false)
+  const physical = mode.command === 'usb' || mode.command === 'native'
+  const value = launcherCommand(mode.command + (physical && live ? ' --music' : ''))
   return (
     <section className="terminal" aria-labelledby="command-heading">
       <h3 id="command-heading">
@@ -69,11 +71,17 @@ export function Terminal({ index, choose }: { index: number; choose: (i: number)
           </button>
         ))}
       </div>
+      {physical && (
+        <label className="music-option">
+          <input type="checkbox" checked={live} onChange={(e) => setLive(e.target.checked)} />
+          Open Ganglion Live for music and PyTorch recording
+        </label>
+      )}
       <div className="terminal-code">
         <pre>
           <code>{value}</code>
         </pre>
-        <CopyCommand key={mode.command} value={value} />
+        <CopyCommand key={value} value={value} />
       </div>
       <p role="status">{mode.tip}</p>
       <details>
@@ -81,7 +89,8 @@ export function Terminal({ index, choose }: { index: number; choose: (i: number)
         <p>
           Type <code>cd</code> followed by a space, drag the extracted folder into Terminal, then press
           Return. Run <code>bash Start.command</code> for the menu. Press 1 for the check, 2 to rehearse,
-          3 for USB, 4 for native Bluetooth or 5 for <a href="#diagnostics">setup diagnostics</a>.
+          3 for USB, 4 for native Bluetooth, 5 for <a href="#diagnostics">setup diagnostics</a> or 6 for
+          <a href="../live/"> Ganglion Live</a>.
         </p>
       </details>
     </section>
