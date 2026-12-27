@@ -17,6 +17,7 @@ try {
     'case-study/',
     'recorder/#signal-check',
     'kit/#diagnostics',
+    'datasets/',
     'usability/',
     'videos/',
     'return/',
@@ -34,7 +35,7 @@ try {
   }
   assert.deepEqual(failures, [])
   console.log(
-    '::notice title=Secure context::All 10 routes including the signal check and diagnostics opened with valid TLS, secure context and no mixed content.',
+    '::notice title=Secure context::All 11 routes including the datasets, signal check and diagnostics opened with valid TLS, secure context and no mixed content.',
   )
   const links = {
     'portfolio.pdf': 'preview/?file=portfolio',
