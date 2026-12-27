@@ -15,8 +15,8 @@ try {
   const routes = [
     '',
     'case-study/',
-    'recorder/',
-    'kit/',
+    'recorder/#signal-check',
+    'kit/#diagnostics',
     'usability/',
     'videos/',
     'return/',
@@ -27,13 +27,14 @@ try {
   for (const path of routes) {
     const response = await page.goto(root + path)
     assert.equal(response.status(), 200)
+    if (path.includes('#')) await page.locator('#' + path.split('#')[1]).waitFor({ timeout: 12000 })
     assert.equal(await page.evaluate(() => window.isSecureContext), true)
     assert.match((await response.securityDetails()).protocol, /TLS 1\.[23]/)
     assert.equal(await page.getByText(/Simulator only\. Camera/).count(), 0)
   }
   assert.deepEqual(failures, [])
   console.log(
-    '::notice title=Secure context::All 10 routes opened with valid TLS, secure context and no mixed content.',
+    '::notice title=Secure context::All 10 routes including the signal check and diagnostics opened with valid TLS, secure context and no mixed content.',
   )
   const links = {
     'portfolio.pdf': 'preview/?file=portfolio',

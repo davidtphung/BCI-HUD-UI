@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 env:
-  EXPECTED_SHA256: 2615c051a85d5abedfe89ad590b67fe5c57dced50bff83ffbad6d2ab78591e15
+  EXPECTED_SHA256: b1b6efc0f7435ad4ad936981d5a6bf152230cd9c47e8b03e4b86f6b7d1d6b402
 jobs:
   first-visit:
     runs-on: ubuntu-latest
@@ -31,14 +31,14 @@ jobs:
         run: node tests/live-https.mjs
   studio-bridge:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - uses: actions/checkout@v6
         with:
-          ref: e6e33860643f6c7a8c9c536860445a5ea6d37009
+          ref: 08b131bf2f0fdb68580c9022ef91bb427678244f
           path: release
           sparse-checkout: |
             bridge
@@ -63,6 +63,20 @@ jobs:
           ../node_modules/.bin/tsx tests/mac-kit-browser.ts
           python tests/check-mac-kit.py Telepathy-Ganglion-Mac.zip
           echo "::notice title=Mac kit in Chrome::All four entry points, commands, PDF, explicit ZIP download and pinned SHA-256 $EXPECTED_SHA256 passed."
+      - name: Play and export music, rehearse and recover simulated input
+        working-directory: release
+        env:
+          CHROMIUM_PATH: /usr/bin/google-chrome
+          TEST_URL: https://linked.davidtphung.com/
+        shell: bash
+        run: |
+          for test in kit-experience signal-check stream-guard; do
+            ../node_modules/.bin/tsx "tests/$test-browser.ts" 2>&1 | tee "$RUNNER_TEMP/$test.log" || {
+              echo "::error title=$test::$(tail -18 "$RUNNER_TEMP/$test.log" | tr '\n' ' ')"
+              exit 1
+            }
+            echo "::notice title=$test::$(tail -1 "$RUNNER_TEMP/$test.log")"
+          done
       - name: Check synthetic stream from a clean Chrome profile
         run: |
           cd release
@@ -102,7 +116,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: e6e33860643f6c7a8c9c536860445a5ea6d37009
+          ref: 08b131bf2f0fdb68580c9022ef91bb427678244f
           sparse-checkout: |
             bridge
             tests
@@ -126,13 +140,22 @@ jobs:
         working-directory: Mac test/Telepathy-Ganglion-Mac
         shell: bash
         run: |
+          bash Start.command doctor | tee "$RUNNER_TEMP/before.log"
+          grep -F 'packages=install | 4173=free | 8765=free' "$RUNNER_TEMP/before.log"
+          test ! -e .venv
           bash Start.command check > "$RUNNER_TEMP/check.log" 2>&1 || {
             echo "::error title=Mac launcher::$(tail -8 "$RUNNER_TEMP/check.log" | tr '\n' ' ')"
             exit 1
           }
           grep -F 'PASS  Synthetic / 400 frames' "$RUNNER_TEMP/check.log"
-          .venv/bin/python -m unittest discover -s bridge -v
-          echo "::notice title=Mac software check::$(uname -m) $(.venv/bin/python -V) · $(grep -F 'PASS  Synthetic' "$RUNNER_TEMP/check.log") · six launcher tests passed."
+          printf '5\n' | bash Start.command | tee "$RUNNER_TEMP/after.log"
+          grep -F 'packages=ready | 4173=free | 8765=free' "$RUNNER_TEMP/after.log"
+          echo "::notice title=Offline diagnostics::Fresh install, menu option 5 and ready state passed on $(uname -m)."
+          .venv/bin/python -m unittest discover -s bridge -v 2>&1 | tee "$RUNNER_TEMP/launcher-tests.log" || {
+            echo "::error title=Launcher tests::$(tail -12 "$RUNNER_TEMP/launcher-tests.log" | tr '\n' ' ')"
+            exit 1
+          }
+          echo "::notice title=Mac software check::$(uname -m) $(.venv/bin/python -V) · $(grep -F 'PASS  Synthetic' "$RUNNER_TEMP/check.log") · $(grep -E '^Ran [0-9]+ tests' "$RUNNER_TEMP/launcher-tests.log")"
       - name: Run the local studio, inspect the stream and stop the launcher
         working-directory: Mac test/Telepathy-Ganglion-Mac
         shell: bash
@@ -151,10 +174,20 @@ jobs:
                       break
               else:
                   raise RuntimeError('Launcher closed before serving the app')
+              report = subprocess.run(['bash','Start.command','doctor'],text=True,capture_output=True)
+              assert report.returncode == 1 and '4173=busy | 8765=busy' in report.stdout
               for page in ['/', '/kit/', '/recorder/']:
                   with urllib.request.urlopen(origin + page, timeout=5) as response:
                       assert response.status == 200
                       assert b'name="telepathy-kit"' in response.read()
+              clip = 'walkthroughs/switch.mp4'
+              with open('dist/' + clip, 'rb') as src:
+                  clip_bytes = src.read()
+              for item,expected in [('bytes=0-1',clip_bytes[:2]),('bytes=-512',clip_bytes[-512:])]:
+                  req = urllib.request.Request(origin + '/' + clip,headers={'Range':item})
+                  with urllib.request.urlopen(req, timeout=5) as response:
+                      assert response.status == 206
+                      assert response.read() == expected
               for foreign in [None, 'https://linked.davidtphung.com', 'http://localhost:5173']:
                   try:
                       with connect(ws, origin=foreign, proxy=None):
@@ -176,5 +209,5 @@ jobs:
               with socket.socket() as s:
                   s.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)
                   s.bind(('127.0.0.1',port))
-          print('::notice title=Rehearsal::Local studio, guide, recorder, origin isolation, four channels at 200 Hz, interrupt and port release passed.')
+          print('::notice title=Rehearsal::Local studio, guide, recorder, video byte ranges, busy port detection, origin isolation, four channels at 200 Hz, interrupt and port release passed.')
           PY
