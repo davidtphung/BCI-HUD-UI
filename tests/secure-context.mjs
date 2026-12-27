@@ -15,6 +15,8 @@ try {
   const routes = [
     '',
     'case-study/',
+    'recorder/',
+    'kit/',
     'usability/',
     'videos/',
     'return/',
@@ -31,7 +33,7 @@ try {
   }
   assert.deepEqual(failures, [])
   console.log(
-    '::notice title=Secure context::All 8 routes opened with valid TLS, secure context and no mixed content.',
+    '::notice title=Secure context::All 10 routes opened with valid TLS, secure context and no mixed content.',
   )
   const links = {
     'portfolio.pdf': 'preview/?file=portfolio',

@@ -12,6 +12,8 @@ try {
   for (const [initial, js, path] of [
     [secure, true, '/#atlas'],
     [plain, true, '/#atlas'],
+    [secure, true, '/kit/'],
+    [plain, true, '/kit/'],
     [secure, true, '/'],
     [plain, true, '/'],
     [plain, true, '/return/?view=3d#product'],
@@ -39,7 +41,7 @@ try {
       const response = await route.fetch({ maxRedirects: 0 })
       if (response.status() === 200) {
         const target = new URL(request.url()).pathname
-        assert.ok(['/', '/return/'].includes(target))
+        assert.ok(['/', '/return/', '/kit/'].includes(target))
         const expected = await readFile('published' + target + 'index.html')
         if (!(await response.body()).equals(expected)) return route.abort()
       } else if (response.headers().location !== request.url().replace('http:', 'https:'))
@@ -55,7 +57,8 @@ try {
     await page.goto(initial + path, { waitUntil: 'commit' })
     if (js) {
       await page.waitForURL(secure + path)
-      await page.locator(path.startsWith('/return/') ? '.product' : '.field').waitFor()
+      const selector = path.startsWith('/return/') ? '.product' : path === '/kit/' ? 'a[download]' : '.field'
+      await page.locator(selector).waitFor()
       if (path === '/#atlas') await page.locator('.eras button[aria-pressed=true]').waitFor()
       assert.equal(await page.evaluate(() => window.isSecureContext), true)
       assert.equal(await page.getByText(/Simulator only\. Camera/).count(), 0)

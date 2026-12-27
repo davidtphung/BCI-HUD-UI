@@ -5,6 +5,8 @@ on:
     paths: [.github/workflows/check-entry.yml, tests/browser-entry.mjs]
 permissions:
   contents: read
+env:
+  EXPECTED_SHA256: 2615c051a85d5abedfe89ad590b67fe5c57dced50bff83ffbad6d2ab78591e15
 jobs:
   first-visit:
     runs-on: ubuntu-latest
@@ -36,10 +38,11 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v6
         with:
-          ref: 7c1dae859f237740c760682774a2fb3232cbd253
+          ref: e6e33860643f6c7a8c9c536860445a5ea6d37009
           path: release
           sparse-checkout: |
             bridge
+            public/kit
             src
             tests
           persist-credentials: false
@@ -50,6 +53,16 @@ jobs:
         with:
           python-version: "3.12"
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Check guide, copy commands, PDF and archive in clean Chrome
+        working-directory: release
+        env:
+          CHROMIUM_PATH: /usr/bin/google-chrome
+          TEST_URL: https://linked.davidtphung.com/
+          SAVE_KIT: Telepathy-Ganglion-Mac.zip
+        run: |
+          ../node_modules/.bin/tsx tests/mac-kit-browser.ts
+          python tests/check-mac-kit.py Telepathy-Ganglion-Mac.zip
+          echo "::notice title=Mac kit in Chrome::All four entry points, commands, PDF, explicit ZIP download and pinned SHA-256 $EXPECTED_SHA256 passed."
       - name: Check synthetic stream from a clean Chrome profile
         run: |
           cd release
@@ -79,3 +92,89 @@ jobs:
         run: |
           ../node_modules/.bin/tsx tests/recorder-browser.ts
           echo '::notice title=Practice::Both practice rounds, five recorded segments, WAV and JSON exports, case study, raw replay and damaged file rejection passed on the public release.'
+  mac-launcher:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: e6e33860643f6c7a8c9c536860445a5ea6d37009
+          sparse-checkout: |
+            bridge
+            tests
+            public/kit
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Verify the public archive against the pinned release before extraction
+        shell: bash
+        run: |
+          file=Telepathy-Ganglion-Mac.zip
+          curl --proto '=https' --fail --silent --show-error --retry 2 --max-time 90 "https://linked.davidtphung.com/kit/$file" -o "$file"
+          echo "$EXPECTED_SHA256  $file" | shasum -a 256 -c -
+          python tests/check-mac-kit.py "$file"
+          ditto -x -k "$file" 'Mac test'
+          cd 'Mac test/Telepathy-Ganglion-Mac'
+          test -x Start.command
+          echo "::notice title=Published ZIP::Verified SHA-256, guide, launcher files and executable permission on macOS $(sw_vers -productVersion) $(uname -m)."
+      - name: Install and exercise BrainFlow with no board
+        working-directory: Mac test/Telepathy-Ganglion-Mac
+        shell: bash
+        run: |
+          bash Start.command check > "$RUNNER_TEMP/check.log" 2>&1 || {
+            echo "::error title=Mac launcher::$(tail -8 "$RUNNER_TEMP/check.log" | tr '\n' ' ')"
+            exit 1
+          }
+          grep -F 'PASS  Synthetic / 400 frames' "$RUNNER_TEMP/check.log"
+          .venv/bin/python -m unittest discover -s bridge -v
+          echo "::notice title=Mac software check::$(uname -m) $(.venv/bin/python -V) · $(grep -F 'PASS  Synthetic' "$RUNNER_TEMP/check.log") · six launcher tests passed."
+      - name: Run the local studio, inspect the stream and stop the launcher
+        working-directory: Mac test/Telepathy-Ganglion-Mac
+        shell: bash
+        run: |
+          .venv/bin/python - <<'PY'
+          import json, signal, socket, subprocess, urllib.request
+          from websockets.sync.client import connect
+          from websockets.exceptions import InvalidStatus
+          origin = 'http://127.0.0.1:4173'
+          ws = 'ws://127.0.0.1:8765'
+          kit = subprocess.Popen(['bash', 'Start.command', 'practice', '--no-browser'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+          try:
+              for line in kit.stdout:
+                  print(line, end='')
+                  if 'Keep this window open' in line:
+                      break
+              else:
+                  raise RuntimeError('Launcher closed before serving the app')
+              for page in ['/', '/kit/', '/recorder/']:
+                  with urllib.request.urlopen(origin + page, timeout=5) as response:
+                      assert response.status == 200
+                      assert b'name="telepathy-kit"' in response.read()
+              for foreign in [None, 'https://linked.davidtphung.com', 'http://localhost:5173']:
+                  try:
+                      with connect(ws, origin=foreign, proxy=None):
+                          raise AssertionError('Unexpected origin accepted')
+                  except InvalidStatus as exc:
+                      assert exc.response.status_code == 403
+              with connect(ws, origin=origin, proxy=None) as client:
+                  frames = []
+                  while len(frames) < 200:
+                      frames.extend(json.loads(client.recv(timeout=3)))
+                  assert all(row['board']=='Synthetic' and len(row['ch']) == 4 for row in frames)
+                  assert all(b['t_ms']-a['t_ms']==5 for a,b in zip(frames, frames[1:]))
+          finally:
+              if kit.poll() is None:
+                  kit.send_signal(signal.SIGINT)
+              kit.communicate(timeout=15)
+              assert kit.returncode==0
+          for port in (4173,8765):
+              with socket.socket() as s:
+                  s.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)
+                  s.bind(('127.0.0.1',port))
+          print('::notice title=Rehearsal::Local studio, guide, recorder, origin isolation, four channels at 200 Hz, interrupt and port release passed.')
+          PY

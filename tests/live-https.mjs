@@ -12,6 +12,7 @@ const pages = [
   '/case-study/',
   '/usability/',
   '/recorder/',
+  '/kit/',
   '/videos/',
   '/return/',
   '/return/play/',
@@ -23,7 +24,7 @@ const pages = [
   '/preview/?file=session',
   '/preview/?file=portfolio',
 ]
-const assets = ['/return/instrument.glb', '/frames/studio-2.webp', '/frames/return-1.webp']
+const assets = ['/return/instrument.glb', '/frames/studio-2.webp', '/frames/return-1.webp', '/kit/Ganglion-Mac-Quick-Start.pdf', '/kit/SHA256.txt']
 function note(label, ...values) {
   const message = values.join(' ').replaceAll('%', '%25').replaceAll('\r', '%0D').replaceAll('\n', '%0A')
   console.log('::notice title=' + label + '::' + message)
@@ -54,7 +55,7 @@ for (const [type, query] of [
   ['AAAA', resolve6(domain)],
   ['CAA for parent', resolveCaa(zone)],
 ]) {
-  query.then((values) => note(type, JSON.stringify(values))).catch((e) => note(type, e.code))
+  query.then((values) => console.log(type, JSON.stringify(values))).catch((e) => console.log(type, e.code))
 }
 for (const ip of await resolve4(domain)) {
   await check('Certificate ' + ip, async () => {
@@ -65,7 +66,7 @@ for (const ip of await resolve4(domain)) {
     const cert = res.socket.getPeerCertificate(true)
     res.resume()
     assert.equal(res.socket.authorized, true)
-    note('Valid TLS chain', ip, cert.subject.CN, cert.issuer.CN, cert.issuerCertificate.issuer.CN, cert.fingerprint256)
+    console.log('Valid TLS chain', ip, cert.subject.CN, cert.issuer.CN, cert.issuerCertificate.issuer.CN, cert.fingerprint256)
   })
 }
 await check('Certificate', async () => {
@@ -96,7 +97,7 @@ for (const path of pages.concat(assets)) {
       assert.match(data.toString(), /Content-Security-Policy/i)
       assert.match(data.toString(), /<script[^>]+src=/i)
     } else {
-      assert.ok(data.equals(await readFile('public' + path)), 'Different bytes from release')
+      assert.ok(data.equals(await readFile('published' + path)), 'Different bytes from release')
     }
   })
   const query = path === '/return/' ? '?view=3d' : ''

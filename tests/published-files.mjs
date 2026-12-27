@@ -14,17 +14,18 @@ const failures = []
 let trusted = 0
 const checks = {}
 async function validate(path) {
-  assert.doesNotMatch(path, /\.(fig|zip|xlsx|pdf|blend)$/i)
+  if (!['/kit/Telepathy-Ganglion-Mac.zip', '/kit/Ganglion-Mac-Quick-Start.pdf'].includes(path))
+    assert.doesNotMatch(path, /\.(fig|zip|xlsx|pdf|blend)$/i)
   const expected = await readFile(resolve(root, '.' + path))
   const page = path.endsWith('/index.html')
   const url = 'https://' + host + (page ? path.slice(0, -10) : path)
   const options = { redirect: 'manual', signal: AbortSignal.timeout(30000) }
   const response = await fetch(url, options)
-  assert.equal(response.status, 200)
+  assert.equal(response.status, 200, 'Status ' + response.status)
   const bytes = Buffer.from(await response.arrayBuffer())
   assert.ok(bytes.equals(expected), 'File mismatch')
   trusted++
-  if (page || path.startsWith('/return/') || path === '/portfolio.pdf') checks[path] = bytes.length
+  if (page || path.startsWith('/return/') || path.startsWith('/kit/')) checks[path] = bytes.length
 }
 await Promise.all(
   Array.from({ length: 4 }, async () => {
@@ -33,7 +34,12 @@ await Promise.all(
       try {
         await validate(path)
       } catch (e) {
-        failures.push(path + ' ' + (e.cause?.code ?? e.code ?? 'failed'))
+        console.log('Retrying', path, e.message)
+        try {
+          await validate(path)
+        } catch (retry) {
+          failures.push(path + ' ' + (retry.cause?.code ?? retry.message.split('\n')[0]))
+        }
       }
     }
   }),
