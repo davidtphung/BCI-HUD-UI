@@ -1,0 +1,1 @@
+import{a as e}from"./createLucideIcon-CBnWppAk.js";const c=[["circle",{cx:"8",cy:"18",r:"4",key:"1fc0mg"}],["path",{d:"M12 18V2l7 4",key:"g04rme"}]],o=e("music-2",c),a=typeof document<"u"&&!!document.querySelector('meta[name="telepathy-kit"]');export{o as M,a as p};
