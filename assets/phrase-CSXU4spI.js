@@ -1,0 +1,1 @@
+function n(e){if(!e.length||e.length>8||!Array.from(e).every(r=>Number.isInteger(r)&&r>=0&&r<8))throw new Error("Choose one to eight notes from the studio pads.");return"#music/"+e.join("")}function o(e){const r=/^#music\/([0-7]{1,8})$/.exec(e)?.[1];if(!r)return null;const t=[...r].map(Number);for(;t.length<8;)t.push(-1);return t}export{n as p,o as r};
