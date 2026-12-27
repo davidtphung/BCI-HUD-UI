@@ -236,6 +236,7 @@
 }
 .scope-plot {
   position: relative;
+  contain: layout;
 }
 .scope-plot canvas {
   position: absolute;
@@ -251,7 +252,6 @@
   bottom: 0;
   width: 1px;
   background: #ffffffcf;
-  will-change: transform;
 }
 .scope-hair:before {
   content: '';

@@ -106,6 +106,21 @@ try {
   await pressed('CH2')
   await button('Jump to Hold').click()
   assert.equal(await page.getByLabel('Trace time').inputValue(), '600')
+  // Change the containing block and measure in the same frame, before any
+  // ResizeObserver callback. A paused playhead must retain its sample position.
+  const drift = await page.locator('.scope-plot').evaluate((plot) => {
+    const line = plot.querySelector('.scope-hair')!
+    const root = plot as HTMLElement
+    const original = root.style.width
+    try {
+      root.style.width = '120px'
+      const rect = plot.getBoundingClientRect()
+      return Math.abs(line.getBoundingClientRect().left - rect.left - ((rect.width - 1) * 600) / 1199)
+    } finally {
+      root.style.width = original
+    }
+  })
+  assert.ok(drift < 0.1, 'Cursor shifted by ' + drift + ' px during resize')
   await button('RMS').click()
   await button('Play trace').click()
   await page.waitForFunction(
@@ -140,7 +155,7 @@ try {
   assert.match(await page.getByLabel('Batch example').innerText(), /first_batch\(40, 64\)/)
   assert.match(
     (await link('Dataset bundle').getAttribute('href')) ?? '',
-    /releases\/tag\/ganglion-lab-v1\.1\.0$/,
+    /releases\/tag\/ganglion-lab-v1\.1\.1$/,
   )
   assert.match((await link('Two-page guide').getAttribute('href')) ?? '', /Ganglion-Channel-Guide\.pdf$/)
   await page.getByText('See the model results and their limits').click()

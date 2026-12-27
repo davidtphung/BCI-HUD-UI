@@ -120,7 +120,7 @@ Camera, board input and local file selection require a secure browser context su
 
 ## Four-channel simulation datasets
 
-[Browse the complete release](https://github.com/davidtphung/BCI-HUD-UI/releases/tag/ganglion-lab-v1.1.0) for the two-page guide, simulated OpenBCI playback tests, both offline labs and the training data.
+[Browse the complete release](https://github.com/davidtphung/BCI-HUD-UI/releases/tag/ganglion-lab-v1.1.1) for the two-page guide, simulated OpenBCI playback tests, both offline labs and the training data.
 
 [Rehearse CH1–CH4](https://linked.davidtphung.com/channels/) · [Learn PyTorch](analysis/datasets/LEARN.md) · [Run the notebook in Colab](https://colab.research.google.com/github/davidtphung/BCI-HUD-UI/blob/claw/analysis/datasets/Ganglion.ipynb) · [Turn the four channels into music](https://colab.research.google.com/github/davidtphung/BCI-HUD-UI/blob/claw/analysis/datasets/Ganglion-Sound.ipynb)
 

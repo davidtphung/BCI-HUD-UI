@@ -103,7 +103,10 @@ export function Scope({
       const i = Math.max(0, Math.min(Math.floor(n), count - 1))
       cursor.current = i
       const seconds = (i * protocol.stepMs + originMs) / 1000
-      line.style.transform = 'translateX(' + ((canvas.clientWidth - 1) * i) / (count - 1) + 'px)'
+      // Keep the cursor tied to the plot even during a resize, before the
+      // observer redraws the canvas. Account for the one-pixel line at the end.
+      const fraction = i / (count - 1)
+      line.style.left = 'calc(' + 100 * fraction + '% - ' + fraction + 'px)'
       range.value = String(i)
       range.setAttribute('aria-valuetext', seconds.toFixed(3) + ' seconds')
       time.textContent = seconds.toFixed(3) + ' s'
