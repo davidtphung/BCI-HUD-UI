@@ -5,7 +5,14 @@ import { renderLoop } from '../engine/wave'
 import { notes, playNote, enableAudio, tone } from '../engine/audio'
 import type { Frame } from '../adapters/SignalAdapter'
 export const scenes = ['Music maker', 'Desktop', 'Text entry', 'Smart home', 'Quick phrases', 'Joystick']
-export type Access = { scan: boolean; dwell: boolean; speed: number; locked: boolean; teleport: boolean }
+export type Access = {
+  notesOnly: boolean
+  scan: boolean
+  dwell: boolean
+  speed: number
+  locked: boolean
+  teleport: boolean
+}
 function Music({ locked }: { locked: boolean }) {
   const [listening, listen] = useState(false)
   const [steps, setSteps] = useState<number[]>(Array(8).fill(-1)),
@@ -368,6 +375,7 @@ export function DailyLife({
   frame: () => Frame
 }) {
   const ref = useRef<HTMLDivElement>(null)
+  const [, redraw] = useState(0)
   useEffect(() => {
     const el = ref.current!
     let i = 0,
@@ -375,7 +383,11 @@ export function DailyLife({
       timer = 0
     const items = () =>
       Array.from(
-        (el.querySelector('.wheel') ?? el).querySelectorAll<HTMLButtonElement>('button:not(:disabled)'),
+        (
+          (access.notesOnly && scene === 0 ? el.querySelector('.pads') : null) ??
+          el.querySelector('.wheel') ??
+          el
+        ).querySelectorAll<HTMLButtonElement>('button:not(:disabled)'),
       )
     const focus = (b?: HTMLElement) => {
       if (b === hover) return
@@ -422,7 +434,8 @@ export function DailyLife({
       if (!access.locked && hover && el.contains(hover)) hover.click()
     }
     const tap = (e: MouseEvent) => {
-      if (access.teleport && !(e.target as Element).closest('button,select')) activate()
+      if (!access.scan && access.teleport && !(e.target as Element).closest('button,select,label,input'))
+        activate()
     }
     el.addEventListener('pointermove', over)
     el.addEventListener('pointerleave', leave)
@@ -438,9 +451,31 @@ export function DailyLife({
       el.removeEventListener('click', tap)
       window.removeEventListener('studio-switch', activate)
     }
-  }, [scene, access.scan, access.speed, access.dwell, access.locked, access.teleport, frame])
+  }, [
+    scene,
+    access.notesOnly,
+    access.scan,
+    access.speed,
+    access.dwell,
+    access.locked,
+    access.teleport,
+    frame,
+  ])
   return (
     <div className="daily" ref={ref} inert={access.locked}>
+      {scene === 0 && access.scan && (
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={access.notesOnly}
+            onChange={(e) => {
+              access.notesOnly = e.target.checked
+              redraw((n) => n + 1)
+            }}
+          />
+          Scan note pads only
+        </label>
+      )}
       {
         [
           <Music locked={access.locked} />,

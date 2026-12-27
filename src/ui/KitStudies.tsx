@@ -1,0 +1,194 @@
+import { useState } from 'react'
+import { ArrowRight } from 'lucide-react'
+import { Detector } from '../engine/dsp'
+
+// A controlled envelope with one unintended excursion and three requested gestures.
+// Feed 5 ms values to the same rising-edge detector used by the board.
+const values = Array.from({ length: 800 }, (_, i) => {
+  const peak = (at: number, uv: number) => uv * Math.exp(-(((i - at) / 34) ** 2))
+  return 4 + peak(110, 6) + peak(295, 14) + peak(485, 21) + peak(683, 13)
+})
+function SwitchStudy() {
+  const [threshold, choose] = useState(14)
+  const detector = new Detector()
+  detector.status = 'Calibrated'
+  detector.threshold = threshold
+  const hits = values.flatMap((v, i) => (detector.step(5 * i, v, 0) ? [i] : []))
+  const errors = hits.filter((i) => i < 200).length
+  const x = (i: number) => 20 + i * 0.55
+  const y = (v: number) => 150 - v * 5
+  const score = hits.length - errors + '/3 intended · ' + errors + ' extra'
+  return (
+    <figure className="motion-plot kit-plot">
+      <div className="plot-head">
+        <span>Detected clicks</span>
+        <strong aria-live="polite">{score}</strong>
+      </div>
+      <svg
+        viewBox="0 0 480 184"
+        role="img"
+        aria-label={'One unintended peak, then three gestures. ' + score}
+      >
+        {['Noise', 'Gesture 1', 'Gesture 2', 'Gesture 3'].map((name, i) => (
+          <g key={name}>
+            <rect
+              x={x(i * 200)}
+              width="108"
+              y="10"
+              height="140"
+              rx="4"
+              fill={i === 0 ? '#ff967e16' : '#ffffff06'}
+            />
+            <text x={x(i * 200) + 54} textAnchor="middle" y="174">
+              {name}
+            </text>
+          </g>
+        ))}
+        <path
+          stroke="#c8adff"
+          strokeWidth="2"
+          strokeDasharray="4 4"
+          d={'M20 ' + y(threshold) + 'h440'}
+        />
+        <polyline
+          points={values.map((v, i) => x(i) + ',' + y(v)).join(' ')}
+          fill="none"
+          stroke="#77efda"
+          strokeWidth="2.6"
+        />
+        {hits.map((i) => (
+          <circle key={i} cx={x(i)} cy={y(values[i])} r="5" fill={i < 200 ? '#ffa990' : 'white'} />
+        ))}
+      </svg>
+      <figcaption>
+        <span>Threshold</span>
+        {[8, 14, 20].map((v) => (
+          <button key={v} aria-pressed={threshold === v} onClick={() => choose(v)}>
+            {v} µV
+          </button>
+        ))}
+      </figcaption>
+      <small>Simulated EMG envelope · 4 seconds · 200 Hz · dots mark accepted clicks</small>
+    </figure>
+  )
+}
+
+function ScanStudy() {
+  const [speed, set] = useState(800)
+  return (
+    <figure className="shift-bench kit-scan">
+      <div className="bench-head">
+        <span>Time for one cycle</span>
+        <strong>{speed} ms / item</strong>
+      </div>
+      {[22, 8].map((n) => (
+        <div key={n}>
+          <div className="scan-bar">
+            <span>{n === 22 ? 'All controls' : 'Note pads'}</span>
+            <b>{((n * speed) / 1000).toFixed(1)} s</b>
+          </div>
+          <svg viewBox="0 0 438 20" aria-hidden="true">
+            {Array.from({ length: n }, (_, i) => (
+              <rect
+                key={i}
+                width="16"
+                height="20"
+                x={20 * i}
+                rx="3"
+                fill={n === 22 ? '#9c92cb' : '#6137df'}
+              />
+            ))}
+          </svg>
+        </div>
+      ))}
+      <label>
+        Scan interval
+        <input
+          aria-label="Scan interval"
+          type="range"
+          min="300"
+          max="2000"
+          step="50"
+          value={speed}
+          onChange={(e) => set(+e.target.value)}
+        />
+      </label>
+      <figcaption>
+        Calculated from the empty music editor. Each block is one enabled button. Undo and Save WAV
+        become available as you record.
+      </figcaption>
+    </figure>
+  )
+}
+
+export function KitStudies() {
+  return (
+    <>
+      <section id="openbci">
+        <h2>
+          <span>09 / OpenBCI · Target selection</span>Can one gesture produce just one click?
+        </h2>
+        <div>
+          <p>
+            A person who can briefly tense a muscle may still struggle to aim a cursor. In WebGrid, a
+            highlight moves between targets. A muscle contraction selects the highlighted target.
+          </p>
+          <p>
+            Too sensitive, and a small disturbance selects a tile. Too strict, and a lighter gesture
+            disappears. Try each threshold on the same four seconds of simulated input.
+          </p>
+          <SwitchStudy />
+          <p>
+            The prototype learns a threshold from rest and activity, waits for release, then ignores
+            repeat clicks for 350 ms. Blink input starts off so a second channel cannot silently add
+            clicks.
+          </p>
+          <p>
+            <b>Try it on the kit.</b> Calibrate, rest for ten seconds and check for stray clicks. Reset
+            the count and try three gestures. Then choose Scan targets and run a 20-second trial. Compare
+            false clicks and selection time at two scan speeds.
+          </p>
+          <a className="case-cta" href="../#openbci">
+            Set up the Ganglion <ArrowRight size={16} />
+          </a>
+        </div>
+      </section>
+      <section id="note-scan">
+        <h2>
+          <span>10 / OpenBCI · Music</span>How long until the next note?
+        </h2>
+        <div>
+          <p>
+            Imagine missing G while recording a phrase. In the full editor, the highlight passes the
+            sequencer and transport controls before G comes back. A musician who uses a single switch has
+            to wait through every step.
+          </p>
+          <ScanStudy />
+          <p>
+            Scanning just the eight pads shortens the cycle. The tradeoff is access to Record, Undo and
+            playback. Keep the full scan when working independently, or have a partner set up recording
+            before switching to pads.
+          </p>
+          <p>
+            <b>Try it on the kit.</b> Choose Scan notes. Play C, E, G and C′ twice, once with each scan
+            mode. Keep the interval fixed. Count missed notes and extra activations, time each phrase and
+            ask which pace felt sustainable.
+          </p>
+          <p>
+            These are engineering examples and proposed usability tasks. The charts contain no
+            participant or patient data. The kit uses surface muscle signals, with optional eye-movement
+            input.
+          </p>
+          <div className="proof-links">
+            <a href="../#openbci" className="case-cta">
+              Set up note scanning <ArrowRight size={16} />
+            </a>
+            <a className="to-lab" href="../#music">
+              Play without a board
+            </a>
+          </div>
+        </div>
+      </section>
+    </>
+  )
+}

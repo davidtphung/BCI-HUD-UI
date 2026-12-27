@@ -37,6 +37,7 @@ export const defaultOptions = {
   reduce: false,
   dwell: false,
   scan: false,
+  notesOnly: false,
   speed: 800,
   grid: 5,
   recipe: 1,
@@ -66,6 +67,15 @@ export class Runtime {
   getFrame = () => this.frame
   kernel: Kernel = new Fallback()
   detector = new Detector()
+  emgChannel = 0
+  blink = false
+  resetSwitch() {
+    this.detector = new Detector()
+    this.kernel.dsp_reset(this.opts.frequency)
+    this.history = []
+    this.pendingTap = 0
+    this.engine.machine.reset()
+  }
   targets: Target[] = []
   active = 0
   focus = -1
@@ -263,8 +273,10 @@ export class Runtime {
   get sourceLabel() {
     return this.chosen === 'Playback'
       ? 'Playback'
-      : this.chosen === 'Ganglion'
-        ? 'Ganglion'
+      : this.adapter instanceof GanglionWS
+        ? this.adapter.live
+          ? this.adapter.board
+          : 'Simulator'
         : this.chosen === 'Webcam'
           ? 'Webcam'
           : 'Simulator'
@@ -290,7 +302,12 @@ export class Runtime {
         ...this.opts,
         sim: { ...this.sim.settings },
         source: this.chosen,
-        board: this.adapter instanceof GanglionWS ? this.adapter.board : null,
+        board: this.adapter instanceof GanglionWS && this.adapter.live ? this.adapter.board : null,
+        ...(this.chosen === 'Ganglion' && {
+          emgChannel: this.emgChannel + 1,
+          blink: this.blink,
+          thresholdUv: this.detector.status === 'Calibrated' ? this.detector.threshold : null,
+        }),
       },
       events: [],
       frames: [],
@@ -301,6 +318,7 @@ export class Runtime {
   }
   async source(source: Source, recording?: Playback) {
     if (!window.isSecureContext && source !== 'Simulator') return
+    if (this.trial) this.cancel()
     const request = ++this.sourceRequest
     this.adapter.dispose?.()
     this.adapter = this.sim
@@ -308,12 +326,16 @@ export class Runtime {
     this.endLabInteraction()
     this.sourceMessage = ''
     this.sim.reset()
-    this.kernel.dsp_reset(this.opts.frequency)
-    this.detector = new Detector()
+    this.blink = false
+    this.resetSwitch()
     this.refresh()
     try {
       if (source === 'Ganglion')
         this.adapter = new GanglionWS(this.sim, (s) => {
+          if (request !== this.sourceRequest) return
+          // Never combine real, synthetic and fallback frames in one benchmark.
+          if (this.trial && (this.trial.settings.board || s.endsWith('· live'))) this.cancel()
+          this.resetSwitch()
           this.sourceMessage = s
           this.refresh()
         })
@@ -575,16 +597,21 @@ export class Runtime {
       e = this.engine
     if (f.source !== 'Simulator') this.moved = true
     const valid = !f.packet_dropped
-    const filtered = f.ch.map((x, i) => this.kernel.dsp_sample(i, x))
+    const filtered = f.ch.map((x, i) =>
+      f.source === 'Ganglion' && !valid ? 0 : this.kernel.dsp_sample(i, x),
+    )
     if (f.source === 'Ganglion') {
-      const rms = this.kernel.dsp_rms(0)
+      const rms = this.kernel.dsp_rms(this.emgChannel)
       f.intent_energy = this.detector.status === 'Calibrated' ? clamp(rms / this.detector.threshold) : 0
-      if (valid && this.detector.step(t, rms, filtered[1])) f.commit_pulse = true
+      // The board transmits samples. Only the local detector can emit a switch event.
+      f.commit_pulse = valid && this.detector.step(t, rms, this.blink ? filtered[1] : 0)
+      f.trigger_state = f.commit_pulse ? 'commit' : null
     }
     // Relative SNR proxy: filtered power vs. high-frequency sample difference.
-    this.signalPower += 0.01 * (filtered[0] ** 2 - this.signalPower)
-    this.noisePower += 0.01 * ((f.ch[0] - this.previousSample) ** 2 / 2 - this.noisePower)
-    this.previousSample = f.ch[0]
+    const channel = f.source === 'Ganglion' ? this.emgChannel : 0
+    this.signalPower += 0.01 * (filtered[channel] ** 2 - this.signalPower)
+    this.noisePower += 0.01 * ((f.ch[channel] - this.previousSample) ** 2 / 2 - this.noisePower)
+    this.previousSample = f.ch[channel]
     this.snr = 10 * Math.log10(Math.max(0.01, this.signalPower) / Math.max(0.01, this.noisePower))
     this.received += +valid
     if (++this.samples === 200) {

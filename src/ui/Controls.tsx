@@ -5,6 +5,7 @@ import { defaultOptions, labels } from '../engine/Runtime'
 import { defaults, Playback, type Source } from '../adapters/SignalAdapter'
 import { saveJSON, savePNG, Scoreboard } from './Scoreboard'
 import { enableAudio } from '../engine/audio'
+import { GanglionPanel } from './GanglionPanel'
 import { scenes } from './DailyLife'
 import { ResearchCredit } from './ResearchCredit'
 
@@ -314,7 +315,15 @@ export function Drawer({
     </dialog>
   )
 }
-export function Settings({ r }: { r: Runtime }) {
+export function Settings({
+  r,
+  launch,
+  showKit,
+}: {
+  r: Runtime
+  launch: (mode: 'WebGrid' | 'Daily Life') => void
+  showKit: boolean
+}) {
   const s = r.sim.settings,
     [error, setError] = useState('')
   const sim = (k: keyof typeof s, name: string, max: number, unit = '', step = 1) => (
@@ -347,6 +356,9 @@ export function Settings({ r }: { r: Runtime }) {
         ))}
       </div>
       <p>{r.sourceMessage}</p>
+      {(r.chosen === 'Ganglion' || (showKit && r.chosen === 'Simulator')) && (
+        <GanglionPanel r={r} launch={launch} />
+      )}
       {r.chosen === 'Simulator' && (
         <>
           <div className="row">
@@ -409,24 +421,6 @@ export function Settings({ r }: { r: Runtime }) {
           <p>{error}</p>
         </>
       )}
-      {r.chosen === 'Ganglion' && (
-        <>
-          <p>
-            Run the BrainFlow bridge on this computer at ws://localhost:8765. Aim with a pointer or use
-            scanning. CH1 measures EMG, CH2 checks for EOG blinks.
-          </p>
-          <button
-            className="primary"
-            disabled={r.frame.source !== 'Ganglion'}
-            onClick={() => r.detector.start()}
-          >
-            Calibrate · 5 s rest + 5 s clench
-          </button>
-          <p aria-live="polite">
-            {r.detector.status} · Threshold {r.detector.threshold.toFixed(1)} µV
-          </p>
-        </>
-      )}
       <h3>Signal processing</h3>
       <div className="row">
         <span>Notch filter</span>
@@ -435,9 +429,11 @@ export function Settings({ r }: { r: Runtime }) {
             <button
               key={hz}
               aria-pressed={r.opts.frequency === hz}
+              disabled={!!r.trial}
               onClick={() => {
+                if (r.opts.frequency === hz) return
                 r.opts.frequency = hz
-                r.kernel.dsp_reset(hz)
+                r.resetSwitch()
                 r.refresh()
               }}
             >

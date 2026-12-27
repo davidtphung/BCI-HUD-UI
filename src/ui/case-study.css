@@ -303,3 +303,41 @@
     font-size: 17px;
   }
 }
+.kit-plot {
+  margin: 22px 0;
+}
+.kit-plot .plot-head,
+.kit-plot figcaption {
+  flex-wrap: wrap;
+}
+.kit-plot .plot-head strong {
+  font-size: clamp(13px, 2vw, 18px);
+}
+.kit-scan .bench-head {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.kit-scan .bench-head strong {
+  font-size: 16px;
+}
+.kit-scan svg {
+  display: block;
+  width: 100%;
+}
+.kit-scan label,
+.scan-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 20px 0 8px;
+  gap: 16px;
+  font-size: 14px;
+}
+.kit-scan input[type='range'] {
+  flex: 1;
+  min-width: 60px;
+  accent-color: #6137df;
+}
+.scan-bar b {
+  font: 600 14px var(--mono);
+}

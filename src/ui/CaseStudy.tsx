@@ -9,6 +9,7 @@ import './case-study.css'
 import { CustomSpringAnimator } from '../engine/CustomSpringAnimator'
 import { springBench } from '../engine/springBench'
 import { Proof, KilledIdeas, PortfolioPDF, SourceLinks, repo, source, figma } from './Portfolio'
+import { KitStudies } from './KitStudies'
 import { ResearchCredit } from './ResearchCredit'
 
 // Replay the same one-dimensional input as the overshoot regression check.
@@ -142,6 +143,9 @@ function CaseStudy() {
             <div className="proof-links">
               <a className="case-cta" href="../">
                 Try the prototype <ArrowRight size={15} />
+              </a>
+              <a href="#openbci" className="to-lab">
+                OpenBCI studies ↓
               </a>
               <Proof href={repo}>
                 <Github size={16} />
@@ -313,6 +317,7 @@ function CaseStudy() {
             </div>
           </div>
         </section>
+        <KitStudies />
         <p className="disclosure">
           Independent design exploration by David T Phung. No affiliation with Neuralink. For simulation
           and prototyping only.

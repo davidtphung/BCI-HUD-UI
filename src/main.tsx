@@ -62,7 +62,8 @@ function App() {
   })
   const [meter] = useState(() => new FrameMeter())
   const [, update] = useReducer((n) => n + 1, 0)
-  const [panel, setPanel] = useState<Panel>(null)
+  const [panel, setPanel] = useState<Panel>(location.hash === '#openbci' ? 'Signal settings' : null)
+  const [showKit, setKit] = useState(location.hash === '#openbci')
   const [osc, showScope] = useState(false),
     [full, setFull] = useState(false),
     [scene, setScene] = useState(0)
@@ -106,6 +107,7 @@ function App() {
   function go(m: Mode) {
     setFull(false)
     setPanel(null)
+    setKit(false)
     setScene(0)
     r.setMode(m)
     history.replaceState(
@@ -583,6 +585,28 @@ function App() {
             {r.frame.source === 'Ganglion' ? ' · ' + r.detector.status : ''}
           </p>
         )}
+        {!active && !demo && !comparison && !parked && (lab || daily || atlas) && (
+          <section className="study-links kit-entry" aria-label="OpenBCI experiments">
+            <Activity aria-hidden="true" />
+            <div>
+              <h2>OpenBCI Ganglion</h2>
+              <p>Use one muscle gesture to play a note or choose a target.</p>
+            </div>
+            <a
+              href="#openbci"
+              onClick={(e) => {
+                e.preventDefault()
+                setKit(true)
+                setPanel('Signal settings')
+              }}
+            >
+              {r.chosen === 'Ganglion' ? 'Check signal' : 'Set up kit'}
+            </a>
+            <a href="./case-study/#openbci" target="_blank" rel="noreferrer">
+              Case studies <ArrowUpRight />
+            </a>
+          </section>
+        )}
         {daily && scene === 0 && (
           <section className="study-links" aria-label="Return music study">
             <AudioLines aria-hidden="true" />
@@ -694,7 +718,16 @@ function App() {
         </Drawer>
       )}
       {panel && (
-        <Drawer key={panel} title={panel} close={() => setPanel(null)}>
+        <Drawer
+          key={panel}
+          title={panel}
+          close={() => {
+            setPanel(null)
+            setKit(false)
+            if (location.hash === '#openbci')
+              history.replaceState(null, '', location.pathname + location.search)
+          }}
+        >
           {panel === 'Portfolio' ? (
             <Portfolio
               lab={() => (lab ? setPanel(null) : go('Spring Lab'))}
@@ -714,7 +747,17 @@ function App() {
           ) : panel === 'Under the Hood & Deleted Ideas' ? (
             <Engineering meter={meter} />
           ) : panel === 'Signal settings' ? (
-            <Settings r={r} />
+            <Settings
+              r={r}
+              showKit={showKit}
+              launch={(m) => {
+                enableAudio()
+                s.scan = true
+                s.dwell = false
+                s.notesOnly = m === 'Daily Life'
+                go(m)
+              }}
+            />
           ) : panel === 'Telemetry & export' ? (
             <Report r={r} />
           ) : (

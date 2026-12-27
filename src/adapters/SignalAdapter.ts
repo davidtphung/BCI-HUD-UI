@@ -183,6 +183,15 @@ export class GanglionWS implements InputAdapter {
   private latest = blank('Ganglion')
   private lastData = -Infinity
   board = ''
+  private arrivals: number[] = []
+  private started = -Infinity
+  get live() {
+    return performance.now() - this.lastData <= 350
+  }
+  get incomingHz() {
+    if (!this.live || performance.now() - this.started < 1000) return null
+    return this.arrivals.filter((t) => performance.now() - t < 1000).length
+  }
   constructor(
     readonly sim: ConstraintSim,
     private status: (s: string) => void,
@@ -200,7 +209,7 @@ export class GanglionWS implements InputAdapter {
       return
     }
     socket.onmessage = ({ data }) => {
-      if (this.stopped || typeof data !== 'string' || data.length > 65536) return
+      if (this.stopped || socket !== this.ws || typeof data !== 'string' || data.length > 65536) return
       let msg
       try {
         msg = JSON.parse(data)
@@ -209,30 +218,44 @@ export class GanglionWS implements InputAdapter {
       }
       for (const p of Array.isArray(msg) ? msg : [msg]) {
         if (!p || !channelsValid(p.ch)) continue
-        if (typeof p.board === 'string') this.board = p.board.slice(0, 64)
-        if (performance.now() - this.lastData > 350)
-          this.status(this.board === 'Synthetic' ? 'Synthetic board · live' : 'Ganglion · live')
-        this.lastData = performance.now()
+        const now = performance.now()
+        const identity = p.board === 'Ganglion' || p.board === 'Synthetic' ? p.board : 'Unknown'
+        if (!this.live || this.board !== identity) {
+          this.buffer = []
+          this.arrivals = []
+          this.started = now
+          this.latest = blank('Ganglion')
+          this.board = identity
+          this.status(identity === 'Synthetic' ? 'Synthetic board · live' : identity + ' · live')
+        }
+        this.lastData = now
+        this.arrivals.push(now)
+        while (this.arrivals.length > 1000 || now - this.arrivals[0] >= 1000) this.arrivals.shift()
         this.buffer.push(p)
         if (this.buffer.length > 48) this.buffer.shift()
       }
     }
-    socket.onclose = () => this.schedule()
+    socket.onclose = () => {
+      if (socket === this.ws) this.schedule()
+    }
     socket.onerror = () => socket.close()
   }
   private schedule() {
     if (this.stopped) return
+    this.ws = undefined
     this.lastData = -Infinity
+    this.board = ''
     this.buffer = []
     this.status('Disconnected · simulator active · retrying')
     this.retry = window.setTimeout(() => this.connect(), 3000)
   }
   sample(t: number) {
-    if (t - this.lastData > 350) {
+    if (!this.live) {
       if (this.lastData !== -Infinity) {
-        this.lastData = -Infinity
-        this.ws?.close()
-        this.status('Stream paused · simulator active')
+        // A stalled peer may never finish its closing handshake.
+        const stale = this.ws
+        this.schedule()
+        stale?.close()
       }
       return this.sim.sample(t)
     }
@@ -245,7 +268,6 @@ export class GanglionWS implements InputAdapter {
         commit_pulse: false,
         packet_dropped: true,
       } as Frame
-    const pulse = p.trigger_state === 'undo' ? 'undo' : p.commit_pulse === true ? 'commit' : null
     const axis = (v: unknown, fallback: number) =>
       typeof v === 'number' && Number.isFinite(v) ? clamp(v) : fallback
     const row: Frame = {
@@ -255,8 +277,6 @@ export class GanglionWS implements InputAdapter {
       y: axis(p.y, this.sim.pointer.y),
       intent_energy: axis(p.intent_energy, 0),
       confidence: axis(p.confidence, 0.8),
-      commit_pulse: pulse === 'commit',
-      trigger_state: pulse,
       packet_dropped: !!p.packet_dropped,
       latencyMs: Math.max(0, performance.now() - this.lastData),
     }

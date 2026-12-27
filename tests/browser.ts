@@ -121,9 +121,9 @@ try {
   const study = await opened
   await study.locator('article h1').waitFor()
   assert.ok(study.url().endsWith('/case-study/'))
-  assert.match(await study.locator('.plot-head').innerText(), /5 px/)
+  assert.match(await study.locator('.case-hero .plot-head').innerText(), /5 px/)
   await study.getByRole('button', { name: 'c = 8', exact: true }).click()
-  assert.match(await study.locator('.plot-head').innerText(), /37 px/)
+  assert.match(await study.locator('.case-hero .plot-head').innerText(), /37 px/)
   await study.close()
   await click('Spring Lab')
   await click('Start trial 20s')

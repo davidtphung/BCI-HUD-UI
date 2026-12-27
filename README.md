@@ -53,7 +53,21 @@ Move to the mint circle and click. Arrow keys move, Enter selects, Space telepor
 - `macos-native` contains the [SwiftUI/Metal companion](macos-native/README.md). On a Mac with Xcode 15+ run `swift run TelepathyStudio` from the project root.
 - `src/eras` holds the five interaction plugins. These are independent design concepts. There is no clinical claim, Neuralink affiliation or device compatibility claim. The OpenBCI Ganglion is a research and education board, not a medical device.
 
-## OpenBCI EXG Experiment Bundle · Ganglion + USB dongle
+## OpenBCI EXG Experiment Bundle · Ganglion (four channels)
+
+[Open the setup drawer](https://linked.davidtphung.com/#openbci) · [Explore the two interactive case studies](https://linked.davidtphung.com/case-study/#openbci)
+
+### Quick start on a Mac
+
+Use Python 3.11 or 3.12. From a fresh checkout, run `bash bridge/mac.sh synthetic` in one terminal and `npm ci && npm run dev` in another. Visit `http://localhost:5173/#openbci` and choose **Connect bridge**. The launcher sets up the local Python environment automatically. Expect four varying traces and approximately 200 incoming frames per second. This checks the stream only. Stop it with Control+C.
+
+For a supported serial dongle, run `bash bridge/mac.sh usb` and choose the matching port. For a compatible native Bluetooth board, run `bash bridge/mac.sh native`. Confirm **Ganglion · live** before calibration. Use battery power only and follow the board manufacturer's setup guide below.
+
+To use the hosted studio, first verify the browser reports a secure HTTPS connection. Add `--studio` to the launcher command, e.g. `bash bridge/mac.sh synthetic --studio`. This replaces the local Vite origin list with the exact HTTPS origin `https://linked.davidtphung.com`. Only grant local network access to a site you trust. Any tab on an allowed origin can read the stream while the bridge runs. Close the bridge after use. With a security warning or blocked loopback connection, use local Vite instead.
+
+Test the origin rules and 200 samples from the running synthetic bridge with `.venv/bin/python bridge/smoke.py` or `.venv/bin/python bridge/smoke.py --studio`, matching the launcher. Run `npx tsx tests/kit-browser.ts` with Vite for the fully simulated gesture and disconnect tests. No real user results are represented by the test signals.
+
+### Manual install and signal checks
 
 Use the web app locally on the same computer as the board. This is an experimental interface. Read the [OpenBCI Ganglion guide](https://docs.openbci.com/GettingStarted/Boards/GanglionGS/) and the [BrainFlow supported-board notes](https://brainflow.readthedocs.io/en/stable/SupportedBoards.html) for your exact board revision, power, switch positions, reference, bias and lead routing. Use battery power and intact approved surface electrodes. Never attach during charging. This code reads signals only.
 
@@ -62,7 +76,7 @@ Use the web app locally on the same computer as the board. This is an experiment
 3. Run `.venv/bin/python bridge/stream.py --port /dev/cu.YOUR_DONGLE`, substituting the device just identified. Optional `--native` selects Ganglion Native ID 46 instead of serial, subject to OS Bluetooth permission. `--address` is a BrainFlow BLE identifier if needed.
 4. Choose **Signal settings → Ganglion**. The bridge listens only on loopback and accepts HTTP origins on `localhost` or `127.0.0.1` at Vite ports 5173 and 4173. If Vite selects another port, pass its exact trusted origin to the bridge, for example `--origin http://localhost:5174`. Every allowed origin can read the signal while the bridge runs. The client retries after disconnects and continues in Simulator. Use the local Vite app for hardware tests. No raw signal is uploaded to GitHub.
 5. For a voluntary forearm contraction, follow the manufacturer's bipolar EMG placement diagram with the pair along the forearm muscle belly. For jaw EMG, use the recommended pair over the masseter instead. Choose one for CH1. For vertical blink EOG follow the manufacturer's diagram for CH2 on surrounding skin above and below one eye, away from eyelids. Follow their reference and bias instructions. Leave CH3/4 for additional observation. Do not place electrodes on broken skin. Do not proceed if placement or wiring is unclear.
-6. Pick local mains frequency, expand the scope, and calibrate. Rest five seconds, then gently activate the chosen muscle for five seconds. A weak separation requires a retry. CH1 RMS crossing the calibrated threshold or a large CH2 excursion can confirm. Verify false activations in free play before any timed run. Aim by pointer or enable single-switch scanning. These are simple EMG/EOG heuristics, not thought decoding.
+6. Pick the mains frequency and the EMG channel. Enable the optional CH2 blink input only with EOG connected. Rest for five seconds and gently activate the chosen muscle for five seconds. The detector needs 1,000 valid frames per phase. It rejects weak separation, learns a midpoint threshold and waits for release. Test three distinct gestures and check for stray selections at rest. Select **Scan notes** for eight music pads or **Scan targets** for WebGrid. Switching channels, changing filters or losing the stream clears calibration. These simple EMG and EOG heuristics do not decode thoughts.
 
 **Wire format.** Our bridge protocol uses JSON arrays of `{t_ms,board,ch:[µV,µV,µV,µV]}` at ws://localhost:8765. Synthetic BrainFlow input is resampled from 250 to 200 Hz. This is a project protocol, not an OpenBCI standard. Verify rate, units, channel mapping, firmware, signal quality and reconnection with physical hardware. A flat trace may indicate an occupied dongle, wrong port, weak contacts or the wrong board driver. Restart with synthetic input to isolate browser problems. No battery measurement is inferred from packet rate.
 

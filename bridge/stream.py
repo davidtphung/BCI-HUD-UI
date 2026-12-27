@@ -3,15 +3,29 @@ import argparse
 import asyncio
 import json
 import math
+from pathlib import Path
 
 from brainflow.board_shim import BoardShim, BoardIds, BrainFlowInputParams
 from websockets.asyncio.server import serve
 from websockets.exceptions import ConnectionClosed
 
 
+def choose_usb():
+    ports = sorted(p for p in Path('/dev').glob('cu.*') if 'Bluetooth' not in p.name)
+    if not ports:
+        raise SystemExit("No serial ports found. Check the dongle and driver or try native BLE.")
+    print("Choose the Ganglion serial device you identified when plugging in the dongle.")
+    for i, path in enumerate(ports, 1):
+        print(f"  {i}. {path}")
+    selection = input("Port number (Return to cancel): ").strip()
+    if selection not in {str(i) for i in range(1, len(ports)+1)}:
+        raise SystemExit("No port selected.")
+    return str(ports[int(selection)-1])
+
+
 async def run(options):
     params = BrainFlowInputParams()
-    params.serial_port = options.port or ""
+    params.serial_port = choose_usb() if options.usb else (options.port or "")
     params.mac_address = options.address
     board_id = (BoardIds.SYNTHETIC_BOARD if options.synthetic else
                 BoardIds.GANGLION_NATIVE_BOARD if options.native else BoardIds.GANGLION_BOARD).value
@@ -32,7 +46,10 @@ async def run(options):
     # Permit the two local Vite servers without trusting every service on the Mac.
     origins = [f"http://{host}:{port}" for host in ("localhost", "127.0.0.1")
                for port in (5173, 4173)]
+    if options.studio:
+        origins = ["https://linked.davidtphung.com"]
     origins.extend(options.origin)
+    print("Allowed browser origins:", ", ".join(origins), flush=True)
     board.prepare_session()
     try:
         board.start_stream()
@@ -74,9 +91,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--synthetic", action="store_true")
+    mode.add_argument("--usb", action="store_true", help="Choose a macOS serial port interactively")
     mode.add_argument("--port", help="Ganglion USB dongle serial path")
     mode.add_argument("--native", action="store_true", help="Native BLE instead of USB dongle")
     parser.add_argument("--address", default="", help="Optional Ganglion BLE identifier")
+    parser.add_argument("--studio", action="store_true", help="Allow the HTTPS studio instead of local Vite")
     parser.add_argument("--origin", action="append", default=[], help="Additional trusted browser origin")
     try:
         asyncio.run(run(parser.parse_args()))

@@ -78,7 +78,15 @@ export class Detector {
   private calibration: number[] | null = null
   private last = -Infinity
   private held = false
+  rest = 0
+  active = 0
+  pulses = 0
+  get progress() {
+    return this.calibration ? this.calibration.length / 2000 : null
+  }
   start() {
+    this.pulses = 0
+    this.held = false
     this.calibration = []
     this.status = 'Rest · 5 s'
   }
@@ -86,11 +94,15 @@ export class Detector {
     if (this.calibration) {
       const samples = this.calibration
       samples.push(emg)
-      if (samples.length === 1000) this.status = 'Clench · 5 s'
+      if (samples.length === 1000) this.status = 'Activate · 5 s'
       if (samples.length === 2000) {
         const mean = (a: number[]) => a.reduce((v, n) => v + n, 0) / a.length
         const rest = mean(samples.slice(100, 1000)),
           active = mean(samples.slice(1100))
+        this.rest = rest
+        this.active = active
+        // Require a release before the first post-calibration selection.
+        this.held = true
         if (active > rest * 1.5 + 1) {
           this.threshold = (active + rest) / 2
           this.status = 'Calibrated'
@@ -100,9 +112,13 @@ export class Detector {
       this.last = t
       return false
     }
-    const active = (this.status === 'Calibrated' && emg > this.threshold) || Math.abs(eog) > 100
+    if (this.status !== 'Calibrated') return false
+    const active = emg > this.threshold || Math.abs(eog) > 100
     const fire = active && !this.held && t - this.last >= 350
-    if (fire) this.last = t
+    if (fire) {
+      this.last = t
+      this.pulses++
+    }
     this.held = active
     return fire
   }
