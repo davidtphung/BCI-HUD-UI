@@ -1,0 +1,388 @@
+{
+  "schema": "spikestack.sources/1",
+  "date_utc": "2026-12-30",
+  "policy": "Reading a reference grants no data rights. SHA-256 applies to exact document bytes or a named packet. Null fields denote unknowns. No claims taken from inaccessible pages.",
+  "sources": [
+    {
+      "id": "uea-map",
+      "url": "https://raw.githubusercontent.com/BlackrockNeurotech/NPMK/549a685ad2e61e44adfb352b0bff31edc19b192c/NPMK/@KTUEAMapFile/KTUEAMapFile.m",
+      "version": "549a685ad2e61e44adfb352b0bff31edc19b192c",
+      "license": null,
+      "status": "READ",
+      "method": "HTTPS pinned GitHub",
+      "checked_utc": "2026-12-30",
+      "sha256": "580c69d531f8f4c99a1144464f1cbde005e61c8373c25882e7e2d8f7505cb54e",
+      "scope": "UEA map distinguishes electrode and acquisition channel. Reference only. No software copied."
+    },
+    {
+      "id": "mearec",
+      "url": "https://raw.githubusercontent.com/SpikeInterface/MEArec/071899cae6eab7a6c261a6abb777a03d45135fa5/README.md",
+      "version": "071899cae6eab7a6c261a6abb777a03d45135fa5",
+      "license": "MIT",
+      "status": "READ",
+      "method": "HTTPS pinned GitHub",
+      "checked_utc": "2026-12-30",
+      "sha256": "c527f151772fac83be5756d104f5c67f544d072d5e1b6e0bf1b6babbcf4b6978",
+      "scope": "Template simulation and added noise. Software reference only. No third-party recordings or morphologies imported.",
+      "license_reference": {
+        "url": "https://raw.githubusercontent.com/SpikeInterface/MEArec/071899cae6eab7a6c261a6abb777a03d45135fa5/LICENSE",
+        "version": "071899cae6eab7a6c261a6abb777a03d45135fa5",
+        "sha256": "92301427ae5a52feeeb8e40c27d1d03ca02007b42fefea3871b0adc889520636"
+      }
+    },
+    {
+      "id": "si-match",
+      "url": "https://raw.githubusercontent.com/SpikeInterface/spikeinterface/092beacc26b532b6971849269b19d64e2c15ac18/doc/modules/comparison.rst",
+      "version": "092beacc26b532b6971849269b19d64e2c15ac18",
+      "license": "MIT",
+      "status": "READ",
+      "method": "HTTPS pinned GitHub",
+      "checked_utc": "2026-12-30",
+      "sha256": "b30845ef916cf5dd6b079384b1ecc4b091150e3eccdd6a6e9087c95b36647cea",
+      "scope": "Event tolerance, agreement and Hungarian unit pairing.",
+      "license_reference": {
+        "url": "https://raw.githubusercontent.com/SpikeInterface/spikeinterface/092beacc26b532b6971849269b19d64e2c15ac18/LICENSE",
+        "version": "092beacc26b532b6971849269b19d64e2c15ac18",
+        "sha256": "a38131a45bb35c90fe528ca5378bc238e5e3cc9850a75a6f7a3cb8dff2b1f20d"
+      }
+    },
+    {
+      "id": "kilo4",
+      "url": "https://raw.githubusercontent.com/MouseLand/Kilosort/99f31f6c4fa363c9cf81cf8a907d596cdadaafb5/README.md",
+      "version": "99f31f6c4fa363c9cf81cf8a907d596cdadaafb5",
+      "license": "GPL-3.0",
+      "status": "READ",
+      "method": "HTTPS pinned GitHub",
+      "checked_utc": "2026-12-30",
+      "sha256": "3e28fef66ffb8b9efce1c8602d0b0527409e7b7800eceee5ee50de3509892760",
+      "scope": "Version-specific tuning and Phy quality criteria. No code copied or run.",
+      "license_reference": {
+        "url": "https://raw.githubusercontent.com/MouseLand/Kilosort/99f31f6c4fa363c9cf81cf8a907d596cdadaafb5/LICENSE",
+        "version": "99f31f6c4fa363c9cf81cf8a907d596cdadaafb5",
+        "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+      }
+    },
+    {
+      "id": "nwb-series",
+      "url": "https://github.com/NeurodataWithoutBorders/nwb-schema/blob/3ada52e0152847c937e168fd9565d95b37582112/core/nwb.ecephys.yaml",
+      "version": "3ada52e0152847c937e168fd9565d95b37582112",
+      "license": "BSD-3-Clause",
+      "status": "READ",
+      "method": "SHA-256 verified official document from local research cache",
+      "checked_utc": "2026-12-30",
+      "sha256": "5737b4586a3a6c46e2627fe840bb1cde51bc1e567861cbf13bdd538f52886820",
+      "scope": "ElectricalSeries shape, conversions, filtering and electrode table mapping."
+    },
+    {
+      "id": "nwb-units",
+      "url": "https://github.com/NeurodataWithoutBorders/nwb-schema/blob/3ada52e0152847c937e168fd9565d95b37582112/core/nwb.misc.yaml",
+      "version": "3ada52e0152847c937e168fd9565d95b37582112",
+      "license": "BSD-3-Clause",
+      "status": "READ",
+      "method": "SHA-256 verified official document from local research cache",
+      "checked_utc": "2026-12-30",
+      "sha256": "85d18d12719c58485c2aa3b90dbc5cfc4ad4520693174fe02d32d69162adeedd",
+      "scope": "Units and ragged spike_times in seconds."
+    },
+    {
+      "id": "bids-events",
+      "url": "https://raw.githubusercontent.com/bids-standard/bids-specification/4f852ae8d4d6e0fa644c6de2108800d1ef7a6ee1/src/modality-agnostic-files/events.md",
+      "version": "4f852ae8d4d6e0fa644c6de2108800d1ef7a6ee1",
+      "license": "CC-BY-4.0",
+      "status": "READ",
+      "method": "HTTPS pinned GitHub",
+      "checked_utc": "2026-12-30",
+      "sha256": "a58876a9bc8f65c222f4216588e61f3b14d789929f7a420ef8b21a35cd208285",
+      "scope": "Task event TSV and companion JSON. Dataset license and compliance must be checked separately."
+    },
+    {
+      "id": "dandi-licenses",
+      "url": "https://github.com/dandi/dandi-docs/blob/894a1770db552c318bdb12e431a07f68ab78ed93/docs/user-guide-sharing/data-licenses.md",
+      "version": "894a1770db552c318bdb12e431a07f68ab78ed93",
+      "license": "REVIEW-ONLY",
+      "status": "READ",
+      "method": "SHA-256 verified official document from local research cache",
+      "checked_utc": "2026-12-30",
+      "sha256": "e5a8a953eda59dd5bbf8c1cf6a6d0c0185f6d1ebc7cbf821383e674f95a669ca",
+      "scope": "Archive licensing guidance only. Actual Dandiset license applies per release."
+    },
+    {
+      "id": "maze-128",
+      "url": "https://raw.githubusercontent.com/dandisets/000128/6f994f783340afde868da99ec741144992780407/dandiset.yaml",
+      "version": "6f994f783340afde868da99ec741144992780407",
+      "license": "CC-BY-4.0",
+      "status": "READ",
+      "method": "HTTPS pinned GitHub",
+      "checked_utc": "2026-12-30",
+      "sha256": "09f363fe0b3fbb0049ca6ab009f86ebe88d4727e7d4389ec810c96ac58386b0c",
+      "scope": "DANDI 000128 draft metadata only. Macaque delayed reaching."
+    },
+    {
+      "id": "maze-138",
+      "url": "https://raw.githubusercontent.com/dandisets/000138/9b727ec8af566ba7288d8f8a0250579dd84ad495/dandiset.yaml",
+      "version": "9b727ec8af566ba7288d8f8a0250579dd84ad495",
+      "license": "CC-BY-4.0",
+      "status": "READ",
+      "method": "HTTPS pinned GitHub",
+      "checked_utc": "2026-12-30",
+      "sha256": "ce3f4f83978ee3763453124e954d85d3f902fb8a7427dfeeb1ea11fc50b9d5c2",
+      "scope": "DANDI 000138 draft metadata. One macaque, motor and dorsal premotor activity, 500 train and 100 test trials listed."
+    },
+    {
+      "id": "catnip-script",
+      "url": "https://github.com/catniplab/latent_dynamics_workshop/blob/72e00f87c4a1ddaa5e251dfcc224dac12cd09b9f/mc_maze/data_preprocessing.py",
+      "version": "72e00f87c4a1ddaa5e251dfcc224dac12cd09b9f",
+      "license": "MIT",
+      "status": "READ",
+      "method": "SHA-256 verified local research cache",
+      "checked_utc": "2026-12-30",
+      "sha256": "7412f732c493b2e89a3bfafd91c056487d54a58f7990dba7baaac63cfc256fa7",
+      "scope": "Read preprocessing code, including 5 ms bins and 80 ms shift. No source NWB reconstruction."
+    },
+    {
+      "id": "catnip-reaches",
+      "url": "https://github.com/catniplab/latent_dynamics_workshop/blob/2b7e8ef2daa06515d6e4fccdc7f3d317967caab6/mc_maze/data/monkey.hdf5",
+      "version": "2b7e8ef2daa06515d6e4fccdc7f3d317967caab6",
+      "license": "CC-BY-4.0",
+      "status": "VERIFIED_BYTES",
+      "method": "SHA-256 verified local research cache",
+      "checked_utc": "2026-12-30",
+      "sha256": "46f7ed77d3f6b89f1cef2d2da000327504d8bafdd3950c1f40f2b439a46ae494",
+      "scope": "Workshop data. Hash of HDF5 on disk checked against reviewed registry. Data packet hashes in this record. No consent or units inferred.",
+      "packets": {
+        "train.bin.gz": "7f2fbbc3eae206860bc2c6dc138f429a4af6f4ed31f9a4ef85a0d79e63e967ff",
+        "val.bin.gz": "caaecc794428ee7fac0408a047036b907b5e7789555c8caae7281f600aaddd21"
+      }
+    },
+    {
+      "id": "nlb-tools",
+      "url": "https://raw.githubusercontent.com/neurallatents/nlb_tools/42f8410b88e12db136910fa2f888b025ea0aa2ae/README.md",
+      "version": "42f8410b88e12db136910fa2f888b025ea0aa2ae",
+      "license": "MIT",
+      "status": "READ",
+      "method": "HTTPS pinned GitHub",
+      "checked_utc": "2026-12-30",
+      "sha256": "18e945aff50074ff1e7912e287dc6a04e7f535fe951550753d97148a9c0248d4",
+      "scope": "Primary co-smoothing task and challenge status. Data retain their own terms.",
+      "license_reference": {
+        "url": "https://raw.githubusercontent.com/neurallatents/nlb_tools/42f8410b88e12db136910fa2f888b025ea0aa2ae/LICENSE",
+        "version": "42f8410b88e12db136910fa2f888b025ea0aa2ae",
+        "sha256": "6b79a9e581f330f2ec31a227b162f5b7950021fd9152203729ec7ad5bc2d9f7f"
+      }
+    },
+    {
+      "id": "nlb-metric",
+      "url": "https://raw.githubusercontent.com/neurallatents/nlb_tools/42f8410b88e12db136910fa2f888b025ea0aa2ae/nlb_tools/evaluation.py",
+      "version": "42f8410b88e12db136910fa2f888b025ea0aa2ae",
+      "license": "MIT",
+      "status": "READ",
+      "method": "HTTPS pinned GitHub",
+      "checked_utc": "2026-12-30",
+      "sha256": "05f49d3cdf7720ae68e0fb76113a9e450e9df3813c6c6837689f23a9be278476",
+      "scope": "bits_per_spike implementation. Reference only.",
+      "license_reference": {
+        "url": "https://raw.githubusercontent.com/neurallatents/nlb_tools/42f8410b88e12db136910fa2f888b025ea0aa2ae/LICENSE",
+        "version": "42f8410b88e12db136910fa2f888b025ea0aa2ae",
+        "sha256": "6b79a9e581f330f2ec31a227b162f5b7950021fd9152203729ec7ad5bc2d9f7f"
+      }
+    },
+    {
+      "id": "moabb",
+      "url": "https://github.com/NeuroTechX/moabb/blob/4d7b59edece2ba0fdacf44ccd289c62e88d43fe7/README.md",
+      "version": "4d7b59edece2ba0fdacf44ccd289c62e88d43fe7",
+      "license": "BSD-3-Clause",
+      "status": "READ",
+      "method": "SHA-256 verified official document from local research cache",
+      "checked_utc": "2026-12-30",
+      "sha256": "f30acdb8bd9962edc6a0ded092c3adecbcf91f260e10d382de949b67453e8006",
+      "scope": "EEG benchmarking and CrossSessionEvaluation. Dataset permissions remain separate."
+    },
+    {
+      "id": "ubm-paper",
+      "url": "https://raw.githubusercontent.com/facebookresearch/universal-brain/57091e4458ab1a97f2507bd05e66a4dfb182b212/paper/universal_brain_model.pdf",
+      "version": "57091e4458ab1a97f2507bd05e66a4dfb182b212",
+      "license": null,
+      "status": "READ",
+      "method": "HTTPS pinned GitHub",
+      "checked_utc": "2026-12-30",
+      "sha256": "7719f454614eb0ce5547ea691ca3a7163a29a3cee65a5f09e368f7b6b6357e51",
+      "scope": "Banville et al. manuscript, benchmark discussion, limitations and model card. No redistribution of paper or weights."
+    },
+    {
+      "id": "ubm-readme",
+      "url": "https://github.com/facebookresearch/universal-brain/blob/57091e4458ab1a97f2507bd05e66a4dfb182b212/README.md",
+      "version": "57091e4458ab1a97f2507bd05e66a4dfb182b212",
+      "license": "MIT (code), CC-BY-NC-4.0 (weights)",
+      "status": "READ",
+      "method": "SHA-256 verified official document from local research cache",
+      "checked_utc": "2026-12-30",
+      "sha256": "390289481d14bca9858f9bcfbbc2ecdd3a53f28d1e63976233c1c5513c0b3e21",
+      "scope": "Five input modalities, release subset and license split."
+    },
+    {
+      "id": "ubm-processor",
+      "url": "https://github.com/facebookresearch/universal-brain/blob/57091e4458ab1a97f2507bd05e66a4dfb182b212/universal_brain/processor.py",
+      "version": "57091e4458ab1a97f2507bd05e66a4dfb182b212",
+      "license": "MIT",
+      "status": "READ",
+      "method": "Supplied repository archive. Version associated with matching paper and README.",
+      "checked_utc": "2026-12-30",
+      "sha256": "f1b15ee33126304f945246fdade829115033aec9c71ec00b0fbe1de865a36ffc",
+      "scope": "Read device-specific tokenizer selection. No code executed."
+    },
+    {
+      "id": "clip",
+      "url": "https://youtu.be/0QijTRkE5xY",
+      "version": null,
+      "license": null,
+      "status": "INACCESSIBLE",
+      "method": "Cloud HTTPS proxy denied CONNECT with 403 before TLS",
+      "checked_utc": "2026-12-30",
+      "sha256": null,
+      "scope": "Lex Clips link supplied in brief. No transcript or attribution."
+    },
+    {
+      "id": "clip-video",
+      "url": "https://www.youtube.com/watch?v=0QijTRkE5xY",
+      "version": null,
+      "license": null,
+      "status": "INACCESSIBLE",
+      "method": "Cloud HTTPS proxy denied CONNECT with 403 before TLS",
+      "checked_utc": "2026-12-30",
+      "sha256": null,
+      "scope": "Direct video page."
+    },
+    {
+      "id": "interview",
+      "url": "https://lexfridman.com/neuralink-transcript/",
+      "version": null,
+      "license": null,
+      "status": "INACCESSIBLE",
+      "method": "Cloud HTTPS proxy denied CONNECT with 403 before TLS",
+      "checked_utc": "2026-12-30",
+      "sha256": null,
+      "scope": "Possible longer interview. Relationship to clip unverified."
+    },
+    {
+      "id": "company",
+      "url": "https://neuralink.com/",
+      "version": null,
+      "license": null,
+      "status": "INACCESSIBLE",
+      "method": "Cloud HTTPS proxy denied CONNECT with 403 before TLS",
+      "checked_utc": "2026-12-30",
+      "sha256": null,
+      "scope": "Official product site."
+    },
+    {
+      "id": "blog",
+      "url": "https://neuralink.com/blog/",
+      "version": null,
+      "license": null,
+      "status": "INACCESSIBLE",
+      "method": "Cloud HTTPS proxy denied CONNECT with 403 before TLS",
+      "checked_utc": "2026-12-30",
+      "sha256": null,
+      "scope": "Blog index."
+    },
+    {
+      "id": "prime",
+      "url": "https://neuralink.com/blog/prime-study-progress-update-user-experience/",
+      "version": null,
+      "license": null,
+      "status": "INACCESSIBLE",
+      "method": "Cloud HTTPS proxy denied CONNECT with 403 before TLS",
+      "checked_utc": "2026-12-30",
+      "sha256": null,
+      "scope": "Possible PRIME update, page and results unverified."
+    },
+    {
+      "id": "paper",
+      "url": "https://www.jmir.org/2019/10/e16194/",
+      "version": null,
+      "license": null,
+      "status": "INACCESSIBLE",
+      "method": "Cloud HTTPS proxy denied CONNECT with 403 before TLS",
+      "checked_utc": "2026-12-30",
+      "sha256": null,
+      "scope": "2019 Neuralink paper lead. No specifications taken from this page."
+    },
+    {
+      "id": "utah",
+      "url": "https://www.nature.com/articles/nature04970",
+      "version": null,
+      "license": null,
+      "status": "INACCESSIBLE",
+      "method": "Cloud HTTPS proxy denied CONNECT with 403 before TLS",
+      "checked_utc": "2026-12-30",
+      "sha256": null,
+      "scope": "Hochberg et al. primary intracortical BCI paper lead. No outcome taken from this page."
+    },
+    {
+      "id": "churchland",
+      "url": "https://www.nature.com/articles/nature11129",
+      "version": null,
+      "license": null,
+      "status": "INACCESSIBLE",
+      "method": "Cloud HTTPS proxy denied CONNECT with 403 before TLS",
+      "checked_utc": "2026-12-30",
+      "sha256": null,
+      "scope": "Churchland et al. study cited by data documentation. No paper-derived results."
+    },
+    {
+      "id": "kilo-paper",
+      "url": "https://www.nature.com/articles/s41592-024-02232-7",
+      "version": null,
+      "license": null,
+      "status": "INACCESSIBLE",
+      "method": "Cloud HTTPS proxy denied CONNECT with 403 before TLS",
+      "checked_utc": "2026-12-30",
+      "sha256": null,
+      "scope": "Kilosort4 paper cited by developers."
+    },
+    {
+      "id": "mearec-paper",
+      "url": "https://link.springer.com/article/10.1007/s12021-020-09467-7",
+      "version": null,
+      "license": null,
+      "status": "INACCESSIBLE",
+      "method": "Cloud HTTPS proxy denied CONNECT with 403 before TLS",
+      "checked_utc": "2026-12-30",
+      "sha256": null,
+      "scope": "MEArec paper cited by developers."
+    },
+    {
+      "id": "nlb-paper",
+      "url": "https://arxiv.org/abs/2109.04463",
+      "version": null,
+      "license": null,
+      "status": "INACCESSIBLE",
+      "method": "Cloud HTTPS proxy denied CONNECT with 403 before TLS",
+      "checked_utc": "2026-12-30",
+      "sha256": null,
+      "scope": "NLB preprint cited by developers."
+    },
+    {
+      "id": "nlb-site",
+      "url": "https://neurallatents.github.io/",
+      "version": null,
+      "license": null,
+      "status": "INACCESSIBLE",
+      "method": "Cloud HTTPS proxy denied CONNECT with 403 before TLS",
+      "checked_utc": "2026-12-30",
+      "sha256": null,
+      "scope": "NLB website."
+    },
+    {
+      "id": "dandi-site",
+      "url": "https://dandiarchive.org/dandiset/000138/draft",
+      "version": null,
+      "license": null,
+      "status": "INACCESSIBLE",
+      "method": "Cloud HTTPS proxy denied CONNECT with 403 before TLS",
+      "checked_utc": "2026-12-30",
+      "sha256": null,
+      "scope": "DANDI web interface. Pinned Dandiset metadata read separately."
+    }
+  ]
+}

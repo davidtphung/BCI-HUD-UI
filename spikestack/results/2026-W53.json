@@ -1,0 +1,56 @@
+{
+  "schema": "spikestack.weekly/1",
+  "week": "2026-W53",
+  "registry_sha256": "341efb34612fdb68e9da901374eeb0593faea107b898b13472819736cd1c45fc",
+  "sources": [
+    {
+      "id": "maze-138",
+      "repo": "dandisets/000138",
+      "reviewed": "9b727ec8af566ba7288d8f8a0250579dd84ad495",
+      "head": "9b727ec8af566ba7288d8f8a0250579dd84ad495",
+      "status": "MATCH"
+    },
+    {
+      "id": "catnip-reaches",
+      "repo": "catniplab/latent_dynamics_workshop",
+      "reviewed": "2b7e8ef2daa06515d6e4fccdc7f3d317967caab6",
+      "head": "2b7e8ef2daa06515d6e4fccdc7f3d317967caab6",
+      "status": "MATCH"
+    },
+    {
+      "id": "nlb-tools",
+      "repo": "neurallatents/nlb_tools",
+      "reviewed": "42f8410b88e12db136910fa2f888b025ea0aa2ae",
+      "head": "42f8410b88e12db136910fa2f888b025ea0aa2ae",
+      "status": "MATCH"
+    },
+    {
+      "id": "mearec",
+      "repo": "SpikeInterface/MEArec",
+      "reviewed": "071899cae6eab7a6c261a6abb777a03d45135fa5",
+      "head": "071899cae6eab7a6c261a6abb777a03d45135fa5",
+      "status": "MATCH"
+    },
+    {
+      "id": "si-match",
+      "repo": "SpikeInterface/spikeinterface",
+      "reviewed": "092beacc26b532b6971849269b19d64e2c15ac18",
+      "head": "092beacc26b532b6971849269b19d64e2c15ac18",
+      "status": "MATCH"
+    },
+    {
+      "id": "ubm-readme",
+      "repo": "facebookresearch/universal-brain",
+      "reviewed": "57091e4458ab1a97f2507bd05e66a4dfb182b212",
+      "head": "57091e4458ab1a97f2507bd05e66a4dfb182b212",
+      "status": "MATCH"
+    }
+  ],
+  "started": "2026-12-30T08:27:24.624414+00:00",
+  "finished": "2026-12-30T08:27:36.273723+00:00",
+  "status": "CHECKED",
+  "reason": null,
+  "requests": 6,
+  "review": [],
+  "sha256": "912e22ce44bf39eb1909df1e3438fa02fea336157c7ebcf4e4815eb574c49633"
+}

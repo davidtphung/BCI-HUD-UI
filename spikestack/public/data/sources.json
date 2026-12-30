@@ -1,0 +1,61 @@
+{
+  "id": "mc-maze-large-workshop",
+  "reviewedOn": "2026-12-28",
+  "species": "Macaca mulatta",
+  "individuals": 1,
+  "sourceTrials": {"train":500,"test":100},
+  "regionScope": [
+    {"id":"UBERON:0001384","name":"Primary motor cortex"},
+    {"id":"UBERON:0016634","name":"Premotor cortex"}
+  ],
+  "license": "CC-BY-4.0",
+  "terms": "https://creativecommons.org/licenses/by/4.0/",
+  "source": "https://dandiarchive.org/dandiset/000138/draft",
+  "state": "DERIVATIVE_ONLY",
+  "clock": {
+    "binMs":5,"neuralStartMs":-180,"motionStartMs":-100,"bins":110,
+    "origin":"movement onset by workshop script",
+    "uncertainty":"Working time assignment from preprocessing. Independent clock error unavailable."
+  },
+  "confidence":"Pinned bytes and script, matching dimensions. Original source file version, unit IDs, movement extraction accuracy and independent clock alignment are unverified.",
+  "access":"Public GitHub API. Read the DANDI metadata and data-specific CC BY 4.0 terms before the derivative. Use no DANDI or clinical raw download. The workshop MIT license governs software.",
+  "resources":[
+    {
+      "role":"dataset",
+      "url":"https://github.com/dandisets/000138/blob/9b727ec8af566ba7288d8f8a0250579dd84ad495/dandiset.yaml",
+      "version":"9b727ec8af566ba7288d8f8a0250579dd84ad495",
+      "sha256":"ce3f4f83978ee3763453124e954d85d3f902fb8a7427dfeeb1ea11fc50b9d5c2"
+    },
+    {
+      "role":"derivative",
+      "url":"https://github.com/catniplab/latent_dynamics_workshop/blob/2b7e8ef2daa06515d6e4fccdc7f3d317967caab6/mc_maze/data/monkey.hdf5",
+      "version":"2b7e8ef2daa06515d6e4fccdc7f3d317967caab6",
+      "sha256":"46f7ed77d3f6b89f1cef2d2da000327504d8bafdd3950c1f40f2b439a46ae494"
+    },
+    {
+      "role":"preprocessing",
+      "url":"https://github.com/catniplab/latent_dynamics_workshop/blob/72e00f87c4a1ddaa5e251dfcc224dac12cd09b9f/mc_maze/data_preprocessing.py",
+      "version":"72e00f87c4a1ddaa5e251dfcc224dac12cd09b9f",
+      "sha256":"7412f732c493b2e89a3bfafd91c056487d54a58f7990dba7baaac63cfc256fa7"
+    },
+    {
+      "role":"software-license",
+      "url":"https://github.com/catniplab/latent_dynamics_workshop/blob/2b7e8ef2daa06515d6e4fccdc7f3d317967caab6/LICENSE",
+      "version":"2b7e8ef2daa06515d6e4fccdc7f3d317967caab6",
+      "sha256":"8154a8ab648e95bed0c4320fbdf617b8df71b454519cd192b19f43dfffb0f229"
+    }
+  ],
+  "derivative":{
+    "bytes":54467024,
+    "gitBlob":"b0c8b75cf24ba3b234db2150a238e6a0dbba4445",
+    "sha256Notice":"4d2e524ac6548d67dc920a85e5001a019f0b370b3de39defb47ed0b9b765991e",
+    "dimensions":[250,249,110,122],
+    "request":"RETRIEVED",
+    "limitations":[
+      "No validation target IDs in these bytes. Writer suggests additional arrays absent from the file.",
+      "The source metadata describes 500 train trials plus 100 test trials. This derivative has 499 reaches and does not establish the reason for that difference.",
+      "No per-column region, channel geometry, absolute capture time or units for hand velocity in these arrays.",
+      "The 20 ms example in workshop notebook 06 loads an external XFADS object. It is a separate product from this 5 ms file."
+    ]
+  }
+}

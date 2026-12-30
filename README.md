@@ -1,5 +1,7 @@
 # Telepathy Studio
 
+[Explore SpikeStack](https://linked.davidtphung.com/spikestack/) · [Pipeline source](spikestack/)
+
 [Open the web app](https://linked.davidtphung.com/) · [Ganglion Mac connection kit](https://linked.davidtphung.com/kit/) · [Music maker](https://linked.davidtphung.com/#music) · [Figma and design guide](docs/design/README.md)
 
 A playable design study of what happens between intention, feedback and selection. Try the spring cursor, compare four feedback recipes, compose a loop using one switch, or take a 60-second tour of five BCI interface concepts.

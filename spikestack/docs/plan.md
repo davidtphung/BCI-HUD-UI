@@ -1,0 +1,18 @@
+# Trial protocol · 30 December 2026
+
+This engineering test uses a new synthetic generator. The public data comparison is a retrospective replay on an existing split. Prior Brainweave results on these reaches are known. They cannot serve as an independent confirmation.
+
+## First principles and boundaries
+
+The brief proposes 1,024 channels × 20,000 samples/s × 10 bits = 204.8 Mbit/s packed, or 384,000 bytes per 15 ms. A 16-bit host buffer takes 614,400 bytes per frame. A hypothetical 1 Mbit/s application link allows 1,875 bytes per frame before excess headers, so it needs 204.8× compression. BLE throughput, radio timing, operating temperature and device specifications remain unmeasured. Packet bins carry 300 samples per channel. Count the header, checksum and every empty bin. Record drop or overflow explicitly.
+
+Amplitudes are signed ADC codes. Never convert to voltage without a calibration factor. The brief's rate, feature choices and bin duration are design assumptions. A public array paper, a social clip and a reference device are distinct sources. No Neuralink input, subject, code or endorsement is assumed.
+
+## Comparisons fixed before first run
+
+- Independent simulated seeds 11, 22, 33, 44, 55. One synthetic session per seed. Keep all sessions, including failures. Report individual scores, means and sample SD across simulations. Separate clean operation from drift, packet damage, channel failure and label errors.
+- Use two synthetic units per channel with distinct waveform shapes and directional tuning. Concentrate comparisons on embedded detections. Within a channel match one detected trough to at most one truth within ±4 samples, in temporal order with nearest available tie-breaking. Count misses and false alarms. Fit initial unsupervised centroids on a calibration prefix. Freeze identity mapping using matched calibration truth only for evaluation. Compare online tracking to static and retrospective clustering. Report held detection precision/recall, matched accuracy, and correctly sorted hits divided by all held truth. Cost includes initialization. Never treat simulation as an animal result.
+- Keep trials intact. Fit label audit and cleaning rules using training inputs only. Compare precision and recall against injected label errors. Train prediction on binned detections, compare unit counts against unsorted channel counts, fixed temporal summaries and clean-up ablations. Score the held set using 1 minus pooled squared error divided by squared error about held axis means. Assess a subsequent simulated day separately, with distinct calibration trials before scoring. Prediction estimates the generated task direction. It cannot verify a person's intention.
+- Closed loop uses the decoded direction in a center-out simulation. Compare paired controllers with and without adaptation. Include timeouts in the denominator. Report success and achieved index-of-difficulty bits divided by total time. This is a simulation metric.
+- Public path uses the existing MC_Maze_Large derivative, training rows only for fitting, validation rows only for reporting. Use the stored bin offsets, restrict input to history, reset state per reach, and report a paired bootstrap over whole reaches. Include a time-only baseline and mismatched-trial control. No sorting ground truth, independent day or official benchmark test score is available.
+- Favor the simpler pipeline unless held direction R² improves by 0.02 over its fixed comparator without silent loss or failed integrity tests. Preserve adverse results. Repeat only to correct documented defects. No autonomous permissions, schema or safety changes. Independently audit new datasets before admission.

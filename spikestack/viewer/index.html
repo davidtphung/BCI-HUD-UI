@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';connect-src 'none';base-uri 'none';form-action 'none'">
+<title>SpikeStack · Signal lab</title>
+<style>@@STYLE@@</style></head>
+<body>
+<header><div class="wrap">
+<a class="brand" href="#signals" aria-label="SpikeStack home"><svg viewBox="0 0 40 34" width="40" height="34" aria-hidden="true"><path d="M1 17h7m3-6v12M16 5v24M21 1v32M26 8v18M31 13v8m3-4h5" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"/></svg>SpikeStack</a>
+<nav aria-label="Experiments"><a href="#signals">Signals</a><a href="#labels">Label audit</a><a href="#decode">Decoders</a><a href="#cursor">Cursor</a><a href="#bench">Bench</a></nav>
+<button id="credit">Sources</button></div></header>
+<main class="wrap">
+<div class="heading"><div><div class="micro" id="scope"></div><h1></h1><div id="description"></div></div><div id="facts"></div></div>
+<div id="view"></div>
+<section class="timeline"><button class="play" id="play" title="Play or pause (Space)"></button><span id="clock"></span>
+<input aria-label="Timeline" type="range" min="0" max="1000" value="0" id="scrub"><span id="end"></span><button id="speed" title="Change playback duration">12 s loop</button></section>
+<footer><b>NLT143 RESEARCH</b><a href="https://x.com/davidtphung" rel="noreferrer">@davidtphung</a><a id="sourceCode" href="https://github.com/davidtphung/BCI-HUD-UI/tree/claw/spikestack" rel="noreferrer">Source code</a><span id="foot"></span></footer>
+</main>
+<dialog id="info"><button id="close">Close ×</button><h2>Evidence & limits</h2>
+<p>Signals, labels and cursor tasks are simulations. The sorting experiment uses eight channels and two generated units per channel. Firmware performance is measured on a host computer. The public reach example is a separate recording.</p>
+<p>Decoders estimate movement variables for one task and one macaque. No human intent is measured. No clinical application, Neuralink data or affiliation.</p>
+<p>Data credits and license</p><pre id="notes"></pre></dialog>
+<script id="packet" type="application/json">@@PACKET@@</script><script>@@CODE@@</script></body></html>

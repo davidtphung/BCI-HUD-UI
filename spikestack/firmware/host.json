@@ -1,0 +1,9 @@
+{"scope":"MEASURED host on SIMULATED input","channels":1024,"scans_per_bin":300,"bins":32,"events_per_bin":512,
+ "bytes":{"stream":106520,"lane":80,"event":24,"dma":32768},
+ "elapsed":{
+ "validate_decode":{"p50_us":346.252,"p95_us":1644.556,"max_us":2475.924,"p50_reference_ticks_per_sample":2.7525},
+ "highpass":{"p50_us":630.382,"p95_us":1634.354,"max_us":1641.308,"p50_reference_ticks_per_sample":5.0173},
+ "detect_enqueue":{"p50_us":493.205,"p95_us":1049.890,"max_us":1831.816,"p50_reference_ticks_per_sample":3.9410},
+ "drain_checksum":{"p50_us":20.157,"p95_us":50.319,"max_us":67.599,"p50_reference_ticks_per_sample":0.1615},
+ "fused_total":{"p50_us":1645.256,"p95_us":4404.957,"max_us":9612.957,"p50_reference_ticks_per_sample":13.0969}
+ }}

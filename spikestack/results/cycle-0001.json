@@ -1,0 +1,58 @@
+{
+  "sequence": 1,
+  "profile": "spikestack.cycle/1",
+  "started": "2026-12-30T08:34:40.998579+00:00",
+  "previous": null,
+  "pin": "ef0080237919d24a7b7853248b74cb3266a8f4722eba9d05d50519ca749d47ed",
+  "online": true,
+  "source": {
+    "week": "2026-W53",
+    "status": "CHECKED",
+    "reused": true,
+    "requests": 0,
+    "leads": [],
+    "file_sha256": "721a1c559357ef75e6a3d746f39db43197e72c38a67897d477b599dda76f1458"
+  },
+  "status": "PASSED",
+  "flag": "SIMULATED",
+  "changes_applied": 0,
+  "regression": {
+    "expected": "226cbf3c408a001228df2501fc3ebb1765306bdbb7830b5c03aa95d5a161c2c9",
+    "actual": "226cbf3c408a001228df2501fc3ebb1765306bdbb7830b5c03aa95d5a161c2c9",
+    "per_seed": [
+      {
+        "seed": 11,
+        "expected": "066a43effd960e74dd1e93cac94f3a8043e2b829ac42617fff82ea86d83eb9e7",
+        "actual": "066a43effd960e74dd1e93cac94f3a8043e2b829ac42617fff82ea86d83eb9e7"
+      },
+      {
+        "seed": 22,
+        "expected": "c9dad62a9dc319ba0c3a2056f1bfc0a61f728b5e2e744c489195dbc8d5917b01",
+        "actual": "c9dad62a9dc319ba0c3a2056f1bfc0a61f728b5e2e744c489195dbc8d5917b01"
+      },
+      {
+        "seed": 33,
+        "expected": "abc1a9b95c7b8465ca4f9a2159964c78b9466afccab82a4adc4d020a0ffd8d1f",
+        "actual": "abc1a9b95c7b8465ca4f9a2159964c78b9466afccab82a4adc4d020a0ffd8d1f"
+      },
+      {
+        "seed": 44,
+        "expected": "bd2ae8a6e3357d63c1932ce917aa7497403221a2c8c2557640092965caefb111",
+        "actual": "bd2ae8a6e3357d63c1932ce917aa7497403221a2c8c2557640092965caefb111"
+      },
+      {
+        "seed": 55,
+        "expected": "bcd11fbc46b671deebf590938b86c628859432170280342a4f8f56d84af5c88e",
+        "actual": "bcd11fbc46b671deebf590938b86c628859432170280342a4f8f56d84af5c88e"
+      }
+    ]
+  },
+  "proposal": {
+    "candidate": "Compare a frozen decoder to a copy with a shorter alignment window.",
+    "reason": "Mean simulated day-two change in R\u00b2 was -0.4219.",
+    "rollback": "Discard the comparison copy and keep the frozen baseline.",
+    "gate": "Require new held-out seeds and human review before any adoption."
+  },
+  "finished": "2026-12-30T08:35:01.415121+00:00",
+  "sha256": "932fffe07666a2b1a7de6c5491ab7defeee7f5693c4bcb6540d213039879e56c"
+}
