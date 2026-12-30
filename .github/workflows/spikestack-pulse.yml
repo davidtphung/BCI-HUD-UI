@@ -1,0 +1,42 @@
+name: SpikeStack regression
+on:
+  schedule:
+    - cron: '17 12 * * 1'
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/spikestack-pulse.yml
+permissions:
+  contents: read
+concurrency:
+  group: spikestack-regression
+  cancel-in-progress: false
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: spikestack
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: spikestack
+      - name: Prepare benchmark environment
+        run: |
+          /usr/bin/python3 -m venv "$RUNNER_TEMP/pulse-env"
+          "$RUNNER_TEMP/pulse-env/bin/python" -m pip install --only-binary=:all: --no-deps numpy==2.3.5
+          node --version
+      - name: Rebuild host probe and replay five wireless seeds
+        run: |
+          set -eu
+          store="$RUNNER_TEMP/spikestack-pulse"
+          "$RUNNER_TEMP/pulse-env/bin/python" -IB watch/pulse.py --store "$store" --cycles 1
+          {
+            echo '## SpikeStack · Simulated link and measured host timing'
+            echo 'Fresh runner, one isolated cycle. No board or power measurement.'
+            echo '~~~json'
+            cat "$store/pulse-0001.json"
+            echo '~~~'
+          } >> "$GITHUB_STEP_SUMMARY"
