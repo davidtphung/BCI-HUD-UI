@@ -33,10 +33,36 @@ Additional source leads from the supplied reading notes, 30 December. The proxy 
 
 The weekly process started with a four-cycle budget on the original workspace. A running Linux host and retained private store are required. A revision change triggers inspection. The controller can propose experiments and halt on failed replay. It has no publication, code editing or data admission privileges. The public files here are snapshots.
 
-## Next five tasks
+## Cycle 1 task queue
 
 1. Measure cycle counters, working memory and power rails on a nonclinical development board using the same digital fixtures.
 2. Stress burst queues and packet loss under a rate limit. Compare counts, event features and latent packets at equal budgets.
 3. Test subtle cue errors and confidence calibration against independent ground truth. Compare suggested labels with a blinded manual review.
 4. Repeat the alignment study with unit dropout, noisy calibration, feedback delays and separate user-only and decoder-only controls.
 5. Review a second licensed recording day and a ground-truth simulator such as MEArec. Add paper surveillance only through permitted endpoints, with a separate human admission check.
+
+
+## 30 December 2026 UTC · Cycle 2
+
+**Decision.** Treat a live browser calculation, a dated regression receipt and a physical measurement separately. The browser reruns four link policies with controls for capacity, queue depth and burst erasures. Only the checksum benchmark times the visitor's device. It keeps data local. The new reader defaults to the benchmark, retains five earlier routes and provides four more views for independent review, controller comparison, recording summaries and receipts.
+
+### Experiments and outcomes
+
+1. [Instrument](instrument/README.md). A new 48-bin host replay at 09:14:58 UTC had 15 wall times over 15 ms. A separate [daily replay](results/pulse-0001.json) at 09:24:20 UTC had 10. All event digests matched. The two runtimes show host variability. The board validator accepts paired event-counter and calibrated rail captures. Actual hardware evidence remains a GAP.
+2. [Wireless](wireless/README.md). At 32 kbit/s the full event stream missed many deadlines. Counts delivered 94.38% on average over five simulations against 40.31% for full events. A feedback controller recalculates a format every 48 frames. On seed 11 it trailed fixed counts. No production policy was selected.
+3. [Label study](studies/README.md). The old heuristic detected none of 120 small errors. The calibrated method caught 108 with 22 false alarms in 800 held cues. The independent 80-item reviewer omits forecasts and answers and exports decisions for a separate scorer. Human review is pending.
+4. [Feedback study](studies/results.json). Losing four units plus a 90 ms lag yielded 0.780, 1.922, 2.351 and 2.407 task bits/s for frozen, user-only, decoder-only and dual adaptation. The paired difference between the two best arms is uncertain. No causal transfer to people or devices is established.
+5. [Second recording](extension/README.md). Pynapple A2929-200711, one nonclinical animal, unspecified species. A held-out time block yielded 10.61° mean absolute angular error. It is a different task from the macaque reaches. The [source and hash](extension/results.json) support an aggregate report. No new raw recording is distributed. There is no verified second day for the same subject.
+6. [Independent generator](calibration/README.md). The original 35-code rule missed every event on one of five SpikeInterface seeds, prompting a separate study of 16 new seeds plus noise controls. The 5× noise rule improved precision but missed more events. The 3× rule recovered more events but failed the false-alarm gate. Do not change the default.
+
+### Operations
+
+The [weekly source controller](watch/README.md) remains on its four-cycle budget. A separate [daily pulse](watch/PULSE.md) started with a lifetime budget of 28. Its first isolated replay passed the 48 digests, five wireless seeds and 54 link settings. Both schedules need retained stores and an awake machine. Baselines, schema and permission changes remain review-gated. [CI recipe](watch/CI.md) describes the independent runner and how to check execution. Reproducible local tests include malformed frames, time reversal, blind export scoring, missing measurements and receipt corruption.
+
+### Next five tasks
+
+1. Collect synchronized cycle-counter and calibrated rail traces on an instrumented development board with the same nonclinical signal fixture.
+2. Pair quiet-host and contended-host runs before adjusting any processing budget. Keep every trial, including tail latency.
+3. Test a shorter controller transition with selective retransmission on unseen disruption traces, charging overhead for control messages.
+4. Gather independent blinded reviews with a locked key and compare abstention, accuracy and review time to the stored machine baseline.
+5. Locate a licensed matched recording day and test weak-signal detection with multi-unit overlaps and separately calibrated gain.

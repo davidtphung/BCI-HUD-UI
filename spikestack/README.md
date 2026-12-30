@@ -1,8 +1,20 @@
 # SpikeStack
 
-**David T Phung · NLT143 RESEARCH** · [Engineering bench](https://linked.davidtphung.com/spikestack/#bench) · [Label audit](https://linked.davidtphung.com/spikestack/#labels) · [Technical report](docs/engineering.md)
+**David T Phung · NLT143 RESEARCH** · [Live benchmarks](https://linked.davidtphung.com/spikestack/#live) · [Engineering bench](https://linked.davidtphung.com/spikestack/#bench) · [Label audit](https://linked.davidtphung.com/spikestack/#labels) · [Technical report](docs/engineering.md)
 
 Can you explain why a cursor missed its target? Start with the sampled voltage codes. Identify a trough, inspect the bytes that carry it, then see what a reviewer and a decoder can recover. SpikeStack is an independent BCI engineering project. The embedded path runs on a host. No implant, human participant, proprietary data or Neuralink affiliation is involved.
+
+## Try the new benchmarks
+
+Start with [Live](https://linked.davidtphung.com/spikestack/). Select **Event features** and then **Unit counts**. The default simulated link delivers 150 and 363 of 384 frames respectively. It uses a 32 kbit/s FIFO and a 45 ms deadline. Select **Adaptive** to see the cost of switching formats based on the previous window. **Run local benchmark** measures checksum processing in your browser. **Export run** saves packet outcomes, settings and any browser timing locally. No device telemetry is collected.
+
+| Experiment | Evidence and limits |
+| --- | --- |
+| [Wireless](https://linked.davidtphung.com/spikestack/#live) | [Read the five-seed analysis](wireless/README.md). Simulated delays and erasures, measured browser speed. The comparison holds upstream sorter assignments fixed. |
+| [Blind review](https://linked.davidtphung.com/spikestack/#review) | Inspect 80 simulated trials without answer keys or model predictions in the panel. [Score an export offline](studies/README.md). No human reviewer outcomes have been collected. |
+| [Adaptation](https://linked.davidtphung.com/spikestack/#stress) | Compare four feedback rules with unit loss, delayed feedback or both. [Ten held-out simulations](studies/results.json) support this comparison. |
+| [Recordings](https://linked.davidtphung.com/spikestack/#datasets) | [Second animal session and independent simulator](extension/README.md). Aggregate results only. A [follow-up on weak spikes](calibration/README.md) rejected both replacements. |
+| [Run log](https://linked.davidtphung.com/spikestack/#runs) | [Host and board checks](instrument/README.md) and [daily receipt](results/pulse-0001.json). Source and regression receipts are dated snapshots. Board power and target cycles remain unmeasured. |
 
 ## A one-minute tour
 
@@ -44,10 +56,13 @@ Open [the local bench](http://127.0.0.1:8765/SpikeStack.html#bench). The self-co
 
 | Optional command | Requirements and purpose |
 | --- | --- |
+| `make lab-test` | Node 22+ and the core build tools. Test the instrument, link, blind scorer, stress study, new recording metrics, calibration controls and daily replay. |
 | `make sanitize profile` | GCC with AddressSanitizer and UndefinedBehaviorSanitizer. Run the malformed-input stress test and measure a separate 1,024-channel fixture. |
-| `make browser video` | Python Playwright 1.62, Chromium and FFmpeg with libx264. Exercise five views at three widths, then record a captioned walkthrough. Run `make demo` first after editing the viewer. |
+| `make browser video` | Python Playwright 1.62, Chromium and FFmpeg with libx264. Exercise ten views at three widths, then record a captioned walkthrough. Run `make demo` first after editing the viewer. |
 | `make record` | Install [export dependencies](record/requirements.txt). Export or check NWB, columnar Zarr and a BIDS-style events pair. Preserve an existing export. The proposed record is outside the approved schema. |
 | `make public-test public-benchmark` | PyTorch 2.10 CPU plus NumPy. Fit the public predictors offline and save `build/maze.json`. |
 | `python3 -IB watch/review.py` | Inspect the plan without network requests. Scheduled metadata checks need an explicit store and a running machine. |
+
+See [daily replay](watch/PULSE.md), [weekly monitoring](watch/README.md) and [CI recipe](watch/CI.md). A static page shows the most recently published receipts. It cannot guarantee worker uptime.
 
 Use `make PYTHON=/path/to/python …` for an optional environment. The [source ledger](docs/sources.json) and [dataset notices](public/data/NOTICE.md) distinguish software, model and data rights. Preserve the notices when using the public derivative. No trained third-party weights are bundled.

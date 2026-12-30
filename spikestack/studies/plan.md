@@ -1,0 +1,9 @@
+# Local plan · cue review and delayed feedback
+
+Saved 2026-12-30 09:13:30 UTC before running this study. SIMULATED only. Keep all sessions, report failed checks, freeze the original code and promote nothing.
+
+**Cue study.** Replace the generator's broad cue errors with twelve independent ±45° flips at uniformly chosen distinct training trials per seed. Obtain five-fold out-of-fold directions for all 80 training trials from online sorted counts. Calibrate P(cue wrong) on seeds 301–310 only with Laplace-smoothed disagreement bins cut at 10°, 20°, 30°, 40°, 50°, 65° and 90°. Flag at 0.5. Evaluate on fresh seeds 401–410. Primary comparison is Brier score minus the calibration prevalence baseline. Report five equal-width reliability bins, ECE, precision and recall alongside the original heuristic. Shuffle the first evaluation session's 80 trials into a review packet with a separate answer key. No claim of a completed human review.
+
+**Feedback study.** Use the same ten evaluation sessions. Fit screened ridge on observed training cues only. Cross zero or four randomly silenced active unit columns after the shift with zero or six bins (90 ms) of visual feedback lag. Match 32 targets and random quantiles across frozen, user-only, decoder-only and both updates. Score all reaches including timeouts. Primary contrast is joint minus frozen mean achieved bits/s under both stressors. Compare unstressed frozen and joint to the existing simulator. Separately compare held direction R² with dropout under zero rotation, clean eight-cue alignment and eight-cue alignment with two ±45° errors. Use only trials 104–111 for rotation and 112–135 for scoring.
+
+Use 20,000 paired bootstrap resamples of whole evaluation seeds (NumPy seed 751) for percentile 95% intervals. Secondary contrasts are descriptive. Keep answer keys outside the review payload. No replacement seeds, tuning on evaluation outcomes or autonomous deployment.

@@ -10,7 +10,7 @@ fps=10
 out=Path(__file__).resolve().parents[1]/'build'/'SpikeStack-demo.mp4'
 with serve() as url, sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=shutil.which('chromium'),args=['--disable-gpu'])
-    p=browser.new_page(viewport={'width':1440,'height':1130},reduced_motion='reduce')
+    p=browser.new_page(viewport={'width':1440,'height':1260},reduced_motion='reduce')
     p.set_default_timeout(5000)
     p.route('**/*',lambda r:r.continue_() if r.request.url==url else r.abort())
     errors=[]
@@ -26,7 +26,7 @@ with serve() as url, sync_playwright() as pw:
         '-crf','17','-preset','veryfast','-movflags','+faststart',str(out)],stdin=subprocess.PIPE)
     def show(text,duration,lo=None,hi=None):
         p.locator('#caption').evaluate('(n,t)=>n.textContent=t',text)
-        assert p.evaluate("()=>document.querySelector('.timeline').getBoundingClientRect().bottom<1054")
+        assert p.evaluate("()=>document.querySelector('.timeline').getBoundingClientRect().bottom<1184")
         n=round(duration*fps)
         for j in range(n):
             if lo is not None:
@@ -41,6 +41,25 @@ with serve() as url, sync_playwright() as pw:
         p.locator('nav [href="#'+which+'"]').click()
         p.locator(f'nav .active[href="#{which}"]').wait_for()
     try:
+        show('At 32 kbit/s, the simulated link struggles to carry full spike features.',3.4,.01,.35)
+        p.click('[data-mode="events"]')
+        show('Full events deliver 150 of 384 frames by the 45 ms deadline in this example.',3.6)
+        p.click('[data-mode="counts"]')
+        show('Sending only unit counts delivers 363 frames, at the cost of waveform detail.',3.6)
+        p.click('#runCrc')
+        p.locator('#runCrc:enabled').wait_for()
+        show('The browser measures its own checksum speed. Wireless performance is simulated.',3.5)
+        p.click('#subnav a[href="#review"]')
+        p.locator('#blindChoice').wait_for()
+        p.select_option('#blindChoice','uncertain')
+        show('A separate blind review hides the forecasts and preserves the recorded cue.',3.6)
+        p.click('#subnav a[href="#stress"]')
+        p.locator('#condition').wait_for()
+        show('Compare four controllers under a 90 ms delay and the loss of four simulated units.',3.7)
+        p.click('#subnav a[href="#datasets"]')
+        p.locator('#view .big').first.wait_for()
+        show('One animal session tests head direction. A separate simulator exposes a missed unit.',3.6)
+        visit('signals')
         show('Eight simulated channels. Each detected spike becomes three amplitudes and three time offsets.',3)
         show('The inspector follows threshold crossings through 240 milliseconds of synthetic data.',4,.1,.93)
         p.click('#raster')

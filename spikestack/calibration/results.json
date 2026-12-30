@@ -1,0 +1,1278 @@
+{
+  "input": "SIMULATED",
+  "output": "PREDICTED",
+  "generator": "SpikeInterface 0.103.0",
+  "plan_sha256": "235a89290101c781c929c672c837e8e209f5fa795e2efd5f985113fd76d0ecbc",
+  "seconds_per_arm_per_condition": 48,
+  "auto_promote": false,
+  "further_study": [],
+  "overall": {
+    "fixed35": {
+      "tp": 535,
+      "fp": 3137,
+      "fn": 199,
+      "precision": 0.1456972,
+      "recall": 0.7288828,
+      "f1": 0.2428507,
+      "control_fp": 3158,
+      "control_fp_s": 65.7916667
+    },
+    "robust5": {
+      "tp": 521,
+      "fp": 5,
+      "fn": 213,
+      "precision": 0.9904943,
+      "recall": 0.7098093,
+      "f1": 0.8269841,
+      "control_fp": 0,
+      "control_fp_s": 0.0
+    },
+    "robust3": {
+      "tp": 617,
+      "fp": 7965,
+      "fn": 117,
+      "precision": 0.0718947,
+      "recall": 0.8405995,
+      "f1": 0.1324603,
+      "control_fp": 7950,
+      "control_fp_s": 165.625
+    }
+  },
+  "paired_difference_vs_fixed35": {
+    "robust5": {
+      "precision": {
+        "draws": 2000,
+        "interval95": [
+          0.814198,
+          0.880618
+        ]
+      },
+      "recall": {
+        "draws": 2000,
+        "interval95": [
+          -0.150556,
+          0.108326
+        ]
+      },
+      "control_fp_s": {
+        "draws": 2000,
+        "interval95": [
+          -66.875,
+          -64.541667
+        ]
+      }
+    },
+    "robust3": {
+      "precision": {
+        "draws": 2000,
+        "interval95": [
+          -0.100037,
+          -0.044092
+        ]
+      },
+      "recall": {
+        "draws": 2000,
+        "interval95": [
+          -0.01479,
+          0.250052
+        ]
+      },
+      "control_fp_s": {
+        "draws": 2000,
+        "interval95": [
+          98.729167,
+          100.916667
+        ]
+      }
+    }
+  },
+  "by_noise": {
+    "3": {
+      "fixed35": {
+        "tp": 151,
+        "fp": 0,
+        "fn": 40,
+        "precision": 1.0,
+        "recall": 0.7905759,
+        "f1": 0.8830409,
+        "control_fp": 0,
+        "control_fp_s": 0.0
+      },
+      "robust5": {
+        "tp": 152,
+        "fp": 2,
+        "fn": 39,
+        "precision": 0.987013,
+        "recall": 0.7958115,
+        "f1": 0.8811594,
+        "control_fp": 0,
+        "control_fp_s": 0.0
+      },
+      "robust3": {
+        "tp": 170,
+        "fp": 1645,
+        "fn": 21,
+        "precision": 0.0936639,
+        "recall": 0.8900524,
+        "f1": 0.1694915,
+        "control_fp": 1559,
+        "control_fp_s": 129.9166667
+      }
+    },
+    "5": {
+      "fixed35": {
+        "tp": 124,
+        "fp": 0,
+        "fn": 70,
+        "precision": 1.0,
+        "recall": 0.6391753,
+        "f1": 0.7798742,
+        "control_fp": 0,
+        "control_fp_s": 0.0
+      },
+      "robust5": {
+        "tp": 187,
+        "fp": 0,
+        "fn": 7,
+        "precision": 1.0,
+        "recall": 0.9639175,
+        "f1": 0.9816273,
+        "control_fp": 0,
+        "control_fp_s": 0.0
+      },
+      "robust3": {
+        "tp": 180,
+        "fp": 1771,
+        "fn": 14,
+        "precision": 0.0922604,
+        "recall": 0.9278351,
+        "f1": 0.1678322,
+        "control_fp": 1827,
+        "control_fp_s": 152.25
+      }
+    },
+    "8": {
+      "fixed35": {
+        "tp": 131,
+        "fp": 23,
+        "fn": 41,
+        "precision": 0.8506494,
+        "recall": 0.7616279,
+        "f1": 0.803681,
+        "control_fp": 19,
+        "control_fp_s": 1.5833333
+      },
+      "robust5": {
+        "tp": 97,
+        "fp": 0,
+        "fn": 75,
+        "precision": 1.0,
+        "recall": 0.5639535,
+        "f1": 0.7211896,
+        "control_fp": 0,
+        "control_fp_s": 0.0
+      },
+      "robust3": {
+        "tp": 138,
+        "fp": 1435,
+        "fn": 34,
+        "precision": 0.0877305,
+        "recall": 0.8023256,
+        "f1": 0.1581662,
+        "control_fp": 1425,
+        "control_fp_s": 118.75
+      }
+    },
+    "12": {
+      "fixed35": {
+        "tp": 129,
+        "fp": 3114,
+        "fn": 48,
+        "precision": 0.039778,
+        "recall": 0.7288136,
+        "f1": 0.0754386,
+        "control_fp": 3139,
+        "control_fp_s": 261.5833333
+      },
+      "robust5": {
+        "tp": 85,
+        "fp": 3,
+        "fn": 92,
+        "precision": 0.9659091,
+        "recall": 0.480226,
+        "f1": 0.6415094,
+        "control_fp": 0,
+        "control_fp_s": 0.0
+      },
+      "robust3": {
+        "tp": 129,
+        "fp": 3114,
+        "fn": 48,
+        "precision": 0.039778,
+        "recall": 0.7288136,
+        "f1": 0.0754386,
+        "control_fp": 3139,
+        "control_fp_s": 261.5833333
+      }
+    }
+  },
+  "retrospective": {
+    "seed": 883,
+    "noise": 5,
+    "adc_sha256": "bf334bb83161a0099337d0550fb20e4ca3728e0cc1c696d3b72ae1725af3902b",
+    "fixed35": {
+      "threshold": 35,
+      "tp": 0,
+      "fp": 0,
+      "fn": 38
+    },
+    "robust5": {
+      "threshold": 27,
+      "tp": 0,
+      "fp": 0,
+      "fn": 38
+    },
+    "robust3": {
+      "threshold": 16,
+      "tp": 11,
+      "fp": 448,
+      "fn": 27
+    }
+  },
+  "retrospective_metrics": {
+    "fixed35": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 38,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "robust5": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 38,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "robust3": {
+      "tp": 11,
+      "fp": 448,
+      "fn": 27,
+      "precision": 0.0239651,
+      "recall": 0.2894737,
+      "f1": 0.0442656
+    }
+  },
+  "held_out": [
+    {
+      "seed": 3100,
+      "noise": 3,
+      "adc_sha256": "0eadc20257e85ab2a4a4e04aa6ff8db0e9955aefe268877e740c73b0a1c6ce97",
+      "control_seed": 4100,
+      "control_sha256": "839e9441545e25cb5f26ccc8527a9afb82267c227874d0080ae288d5be37d243",
+      "fixed35": {
+        "threshold": 35,
+        "tp": 50,
+        "fp": 0,
+        "fn": 0,
+        "control_threshold": 35,
+        "control_fp": 0
+      },
+      "robust5": {
+        "threshold": 16,
+        "tp": 49,
+        "fp": 1,
+        "fn": 1,
+        "control_threshold": 16,
+        "control_fp": 0
+      },
+      "robust3": {
+        "threshold": 10,
+        "tp": 45,
+        "fp": 425,
+        "fn": 5,
+        "control_threshold": 10,
+        "control_fp": 393
+      },
+      "metrics": {
+        "fixed35": {
+          "tp": 50,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "control_fp": 0,
+          "control_fp_s": 0.0
+        },
+        "robust5": {
+          "tp": 49,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0.98,
+          "recall": 0.98,
+          "f1": 0.98,
+          "control_fp": 0,
+          "control_fp_s": 0.0
+        },
+        "robust3": {
+          "tp": 45,
+          "fp": 425,
+          "fn": 5,
+          "precision": 0.0957447,
+          "recall": 0.9,
+          "f1": 0.1730769,
+          "control_fp": 393,
+          "control_fp_s": 131.0
+        }
+      }
+    },
+    {
+      "seed": 3101,
+      "noise": 5,
+      "adc_sha256": "51ebefd8b8a7e42d1a895a5f9fd084e74d3a97efb995890023477f7db1e1bf8d",
+      "control_seed": 4101,
+      "control_sha256": "c567744ed5adfb805940bdc13ad8963d0d2c3e22f61818c93c2c8a6e4072e9c5",
+      "fixed35": {
+        "threshold": 35,
+        "tp": 46,
+        "fp": 0,
+        "fn": 0,
+        "control_threshold": 35,
+        "control_fp": 0
+      },
+      "robust5": {
+        "threshold": 27,
+        "tp": 46,
+        "fp": 0,
+        "fn": 0,
+        "control_threshold": 27,
+        "control_fp": 0
+      },
+      "robust3": {
+        "threshold": 16,
+        "tp": 45,
+        "fp": 449,
+        "fn": 1,
+        "control_threshold": 16,
+        "control_fp": 467
+      },
+      "metrics": {
+        "fixed35": {
+          "tp": 46,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "control_fp": 0,
+          "control_fp_s": 0.0
+        },
+        "robust5": {
+          "tp": 46,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "control_fp": 0,
+          "control_fp_s": 0.0
+        },
+        "robust3": {
+          "tp": 45,
+          "fp": 449,
+          "fn": 1,
+          "precision": 0.0910931,
+          "recall": 0.9782609,
+          "f1": 0.1666667,
+          "control_fp": 467,
+          "control_fp_s": 155.6666667
+        }
+      }
+    },
+    {
+      "seed": 3102,
+      "noise": 8,
+      "adc_sha256": "833a7a31027c6e81ef828cc28a72fd4028309476c496969facf357fa5ba1f220",
+      "control_seed": 4102,
+      "control_sha256": "ae36770f2966eb9bba10660c64c4bdd5c276e8a855ef162752a8962a2e57cab7",
+      "fixed35": {
+        "threshold": 35,
+        "tp": 42,
+        "fp": 3,
+        "fn": 3,
+        "control_threshold": 35,
+        "control_fp": 7
+      },
+      "robust5": {
+        "threshold": 42,
+        "tp": 18,
+        "fp": 0,
+        "fn": 27,
+        "control_threshold": 42,
+        "control_fp": 0
+      },
+      "robust3": {
+        "threshold": 26,
+        "tp": 42,
+        "fp": 371,
+        "fn": 3,
+        "control_threshold": 26,
+        "control_fp": 344
+      },
+      "metrics": {
+        "fixed35": {
+          "tp": 42,
+          "fp": 3,
+          "fn": 3,
+          "precision": 0.9333333,
+          "recall": 0.9333333,
+          "f1": 0.9333333,
+          "control_fp": 7,
+          "control_fp_s": 2.3333333
+        },
+        "robust5": {
+          "tp": 18,
+          "fp": 0,
+          "fn": 27,
+          "precision": 1.0,
+          "recall": 0.4,
+          "f1": 0.5714286,
+          "control_fp": 0,
+          "control_fp_s": 0.0
+        },
+        "robust3": {
+          "tp": 42,
+          "fp": 371,
+          "fn": 3,
+          "precision": 0.1016949,
+          "recall": 0.9333333,
+          "f1": 0.1834061,
+          "control_fp": 344,
+          "control_fp_s": 114.6666667
+        }
+      }
+    },
+    {
+      "seed": 3103,
+      "noise": 12,
+      "adc_sha256": "f43728b8392510bc88374bb2d52c3af8fad542966aa2de63173bf9bcce5b4d24",
+      "control_seed": 4103,
+      "control_sha256": "21c00c3a2af538f4c9f200f5d82b2c17d77ee1b3664eb6263e79847b5414cbff",
+      "fixed35": {
+        "threshold": 35,
+        "tp": 37,
+        "fp": 789,
+        "fn": 4,
+        "control_threshold": 35,
+        "control_fp": 787
+      },
+      "robust5": {
+        "threshold": 58,
+        "tp": 34,
+        "fp": 0,
+        "fn": 7,
+        "control_threshold": 58,
+        "control_fp": 0
+      },
+      "robust3": {
+        "threshold": 35,
+        "tp": 37,
+        "fp": 789,
+        "fn": 4,
+        "control_threshold": 35,
+        "control_fp": 787
+      },
+      "metrics": {
+        "fixed35": {
+          "tp": 37,
+          "fp": 789,
+          "fn": 4,
+          "precision": 0.0447942,
+          "recall": 0.902439,
+          "f1": 0.0853518,
+          "control_fp": 787,
+          "control_fp_s": 262.3333333
+        },
+        "robust5": {
+          "tp": 34,
+          "fp": 0,
+          "fn": 7,
+          "precision": 1.0,
+          "recall": 0.8292683,
+          "f1": 0.9066667,
+          "control_fp": 0,
+          "control_fp_s": 0.0
+        },
+        "robust3": {
+          "tp": 37,
+          "fp": 789,
+          "fn": 4,
+          "precision": 0.0447942,
+          "recall": 0.902439,
+          "f1": 0.0853518,
+          "control_fp": 787,
+          "control_fp_s": 262.3333333
+        }
+      }
+    },
+    {
+      "seed": 3104,
+      "noise": 3,
+      "adc_sha256": "28af2f1371081fb80ced1913488e87700fbe29b5b00e62734184e58082d6b3cb",
+      "control_seed": 4104,
+      "control_sha256": "cb115c743b248e37060ffce1ab44a49303fababbd6ee0de794285e4236974f53",
+      "fixed35": {
+        "threshold": 35,
+        "tp": 0,
+        "fp": 0,
+        "fn": 40,
+        "control_threshold": 35,
+        "control_fp": 0
+      },
+      "robust5": {
+        "threshold": 16,
+        "tp": 2,
+        "fp": 0,
+        "fn": 38,
+        "control_threshold": 16,
+        "control_fp": 0
+      },
+      "robust3": {
+        "threshold": 10,
+        "tp": 31,
+        "fp": 416,
+        "fn": 9,
+        "control_threshold": 10,
+        "control_fp": 386
+      },
+      "metrics": {
+        "fixed35": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 40,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "control_fp": 0,
+          "control_fp_s": 0.0
+        },
+        "robust5": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 38,
+          "precision": 1.0,
+          "recall": 0.05,
+          "f1": 0.0952381,
+          "control_fp": 0,
+          "control_fp_s": 0.0
+        },
+        "robust3": {
+          "tp": 31,
+          "fp": 416,
+          "fn": 9,
+          "precision": 0.0693512,
+          "recall": 0.775,
+          "f1": 0.1273101,
+          "control_fp": 386,
+          "control_fp_s": 128.6666667
+        }
+      }
+    },
+    {
+      "seed": 3105,
+      "noise": 5,
+      "adc_sha256": "65e20042b9286a520c9563453b70d6ffe553a561a212f643eb5046bbb1f79481",
+      "control_seed": 4105,
+      "control_sha256": "dd120ddd0863116c5c59737854052fa75abfb38ba9dc257fa07b3c33be458905",
+      "fixed35": {
+        "threshold": 35,
+        "tp": 51,
+        "fp": 0,
+        "fn": 0,
+        "control_threshold": 35,
+        "control_fp": 0
+      },
+      "robust5": {
+        "threshold": 27,
+        "tp": 51,
+        "fp": 0,
+        "fn": 0,
+        "control_threshold": 27,
+        "control_fp": 0
+      },
+      "robust3": {
+        "threshold": 16,
+        "tp": 45,
+        "fp": 445,
+        "fn": 6,
+        "control_threshold": 16,
+        "control_fp": 452
+      },
+      "metrics": {
+        "fixed35": {
+          "tp": 51,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "control_fp": 0,
+          "control_fp_s": 0.0
+        },
+        "robust5": {
+          "tp": 51,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "control_fp": 0,
+          "control_fp_s": 0.0
+        },
+        "robust3": {
+          "tp": 45,
+          "fp": 445,
+          "fn": 6,
+          "precision": 0.0918367,
+          "recall": 0.8823529,
+          "f1": 0.1663586,
+          "control_fp": 452,
+          "control_fp_s": 150.6666667
+        }
+      }
+    },
+    {
+      "seed": 3106,
+      "noise": 8,
+      "adc_sha256": "23b73f0618244cbe72f45e3a1c330e4d4b364e4f6ca77e4669a202b8d15c90d6",
+      "control_seed": 4106,
+      "control_sha256": "762dfdb0025ebe8b432618e7ed9be2e4dc92aab6e3622849c14fe7a3c99fc0b4",
+      "fixed35": {
+        "threshold": 35,
+        "tp": 36,
+        "fp": 7,
+        "fn": 0,
+        "control_threshold": 35,
+        "control_fp": 5
+      },
+      "robust5": {
+        "threshold": 42,
+        "tp": 27,
+        "fp": 0,
+        "fn": 9,
+        "control_threshold": 42,
+        "control_fp": 0
+      },
+      "robust3": {
+        "threshold": 26,
+        "tp": 35,
+        "fp": 355,
+        "fn": 1,
+        "control_threshold": 26,
+        "control_fp": 350
+      },
+      "metrics": {
+        "fixed35": {
+          "tp": 36,
+          "fp": 7,
+          "fn": 0,
+          "precision": 0.8372093,
+          "recall": 1.0,
+          "f1": 0.9113924,
+          "control_fp": 5,
+          "control_fp_s": 1.6666667
+        },
+        "robust5": {
+          "tp": 27,
+          "fp": 0,
+          "fn": 9,
+          "precision": 1.0,
+          "recall": 0.75,
+          "f1": 0.8571429,
+          "control_fp": 0,
+          "control_fp_s": 0.0
+        },
+        "robust3": {
+          "tp": 35,
+          "fp": 355,
+          "fn": 1,
+          "precision": 0.0897436,
+          "recall": 0.9722222,
+          "f1": 0.1643192,
+          "control_fp": 350,
+          "control_fp_s": 116.6666667
+        }
+      }
+    },
+    {
+      "seed": 3107,
+      "noise": 12,
+      "adc_sha256": "90ae42e2eb7260a8432b573e26e8086a688b9e7135d7524bb66e5b8399c4def2",
+      "control_seed": 4107,
+      "control_sha256": "2be60e9332a4794b3479efff07aea8e5216802feb2ddf7036fdbc3e20462273b",
+      "fixed35": {
+        "threshold": 35,
+        "tp": 39,
+        "fp": 759,
+        "fn": 6,
+        "control_threshold": 35,
+        "control_fp": 764
+      },
+      "robust5": {
+        "threshold": 58,
+        "tp": 4,
+        "fp": 0,
+        "fn": 41,
+        "control_threshold": 58,
+        "control_fp": 0
+      },
+      "robust3": {
+        "threshold": 35,
+        "tp": 39,
+        "fp": 759,
+        "fn": 6,
+        "control_threshold": 35,
+        "control_fp": 764
+      },
+      "metrics": {
+        "fixed35": {
+          "tp": 39,
+          "fp": 759,
+          "fn": 6,
+          "precision": 0.0488722,
+          "recall": 0.8666667,
+          "f1": 0.0925267,
+          "control_fp": 764,
+          "control_fp_s": 254.6666667
+        },
+        "robust5": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 41,
+          "precision": 1.0,
+          "recall": 0.0888889,
+          "f1": 0.1632653,
+          "control_fp": 0,
+          "control_fp_s": 0.0
+        },
+        "robust3": {
+          "tp": 39,
+          "fp": 759,
+          "fn": 6,
+          "precision": 0.0488722,
+          "recall": 0.8666667,
+          "f1": 0.0925267,
+          "control_fp": 764,
+          "control_fp_s": 254.6666667
+        }
+      }
+    },
+    {
+      "seed": 3108,
+      "noise": 3,
+      "adc_sha256": "8390e91ae9609525eb8e0274321d4ee9853e9ae82cad51f725a674f3cec5b6e2",
+      "control_seed": 4108,
+      "control_sha256": "26162bb6190a20ccf44a652e98af8b8a1c5a7595b074cb9f4a85d1f69b159e8f",
+      "fixed35": {
+        "threshold": 35,
+        "tp": 49,
+        "fp": 0,
+        "fn": 0,
+        "control_threshold": 35,
+        "control_fp": 0
+      },
+      "robust5": {
+        "threshold": 16,
+        "tp": 49,
+        "fp": 1,
+        "fn": 0,
+        "control_threshold": 16,
+        "control_fp": 0
+      },
+      "robust3": {
+        "threshold": 10,
+        "tp": 46,
+        "fp": 422,
+        "fn": 3,
+        "control_threshold": 10,
+        "control_fp": 384
+      },
+      "metrics": {
+        "fixed35": {
+          "tp": 49,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "control_fp": 0,
+          "control_fp_s": 0.0
+        },
+        "robust5": {
+          "tp": 49,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.98,
+          "recall": 1.0,
+          "f1": 0.989899,
+          "control_fp": 0,
+          "control_fp_s": 0.0
+        },
+        "robust3": {
+          "tp": 46,
+          "fp": 422,
+          "fn": 3,
+          "precision": 0.0982906,
+          "recall": 0.9387755,
+          "f1": 0.1779497,
+          "control_fp": 384,
+          "control_fp_s": 128.0
+        }
+      }
+    },
+    {
+      "seed": 3109,
+      "noise": 5,
+      "adc_sha256": "b7c39b6177692b1cc52b95adf71e531bdd65fcc1890089a252031f7bcbacb0d9",
+      "control_seed": 4109,
+      "control_sha256": "d0bec68a3ee0e4c1ab859af2e5967a672c2cec14fcc6c58580e0e3c2257fccc9",
+      "fixed35": {
+        "threshold": 35,
+        "tp": 2,
+        "fp": 0,
+        "fn": 43,
+        "control_threshold": 35,
+        "control_fp": 0
+      },
+      "robust5": {
+        "threshold": 27,
+        "tp": 38,
+        "fp": 0,
+        "fn": 7,
+        "control_threshold": 27,
+        "control_fp": 0
+      },
+      "robust3": {
+        "threshold": 16,
+        "tp": 41,
+        "fp": 442,
+        "fn": 4,
+        "control_threshold": 16,
+        "control_fp": 457
+      },
+      "metrics": {
+        "fixed35": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 43,
+          "precision": 1.0,
+          "recall": 0.0444444,
+          "f1": 0.0851064,
+          "control_fp": 0,
+          "control_fp_s": 0.0
+        },
+        "robust5": {
+          "tp": 38,
+          "fp": 0,
+          "fn": 7,
+          "precision": 1.0,
+          "recall": 0.8444444,
+          "f1": 0.9156627,
+          "control_fp": 0,
+          "control_fp_s": 0.0
+        },
+        "robust3": {
+          "tp": 41,
+          "fp": 442,
+          "fn": 4,
+          "precision": 0.0848861,
+          "recall": 0.9111111,
+          "f1": 0.155303,
+          "control_fp": 457,
+          "control_fp_s": 152.3333333
+        }
+      }
+    },
+    {
+      "seed": 3110,
+      "noise": 8,
+      "adc_sha256": "68be1745114a3b7c2e5cacf072fa05a3ab693ce86c6769ec3755cb59f6a6d607",
+      "control_seed": 4110,
+      "control_sha256": "4c1e63714dc171b21caf27cce9457abe1aceaa790026ea48359862d7ba6ce62b",
+      "fixed35": {
+        "threshold": 35,
+        "tp": 52,
+        "fp": 6,
+        "fn": 0,
+        "control_threshold": 35,
+        "control_fp": 4
+      },
+      "robust5": {
+        "threshold": 42,
+        "tp": 52,
+        "fp": 0,
+        "fn": 0,
+        "control_threshold": 42,
+        "control_fp": 0
+      },
+      "robust3": {
+        "threshold": 26,
+        "tp": 47,
+        "fp": 359,
+        "fn": 5,
+        "control_threshold": 26,
+        "control_fp": 368
+      },
+      "metrics": {
+        "fixed35": {
+          "tp": 52,
+          "fp": 6,
+          "fn": 0,
+          "precision": 0.8965517,
+          "recall": 1.0,
+          "f1": 0.9454545,
+          "control_fp": 4,
+          "control_fp_s": 1.3333333
+        },
+        "robust5": {
+          "tp": 52,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "control_fp": 0,
+          "control_fp_s": 0.0
+        },
+        "robust3": {
+          "tp": 47,
+          "fp": 359,
+          "fn": 5,
+          "precision": 0.1157635,
+          "recall": 0.9038462,
+          "f1": 0.2052402,
+          "control_fp": 368,
+          "control_fp_s": 122.6666667
+        }
+      }
+    },
+    {
+      "seed": 3111,
+      "noise": 12,
+      "adc_sha256": "9a7fb8d9a69e860ce784eaada5d3e7acea9df07613c08a31cb575793557aa0ee",
+      "control_seed": 4111,
+      "control_sha256": "010ba2dbd2290172a3b23775c02369886690a4dcc359e12f32cee473fc83282a",
+      "fixed35": {
+        "threshold": 35,
+        "tp": 45,
+        "fp": 778,
+        "fn": 5,
+        "control_threshold": 35,
+        "control_fp": 802
+      },
+      "robust5": {
+        "threshold": 58,
+        "tp": 47,
+        "fp": 1,
+        "fn": 3,
+        "control_threshold": 58,
+        "control_fp": 0
+      },
+      "robust3": {
+        "threshold": 35,
+        "tp": 45,
+        "fp": 778,
+        "fn": 5,
+        "control_threshold": 35,
+        "control_fp": 802
+      },
+      "metrics": {
+        "fixed35": {
+          "tp": 45,
+          "fp": 778,
+          "fn": 5,
+          "precision": 0.054678,
+          "recall": 0.9,
+          "f1": 0.1030928,
+          "control_fp": 802,
+          "control_fp_s": 267.3333333
+        },
+        "robust5": {
+          "tp": 47,
+          "fp": 1,
+          "fn": 3,
+          "precision": 0.9791667,
+          "recall": 0.94,
+          "f1": 0.9591837,
+          "control_fp": 0,
+          "control_fp_s": 0.0
+        },
+        "robust3": {
+          "tp": 45,
+          "fp": 778,
+          "fn": 5,
+          "precision": 0.054678,
+          "recall": 0.9,
+          "f1": 0.1030928,
+          "control_fp": 802,
+          "control_fp_s": 267.3333333
+        }
+      }
+    },
+    {
+      "seed": 3112,
+      "noise": 3,
+      "adc_sha256": "d6489bfafd720777537cbca58af9f982bf3be032a17f07cb339648acfb42f2fd",
+      "control_seed": 4112,
+      "control_sha256": "f602e19d6ea30ada2c4bea8c35cb085ddc4ed0fe174a7a765f44b4325388d4cb",
+      "fixed35": {
+        "threshold": 35,
+        "tp": 52,
+        "fp": 0,
+        "fn": 0,
+        "control_threshold": 35,
+        "control_fp": 0
+      },
+      "robust5": {
+        "threshold": 16,
+        "tp": 52,
+        "fp": 0,
+        "fn": 0,
+        "control_threshold": 16,
+        "control_fp": 0
+      },
+      "robust3": {
+        "threshold": 10,
+        "tp": 48,
+        "fp": 382,
+        "fn": 4,
+        "control_threshold": 10,
+        "control_fp": 396
+      },
+      "metrics": {
+        "fixed35": {
+          "tp": 52,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "control_fp": 0,
+          "control_fp_s": 0.0
+        },
+        "robust5": {
+          "tp": 52,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "control_fp": 0,
+          "control_fp_s": 0.0
+        },
+        "robust3": {
+          "tp": 48,
+          "fp": 382,
+          "fn": 4,
+          "precision": 0.1116279,
+          "recall": 0.9230769,
+          "f1": 0.1991701,
+          "control_fp": 396,
+          "control_fp_s": 132.0
+        }
+      }
+    },
+    {
+      "seed": 3113,
+      "noise": 5,
+      "adc_sha256": "5fdbff9f25c14db710fe2f72eaf7bb4f73502293bb430a3c4d6248fb89d2a473",
+      "control_seed": 4113,
+      "control_sha256": "147271a2c5a399d8333dab419bd5329b655f308b7580f6c4dcf0a1a760c53aab",
+      "fixed35": {
+        "threshold": 35,
+        "tp": 25,
+        "fp": 0,
+        "fn": 27,
+        "control_threshold": 35,
+        "control_fp": 0
+      },
+      "robust5": {
+        "threshold": 27,
+        "tp": 52,
+        "fp": 0,
+        "fn": 0,
+        "control_threshold": 27,
+        "control_fp": 0
+      },
+      "robust3": {
+        "threshold": 16,
+        "tp": 49,
+        "fp": 435,
+        "fn": 3,
+        "control_threshold": 16,
+        "control_fp": 451
+      },
+      "metrics": {
+        "fixed35": {
+          "tp": 25,
+          "fp": 0,
+          "fn": 27,
+          "precision": 1.0,
+          "recall": 0.4807692,
+          "f1": 0.6493506,
+          "control_fp": 0,
+          "control_fp_s": 0.0
+        },
+        "robust5": {
+          "tp": 52,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "control_fp": 0,
+          "control_fp_s": 0.0
+        },
+        "robust3": {
+          "tp": 49,
+          "fp": 435,
+          "fn": 3,
+          "precision": 0.1012397,
+          "recall": 0.9423077,
+          "f1": 0.1828358,
+          "control_fp": 451,
+          "control_fp_s": 150.3333333
+        }
+      }
+    },
+    {
+      "seed": 3114,
+      "noise": 8,
+      "adc_sha256": "9be565b00c1e08f0e749d0854f26410abe167456c580588a64df9cf0aad8938d",
+      "control_seed": 4114,
+      "control_sha256": "cd26f16e803ae177cdabfd75114360e21266e05bd87a33c8eb410a3797840f4d",
+      "fixed35": {
+        "threshold": 35,
+        "tp": 1,
+        "fp": 7,
+        "fn": 38,
+        "control_threshold": 35,
+        "control_fp": 3
+      },
+      "robust5": {
+        "threshold": 42,
+        "tp": 0,
+        "fp": 0,
+        "fn": 39,
+        "control_threshold": 42,
+        "control_fp": 0
+      },
+      "robust3": {
+        "threshold": 26,
+        "tp": 14,
+        "fp": 350,
+        "fn": 25,
+        "control_threshold": 26,
+        "control_fp": 363
+      },
+      "metrics": {
+        "fixed35": {
+          "tp": 1,
+          "fp": 7,
+          "fn": 38,
+          "precision": 0.125,
+          "recall": 0.025641,
+          "f1": 0.0425532,
+          "control_fp": 3,
+          "control_fp_s": 1.0
+        },
+        "robust5": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 39,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "control_fp": 0,
+          "control_fp_s": 0.0
+        },
+        "robust3": {
+          "tp": 14,
+          "fp": 350,
+          "fn": 25,
+          "precision": 0.0384615,
+          "recall": 0.3589744,
+          "f1": 0.0694789,
+          "control_fp": 363,
+          "control_fp_s": 121.0
+        }
+      }
+    },
+    {
+      "seed": 3115,
+      "noise": 12,
+      "adc_sha256": "2cfcb96d81fa3f78dd53c88276625699964c2349ca1e6cd90268921b2621f1f9",
+      "control_seed": 4115,
+      "control_sha256": "de4982eea2c3177432fdad0f10e93eff742079048b7edcceddb61b2a6a5ba951",
+      "fixed35": {
+        "threshold": 35,
+        "tp": 8,
+        "fp": 788,
+        "fn": 33,
+        "control_threshold": 35,
+        "control_fp": 786
+      },
+      "robust5": {
+        "threshold": 58,
+        "tp": 0,
+        "fp": 2,
+        "fn": 41,
+        "control_threshold": 58,
+        "control_fp": 0
+      },
+      "robust3": {
+        "threshold": 35,
+        "tp": 8,
+        "fp": 788,
+        "fn": 33,
+        "control_threshold": 35,
+        "control_fp": 786
+      },
+      "metrics": {
+        "fixed35": {
+          "tp": 8,
+          "fp": 788,
+          "fn": 33,
+          "precision": 0.0100503,
+          "recall": 0.195122,
+          "f1": 0.0191159,
+          "control_fp": 786,
+          "control_fp_s": 262.0
+        },
+        "robust5": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 41,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "control_fp": 0,
+          "control_fp_s": 0.0
+        },
+        "robust3": {
+          "tp": 8,
+          "fp": 788,
+          "fn": 33,
+          "precision": 0.0100503,
+          "recall": 0.195122,
+          "f1": 0.0191159,
+          "control_fp": 786,
+          "control_fp_s": 262.0
+        }
+      }
+    }
+  ]
+}

@@ -3,7 +3,7 @@ export PYTHONDONTWRITEBYTECODE = 1
 export OPENBLAS_NUM_THREADS = 1
 export OMP_NUM_THREADS = 1
 
-.PHONY: demo test sanitize profile benchmark browser video record public-test public-benchmark
+.PHONY: demo test sanitize profile benchmark browser video record public-test public-benchmark lab-test
 
 demo: benchmark
 	$(PYTHON) -IB viewer/build.py
@@ -24,8 +24,17 @@ sanitize:
 profile:
 	$(MAKE) -C firmware bench
 
+lab-test:
+	$(MAKE) -C instrument test
+	node wireless/check.js
+	$(PYTHON) -IB studies/test_study.py
+	$(PYTHON) -IB extension/test_evaluate.py
+	$(PYTHON) -IB calibration/test_challenge.py
+	$(PYTHON) -IB watch/test_pulse.py
+
 browser: build/SpikeStack.html
 	$(PYTHON) -IB viewer/check.py
+	$(PYTHON) -IB viewer/check_lab.py
 
 video: build/SpikeStack.html
 	$(PYTHON) -IB viewer/record_demo.py

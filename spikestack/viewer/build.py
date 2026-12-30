@@ -13,6 +13,30 @@ BUILD = ROOT/'build'
 def read(file):
     return json.loads(file.read_text())
 
+def lab_data():
+    lab = {key:read(ROOT/file) for key,file in {
+        'radio':'wireless/results.json', 'input':'wireless/fixture.json',
+        'profiles':'studies/profiles.json','extension':'extension/results.json',
+        'instrument':'instrument/results.json', 'study':'studies/results.json',
+        'cycle':'results/cycle-0001.json','source':'results/2026-W53.json',
+        'rotation':'experiments/rotation.json','pulse':'results/pulse-0001.json'
+    }.items()}
+    blind=read(ROOT/'studies/blind.json')['items']
+    lab['blind']=[{'id':r['trial_id'],'cue':r['cue']} for r in blind]
+    if len(blind)!=80 or len({r['id'] for r in lab['blind']})!=80:
+        raise ValueError('review panel')
+    lab['thresholds']=read(ROOT/'calibration/results.json')['overall']
+    for item in ('cycle','source','pulse'):
+        receipt=lab[item].copy()
+        expected=receipt.pop('sha256')
+        # The original weekly source receipt uses the standard JSON spacing.
+        separators=None if item=='source' else (',',':')
+        raw=json.dumps(receipt,sort_keys=True,separators=separators,allow_nan=False).encode()
+        if hashlib.sha256(raw).hexdigest()!=expected:
+            raise ValueError('Corrupt receipt '+item)
+    return lab
+
+
 def build():
     sim=read(BUILD/'demo.json')
     syn=read(ROOT/'results/synthetic.json')
@@ -63,12 +87,14 @@ def build():
         offset=end
     if len(frames)!=16 or end!=len(raw):
         raise ValueError('frame mismatch')
-    data=json.dumps(dict(sim=sim,summary=syn['summary'],maze=maze,frames=frames,
+    data=json.dumps(dict(lab=lab_data(),sim=sim,summary=syn['summary'],maze=maze,frames=frames,
                          host=read(ROOT/'firmware'/'host.json'),
                          notice=(ROOT/'public/data/NOTICE.md').read_text()),
                     separators=(',',':'), allow_nan=False).replace('<',r'\u003c')
     html=(BASE/'index.html').read_text()
-    for key,value in [('STYLE',(BASE/'style.css').read_text()),('CODE',(BASE/'app.js').read_text()),('PACKET',data)]:
+    style=(BASE/'style.css').read_text()+(BASE/'live.css').read_text()
+    code='\n'.join(p.read_text() for p in (ROOT/'wireless/engine.js', BASE/'app.js',BASE/'live.js',BASE/'lab.js',BASE/'recordings.js'))
+    for key,value in [('STYLE',style),('CODE',code),('PACKET',data)]:
         assert html.count('@@'+key+'@@')==1
         html=html.replace('@@'+key+'@@',value)
     out=BUILD/'SpikeStack.html'

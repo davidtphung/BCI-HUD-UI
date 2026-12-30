@@ -354,21 +354,28 @@ function drawBench(){
 }
 
 function render(){
-  ;({signals:drawSignals,labels:drawLabels,decode:drawDecode,cursor:drawCursor,bench:drawBench})[page]()
+  ;({signals:drawSignals,labels:drawLabels,decode:drawDecode,cursor:drawCursor,bench:drawBench,live:drawLink,review:drawReview,stress:drawStress,runs:drawRuns,datasets:()=>{}})[page]()
 }
 function pause(){
   playing=false;cancelAnimationFrame(animation);$('play').classList.remove('running');$('play').setAttribute('aria-label','Play replay')
 }
 function visit(){
   pause()
-  page=pages.includes(location.hash.slice(1))?location.hash.slice(1):'signals'
+  const key=location.hash.slice(1)
+  page=pages.includes(key)||Object.hasOwn(sections,key)?key:'live'
+  const labView=Object.hasOwn(sections,page)
+  $('subnav').hidden=!labView
+  $('subnav').innerHTML=labView?Object.entries(sections).map(([id,label])=>
+    `<a href="#${id}" ${id===page?'aria-current="page"':''}>${label}</a>`).join(''):''
+  document.querySelector('.timeline').hidden=labView&&page!=='live'
+  document.body.dataset.page=page
   document.querySelectorAll('nav a').forEach(a=>{
-    const on=a.hash==='#'+page
+    const on=a.hash==='#'+(labView?'live':page)
     a.classList.toggle('active',on)
     if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')
   })
-  at={signals:pos(eventID),labels:trial/79,decode:.42,cursor:1,bench:0}[page]
-  ;({signals,labels,decode,cursor,bench})[page]()
+  at={live:.26,review:0,stress:0,datasets:0,runs:0,signals:pos(eventID),labels:trial/79,decode:.42,cursor:1,bench:0}[page]
+  ;({signals,labels,decode,cursor,bench,live,review,stress,datasets,runs})[page]()
   render()
 }
 function tick(t){
@@ -407,8 +414,7 @@ $('close').onclick=()=>$('info').close()
 addEventListener('hashchange',visit)
 addEventListener('resize',render)
 addEventListener('keydown',e=>{
-  if(e.code==='Space'&&!$('info').open&&!e.target.matches('a,input,button,select')){
+  if(e.code==='Space'&&!document.querySelector('.timeline').hidden&&!$('info').open&&!e.target.matches('a,input,button,select')){
     e.preventDefault();$('play').click()
   }
 })
-visit()

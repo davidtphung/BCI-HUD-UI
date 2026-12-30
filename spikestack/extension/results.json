@@ -1,0 +1,139 @@
+{
+  "recording": {
+    "session": "A2929-200711",
+    "species": "animal \u00b7 species unspecified",
+    "sessions": 1,
+    "units": 15,
+    "spike_count": 98794,
+    "tracking_samples": 63527,
+    "spikes_in_complete_bins": 44612,
+    "nwb": "2.4.0",
+    "input": "MEASURED \u00b7 sorted units and tracked head direction",
+    "output": "PREDICTED",
+    "source": "https://github.com/pynapple-org/pynapple/tree/82ded9cb929342e0636d1662d52f480d9793b975#readme",
+    "revision": "82ded9cb929342e0636d1662d52f480d9793b975",
+    "sha256": "a329216d2108dac0fff3fd3326c99f52f1bec6c354c2cdb330978e558caeb1f2",
+    "train_bins": 1583,
+    "test_bins": 530,
+    "bin_ms": 250,
+    "gap_bins": 4,
+    "mae_deg": 10.609,
+    "ci95_deg": [
+      9.235,
+      12.134
+    ],
+    "baseline_deg": 84.707,
+    "shifted_deg": 94.406
+  },
+  "simulation": {
+    "generator": "SpikeInterface 0.103.0",
+    "seeds": [
+      882,
+      883,
+      884,
+      885,
+      886
+    ],
+    "runs": [
+      {
+        "seed": 882,
+        "truth": 56,
+        "detections": 56,
+        "template_min": -58.375,
+        "filtered_range": [
+          -64,
+          34
+        ],
+        "threshold_samples": 170,
+        "trough_range": [
+          -64,
+          -46
+        ],
+        "matches": 56,
+        "channel": 1,
+        "raw_sha256": "3de2c7dd0d79726911a716ae7e92fbe59983ce02e4f96102423789460ed1fad3"
+      },
+      {
+        "seed": 883,
+        "truth": 61,
+        "detections": 0,
+        "template_min": -5.749,
+        "filtered_range": [
+          -22,
+          20
+        ],
+        "threshold_samples": 0,
+        "trough_range": [
+          -17,
+          -6
+        ],
+        "matches": 0,
+        "channel": 5,
+        "raw_sha256": "bf334bb83161a0099337d0550fb20e4ca3728e0cc1c696d3b72ae1725af3902b"
+      },
+      {
+        "seed": 884,
+        "truth": 60,
+        "detections": 60,
+        "template_min": -59.703,
+        "filtered_range": [
+          -69,
+          39
+        ],
+        "threshold_samples": 207,
+        "trough_range": [
+          -69,
+          -47
+        ],
+        "matches": 60,
+        "channel": 5,
+        "raw_sha256": "5a1016a8e04446e0e52a638ffc33ae9167f6c9f093f69c0e2e2afecffac5f524"
+      },
+      {
+        "seed": 885,
+        "truth": 64,
+        "detections": 64,
+        "template_min": -172.066,
+        "filtered_range": [
+          -172,
+          73
+        ],
+        "threshold_samples": 352,
+        "trough_range": [
+          -172,
+          -148
+        ],
+        "matches": 64,
+        "channel": 6,
+        "raw_sha256": "979f3a4f6b79c8f95d82820d122050b2324ea70548b394b71c085d0accd47c51"
+      },
+      {
+        "seed": 886,
+        "truth": 68,
+        "detections": 68,
+        "template_min": -90.378,
+        "filtered_range": [
+          -96,
+          50
+        ],
+        "threshold_samples": 299,
+        "trough_range": [
+          -96,
+          -70
+        ],
+        "matches": 68,
+        "channel": 4,
+        "raw_sha256": "d018d5927c95fd14929905a7e994cd1d60709a3ab62a662dcfc271395fd156b4"
+      }
+    ],
+    "input": "SIMULATED",
+    "output": "PREDICTED",
+    "tolerance_ms": 0.5,
+    "precision": 1.0,
+    "recall": 0.80259,
+    "source": "https://pypi.org/project/spikeinterface/0.103.0/",
+    "truth": 309,
+    "detections": 248,
+    "matches": 248
+  }
+}

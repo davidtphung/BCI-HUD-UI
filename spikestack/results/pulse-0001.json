@@ -1,0 +1,93 @@
+{
+  "profile": "spikestack.pulse/1",
+  "pin": "3fa2beae021f86a2e0b354ac22de44bd419e4f2a5cabc0ce3ff1123a5f5d6df0",
+  "sequence": 1,
+  "started": "2026-12-30T09:24:11.489283+00:00",
+  "previous": null,
+  "changes_applied": 0,
+  "status": "PASSED",
+  "stage": "verified",
+  "host": {
+    "flag": "MEASURED",
+    "architecture": "x86_64",
+    "channels": 1024,
+    "bins": 48,
+    "p50_us": 7455.677,
+    "p95_us": 33733.121,
+    "max_us": 64097.306,
+    "misses": 10,
+    "board": "GAP",
+    "digests_sha256": "ecf3d48c7b84d27c9b74fc2786ff3e78b997e7c45883a3225139ddb1ef00c587"
+  },
+  "wireless": {
+    "flag": "SIMULATED",
+    "seeds": [
+      11,
+      22,
+      33,
+      44,
+      55
+    ],
+    "excluded_zero_based": [
+      [
+        7
+      ],
+      [
+        7
+      ],
+      [
+        7
+      ],
+      [
+        7
+      ],
+      [
+        7
+      ]
+    ],
+    "node_settings": 54,
+    "sweep_sha256": "eb525b7271ccaa97e3d65cf2d0408ca97a51949a71988072dfad19c4f13078db",
+    "at_32": {
+      "events": {
+        "ok": 154.8,
+        "full": 64.8,
+        "late": 158.4,
+        "lost": 6.0,
+        "rate": 38.757777777777775,
+        "delivered": 0.403125,
+        "p95_ms": 62.55,
+        "r2": 0.5097624951312412,
+        "sd_r2": 0.023960986341476476
+      },
+      "counts": {
+        "ok": 362.4,
+        "full": 0.0,
+        "late": 0.0,
+        "lost": 21.6,
+        "rate": 16.0,
+        "delivered": 0.94375,
+        "p95_ms": 7.5,
+        "r2": 0.9136540996323245,
+        "sd_r2": 0.02264138646031571
+      },
+      "latent": {
+        "ok": 362.4,
+        "full": 0.0,
+        "late": 0.0,
+        "lost": 21.6,
+        "rate": 8.533333333333333,
+        "delivered": 0.94375,
+        "p95_ms": 4.0,
+        "r2": 0.9135792097280359,
+        "sd_r2": 0.02276109392277241
+      }
+    }
+  },
+  "proposal": {
+    "candidate": "Pair quiet-host and contended-host replays before changing the compute budget.",
+    "basis": "10/48 host bins exceeded 15 ms. Board timing remains unknown.",
+    "gate": "Human review and new held-out fixtures required."
+  },
+  "finished": "2026-12-30T09:24:20.250653+00:00",
+  "sha256": "b732152956d8433995a3dbd99e0a76528c53c776b1ab903ce22e6e0cb37b0a1e"
+}

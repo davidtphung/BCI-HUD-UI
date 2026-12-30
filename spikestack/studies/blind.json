@@ -1,0 +1,886 @@
+{
+  "schema": "spikestack.blind/1",
+  "flag": "SIMULATED",
+  "items": [
+    {
+      "trial_id": "Q001",
+      "cue": 2,
+      "forecast": [
+        0.06487074554453107,
+        0.9277081830601307
+      ],
+      "disagreement_deg": 3.9999428353526696,
+      "confidence": 0.002652519893899204,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q002",
+      "cue": 3,
+      "forecast": [
+        -0.7291342588557013,
+        0.4435393507330567
+      ],
+      "disagreement_deg": 13.687450327027761,
+      "confidence": 0.03664921465968586,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q003",
+      "cue": 4,
+      "forecast": [
+        -0.8557625427565396,
+        0.09586002068466684
+      ],
+      "disagreement_deg": 6.391461766173364,
+      "confidence": 0.002652519893899204,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q004",
+      "cue": 6,
+      "forecast": [
+        -0.1966263598478592,
+        -0.8561472530265993
+      ],
+      "disagreement_deg": 12.934489010169727,
+      "confidence": 0.03664921465968586,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q005",
+      "cue": 0,
+      "forecast": [
+        0.9407911781357994,
+        0.24093091072539535
+      ],
+      "disagreement_deg": 14.364387249325375,
+      "confidence": 0.03664921465968586,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q006",
+      "cue": 1,
+      "forecast": [
+        0.4862288160257354,
+        0.5901363438619919
+      ],
+      "disagreement_deg": 5.513994764310098,
+      "confidence": 0.002652519893899204,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q007",
+      "cue": 3,
+      "forecast": [
+        -0.8225060509619729,
+        0.5495793754037122
+      ],
+      "disagreement_deg": 11.250076929455503,
+      "confidence": 0.03664921465968586,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q008",
+      "cue": 0,
+      "forecast": [
+        1.0520076038635628,
+        -0.22418288833024144
+      ],
+      "disagreement_deg": 12.02979101229684,
+      "confidence": 0.03664921465968586,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q009",
+      "cue": 2,
+      "forecast": [
+        -0.18663595122033272,
+        0.816436213348956
+      ],
+      "disagreement_deg": 12.876466113602419,
+      "confidence": 0.03664921465968586,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q010",
+      "cue": 3,
+      "forecast": [
+        -0.4816640435395237,
+        0.5865149062062789
+      ],
+      "disagreement_deg": 5.606109701774756,
+      "confidence": 0.002652519893899204,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q011",
+      "cue": 0,
+      "forecast": [
+        0.8703350415266218,
+        -0.04934452495413083
+      ],
+      "disagreement_deg": 3.2449681960796966,
+      "confidence": 0.002652519893899204,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q012",
+      "cue": 4,
+      "forecast": [
+        -0.8419047446096248,
+        -0.004982798955397605
+      ],
+      "disagreement_deg": 0.33910014017862977,
+      "confidence": 0.002652519893899204,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q013",
+      "cue": 1,
+      "forecast": [
+        0.8448596568254901,
+        -0.11262850032928606
+      ],
+      "disagreement_deg": 52.59334710477066,
+      "confidence": 0.9,
+      "flagged": true
+    },
+    {
+      "trial_id": "Q014",
+      "cue": 3,
+      "forecast": [
+        -0.5415704075553707,
+        0.5647039681155255
+      ],
+      "disagreement_deg": 1.1979507677366428,
+      "confidence": 0.002652519893899204,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q015",
+      "cue": 3,
+      "forecast": [
+        -0.39152757047123604,
+        0.74351976342041
+      ],
+      "disagreement_deg": 17.229308664925043,
+      "confidence": 0.03664921465968586,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q016",
+      "cue": 4,
+      "forecast": [
+        -0.749147430072068,
+        -0.21637237121773967
+      ],
+      "disagreement_deg": 16.110030029447216,
+      "confidence": 0.03664921465968586,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q017",
+      "cue": 7,
+      "forecast": [
+        0.5571351801969326,
+        -0.5492147017344573
+      ],
+      "disagreement_deg": 0.4101796748556126,
+      "confidence": 0.002652519893899204,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q018",
+      "cue": 7,
+      "forecast": [
+        0.512303848887126,
+        -0.9676266386416272
+      ],
+      "disagreement_deg": 17.10129882277323,
+      "confidence": 0.03664921465968586,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q019",
+      "cue": 6,
+      "forecast": [
+        0.26110119748401595,
+        -1.261834524667751
+      ],
+      "disagreement_deg": 11.690761906844273,
+      "confidence": 0.03664921465968586,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q020",
+      "cue": 2,
+      "forecast": [
+        0.19566115640214338,
+        0.44963788527631643
+      ],
+      "disagreement_deg": 23.516398539154125,
+      "confidence": 0.12149532710280374,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q021",
+      "cue": 0,
+      "forecast": [
+        1.2369114977158373,
+        -0.136716229175143
+      ],
+      "disagreement_deg": 6.307318842815107,
+      "confidence": 0.002652519893899204,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q022",
+      "cue": 4,
+      "forecast": [
+        -0.397181728865249,
+        -0.7736527572626274
+      ],
+      "disagreement_deg": 62.82471552741242,
+      "confidence": 0.9,
+      "flagged": true
+    },
+    {
+      "trial_id": "Q023",
+      "cue": 4,
+      "forecast": [
+        -0.9327141361466591,
+        0.07589171128121258
+      ],
+      "disagreement_deg": 4.651711164189322,
+      "confidence": 0.002652519893899204,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q024",
+      "cue": 6,
+      "forecast": [
+        0.18631722052734806,
+        -1.0752930026645215
+      ],
+      "disagreement_deg": 9.830103215322993,
+      "confidence": 0.002652519893899204,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q025",
+      "cue": 7,
+      "forecast": [
+        0.8262836806512985,
+        -0.7886238137847608
+      ],
+      "disagreement_deg": 1.3359033965203935,
+      "confidence": 0.002652519893899204,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q026",
+      "cue": 6,
+      "forecast": [
+        -1.0293827302887844,
+        -1.0682589189525658
+      ],
+      "disagreement_deg": 43.938242593443476,
+      "confidence": 0.9166666666666666,
+      "flagged": true
+    },
+    {
+      "trial_id": "Q027",
+      "cue": 2,
+      "forecast": [
+        -0.016168411060919707,
+        0.9474129503600234
+      ],
+      "disagreement_deg": 0.977706496840284,
+      "confidence": 0.002652519893899204,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q028",
+      "cue": 4,
+      "forecast": [
+        -0.3635418775113286,
+        -0.24418610679804353
+      ],
+      "disagreement_deg": 33.88871772323671,
+      "confidence": 0.5283018867924528,
+      "flagged": true
+    },
+    {
+      "trial_id": "Q029",
+      "cue": 1,
+      "forecast": [
+        0.6251798172863345,
+        0.8443396409548751
+      ],
+      "disagreement_deg": 8.48240512287083,
+      "confidence": 0.002652519893899204,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q030",
+      "cue": 6,
+      "forecast": [
+        -0.16030649440882816,
+        -1.1196477466558106
+      ],
+      "disagreement_deg": 8.147995743481033,
+      "confidence": 0.002652519893899204,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q031",
+      "cue": 5,
+      "forecast": [
+        -0.5840282626107081,
+        -0.6458996876198456
+      ],
+      "disagreement_deg": 2.879831922870494,
+      "confidence": 0.002652519893899204,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q032",
+      "cue": 7,
+      "forecast": [
+        0.5376169847542348,
+        -0.25530610283152344
+      ],
+      "disagreement_deg": 19.59767026068471,
+      "confidence": 0.03664921465968586,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q033",
+      "cue": 1,
+      "forecast": [
+        0.757866285725,
+        0.5777062436249681
+      ],
+      "disagreement_deg": 7.6824544445008485,
+      "confidence": 0.002652519893899204,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q034",
+      "cue": 7,
+      "forecast": [
+        0.3857057951909676,
+        -0.48942194591003196
+      ],
+      "disagreement_deg": 6.758907276188097,
+      "confidence": 0.002652519893899204,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q035",
+      "cue": 7,
+      "forecast": [
+        0.5962690316669426,
+        -0.5607645025284247
+      ],
+      "disagreement_deg": 1.7576167620367187,
+      "confidence": 0.002652519893899204,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q036",
+      "cue": 4,
+      "forecast": [
+        -0.820069391599808,
+        0.01724967473786737
+      ],
+      "disagreement_deg": 1.205005146799948,
+      "confidence": 0.002652519893899204,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q037",
+      "cue": 3,
+      "forecast": [
+        -0.6101457840558386,
+        0.8740270455527381
+      ],
+      "disagreement_deg": 10.081657545483324,
+      "confidence": 0.03664921465968586,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q038",
+      "cue": 6,
+      "forecast": [
+        0.2421975979081746,
+        -0.9562811551296037
+      ],
+      "disagreement_deg": 14.212458716742901,
+      "confidence": 0.03664921465968586,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q039",
+      "cue": 2,
+      "forecast": [
+        0.019578010600095418,
+        1.0959598606500758
+      ],
+      "disagreement_deg": 1.0234116417215375,
+      "confidence": 0.002652519893899204,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q040",
+      "cue": 3,
+      "forecast": [
+        -0.7996595779544189,
+        1.004219088658936
+      ],
+      "disagreement_deg": 6.469692998089357,
+      "confidence": 0.002652519893899204,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q041",
+      "cue": 5,
+      "forecast": [
+        -0.9513446355824209,
+        -1.1959264209332807
+      ],
+      "disagreement_deg": 6.498186442233759,
+      "confidence": 0.002652519893899204,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q042",
+      "cue": 4,
+      "forecast": [
+        -0.7928247408545646,
+        0.019756922878400335
+      ],
+      "disagreement_deg": 1.4274958997224587,
+      "confidence": 0.002652519893899204,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q043",
+      "cue": 2,
+      "forecast": [
+        -0.03935866489707181,
+        1.365512141390016
+      ],
+      "disagreement_deg": 1.6510004783273473,
+      "confidence": 0.002652519893899204,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q044",
+      "cue": 0,
+      "forecast": [
+        0.9332228394849683,
+        0.08897416130188551
+      ],
+      "disagreement_deg": 5.446160538655221,
+      "confidence": 0.002652519893899204,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q045",
+      "cue": 5,
+      "forecast": [
+        -0.8247804918843307,
+        0.2725860429446332
+      ],
+      "disagreement_deg": 63.28847575955655,
+      "confidence": 0.9,
+      "flagged": true
+    },
+    {
+      "trial_id": "Q046",
+      "cue": 2,
+      "forecast": [
+        -0.1228342485834155,
+        0.6613112830194985
+      ],
+      "disagreement_deg": 10.522400368415532,
+      "confidence": 0.03664921465968586,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q047",
+      "cue": 1,
+      "forecast": [
+        0.5803688833066669,
+        0.623240315702754
+      ],
+      "disagreement_deg": 2.039959585102281,
+      "confidence": 0.002652519893899204,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q048",
+      "cue": 5,
+      "forecast": [
+        -0.7399298311597173,
+        -0.5526890475661745
+      ],
+      "disagreement_deg": 8.242184082645508,
+      "confidence": 0.002652519893899204,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q049",
+      "cue": 2,
+      "forecast": [
+        -0.23721423081594878,
+        0.8056581686792657
+      ],
+      "disagreement_deg": 16.40629172394887,
+      "confidence": 0.03664921465968586,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q050",
+      "cue": 0,
+      "forecast": [
+        0.9633249882512411,
+        0.8062307669838156
+      ],
+      "disagreement_deg": 39.92680507292923,
+      "confidence": 0.5283018867924528,
+      "flagged": true
+    },
+    {
+      "trial_id": "Q051",
+      "cue": 6,
+      "forecast": [
+        0.026894564651312115,
+        -1.2950343696301247
+      ],
+      "disagreement_deg": 1.1897163580404708,
+      "confidence": 0.002652519893899204,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q052",
+      "cue": 1,
+      "forecast": [
+        0.5927857047014323,
+        0.8587421706479286
+      ],
+      "disagreement_deg": 10.38286284791468,
+      "confidence": 0.03664921465968586,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q053",
+      "cue": 5,
+      "forecast": [
+        -0.45677797260638936,
+        -0.5520950123725443
+      ],
+      "disagreement_deg": 5.3972116919812265,
+      "confidence": 0.002652519893899204,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q054",
+      "cue": 0,
+      "forecast": [
+        0.8362141012918571,
+        -0.11131995206944012
+      ],
+      "disagreement_deg": 7.582844225556812,
+      "confidence": 0.002652519893899204,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q055",
+      "cue": 0,
+      "forecast": [
+        1.2918379786812584,
+        -0.0234515767150478
+      ],
+      "disagreement_deg": 1.04001338784812,
+      "confidence": 0.002652519893899204,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q056",
+      "cue": 6,
+      "forecast": [
+        -0.16125420598955587,
+        -0.8100250665256943
+      ],
+      "disagreement_deg": 11.258858854767993,
+      "confidence": 0.03664921465968586,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q057",
+      "cue": 2,
+      "forecast": [
+        0.5759444885051576,
+        0.8398467005702501
+      ],
+      "disagreement_deg": 34.44129120502811,
+      "confidence": 0.5283018867924528,
+      "flagged": true
+    },
+    {
+      "trial_id": "Q058",
+      "cue": 2,
+      "forecast": [
+        0.41815083013147203,
+        0.5740529655084563
+      ],
+      "disagreement_deg": 36.07028925180549,
+      "confidence": 0.5283018867924528,
+      "flagged": true
+    },
+    {
+      "trial_id": "Q059",
+      "cue": 3,
+      "forecast": [
+        -0.72503779515413,
+        0.7517863830227975
+      ],
+      "disagreement_deg": 1.0376412162679571,
+      "confidence": 0.002652519893899204,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q060",
+      "cue": 1,
+      "forecast": [
+        0.9603699430637662,
+        -0.05608613507217863
+      ],
+      "disagreement_deg": 48.342308830067395,
+      "confidence": 0.9166666666666666,
+      "flagged": true
+    },
+    {
+      "trial_id": "Q061",
+      "cue": 2,
+      "forecast": [
+        0.1391909865113155,
+        1.1158563853696841
+      ],
+      "disagreement_deg": 7.110300684274989,
+      "confidence": 0.002652519893899204,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q062",
+      "cue": 3,
+      "forecast": [
+        -1.0751437921570208,
+        -0.1630508048189692
+      ],
+      "disagreement_deg": 53.623474316151714,
+      "confidence": 0.9,
+      "flagged": true
+    },
+    {
+      "trial_id": "Q063",
+      "cue": 7,
+      "forecast": [
+        0.8846670169498034,
+        -0.6059145356083777
+      ],
+      "disagreement_deg": 10.592487795329077,
+      "confidence": 0.03664921465968586,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q064",
+      "cue": 1,
+      "forecast": [
+        -0.15169764931182683,
+        0.9003647132513402
+      ],
+      "disagreement_deg": 54.56364076850792,
+      "confidence": 0.9,
+      "flagged": true
+    },
+    {
+      "trial_id": "Q065",
+      "cue": 1,
+      "forecast": [
+        0.572970439073609,
+        1.1543982699549402
+      ],
+      "disagreement_deg": 18.60309963754412,
+      "confidence": 0.03664921465968586,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q066",
+      "cue": 3,
+      "forecast": [
+        -0.2702266094424994,
+        0.7657092199396367
+      ],
+      "disagreement_deg": 25.56154238181668,
+      "confidence": 0.12149532710280374,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q067",
+      "cue": 7,
+      "forecast": [
+        0.3211489243377284,
+        -0.2585240006255559
+      ],
+      "disagreement_deg": 6.166030686975148,
+      "confidence": 0.002652519893899204,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q068",
+      "cue": 5,
+      "forecast": [
+        -0.7046829866781851,
+        -0.37953189585220565
+      ],
+      "disagreement_deg": 16.69374747771269,
+      "confidence": 0.03664921465968586,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q069",
+      "cue": 7,
+      "forecast": [
+        0.9274959376758558,
+        -0.7672563238147891
+      ],
+      "disagreement_deg": 5.401285317016573,
+      "confidence": 0.002652519893899204,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q070",
+      "cue": 6,
+      "forecast": [
+        0.4032775656119265,
+        -1.3636211910293445
+      ],
+      "disagreement_deg": 16.47506496016331,
+      "confidence": 0.03664921465968586,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q071",
+      "cue": 3,
+      "forecast": [
+        -0.805542027484865,
+        0.4834012503594354
+      ],
+      "disagreement_deg": 14.03226711867407,
+      "confidence": 0.03664921465968586,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q072",
+      "cue": 5,
+      "forecast": [
+        -0.661888218341005,
+        -0.39457068982950466
+      ],
+      "disagreement_deg": 14.199608929031115,
+      "confidence": 0.03664921465968586,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q073",
+      "cue": 0,
+      "forecast": [
+        0.2875025234679612,
+        0.271223663821197
+      ],
+      "disagreement_deg": 43.33112142082564,
+      "confidence": 0.9166666666666666,
+      "flagged": true
+    },
+    {
+      "trial_id": "Q074",
+      "cue": 5,
+      "forecast": [
+        -0.5675915664151219,
+        -0.010219231684744923
+      ],
+      "disagreement_deg": 43.96852662314518,
+      "confidence": 0.9166666666666666,
+      "flagged": true
+    },
+    {
+      "trial_id": "Q075",
+      "cue": 6,
+      "forecast": [
+        0.09730462792171524,
+        -0.7611054962866506
+      ],
+      "disagreement_deg": 7.2855396115846816,
+      "confidence": 0.002652519893899204,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q076",
+      "cue": 7,
+      "forecast": [
+        0.4531006921656936,
+        -0.6818116686172857
+      ],
+      "disagreement_deg": 11.39381469825554,
+      "confidence": 0.03664921465968586,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q077",
+      "cue": 4,
+      "forecast": [
+        -0.9082719024716199,
+        -0.17999523184193877
+      ],
+      "disagreement_deg": 11.209259973552776,
+      "confidence": 0.03664921465968586,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q078",
+      "cue": 5,
+      "forecast": [
+        -0.9952382514593694,
+        -0.37813190557437243
+      ],
+      "disagreement_deg": 24.19615847075653,
+      "confidence": 0.12149532710280374,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q079",
+      "cue": 1,
+      "forecast": [
+        0.7737653797236574,
+        0.49109822403188186
+      ],
+      "disagreement_deg": 12.597266596608307,
+      "confidence": 0.03664921465968586,
+      "flagged": false
+    },
+    {
+      "trial_id": "Q080",
+      "cue": 6,
+      "forecast": [
+        -0.04517558196344751,
+        -0.925003781798332
+      ],
+      "disagreement_deg": 2.796005019726124,
+      "confidence": 0.002652519893899204,
+      "flagged": false
+    }
+  ]
+}
