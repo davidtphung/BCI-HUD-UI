@@ -38,7 +38,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v6
         with:
-          ref: 34ff0d3c605c1f1d50a9f57f7c2687a61a41568d
+          ref: bd289c8463621fce88df595fe2222421312845e1
           path: release
           sparse-checkout: |
             analysis/live
@@ -146,7 +146,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: 34ff0d3c605c1f1d50a9f57f7c2687a61a41568d
+          ref: bd289c8463621fce88df595fe2222421312845e1
           sparse-checkout: |
             analysis/live
             bridge
