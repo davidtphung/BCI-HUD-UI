@@ -12,6 +12,7 @@
     "test:datasets": "tsx tests/datasets-browser.ts",
     "test:channels": "tsx tests/channels-browser.ts",
     "test:live": "tsx tests/live-browser.ts",
+    "test:setup": "tsx tests/setup-browser.ts",
     "build": "tsc --noEmit && vite build && node scripts/package-kit.mjs",
     "preview": "vite preview",
     "test": "tsx --test tests/*.test.ts",

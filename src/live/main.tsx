@@ -24,6 +24,7 @@ import { LiveSession } from './Session'
 import { painter } from './scope'
 import type { Mode } from './take'
 import './live.css'
+import { Setup, setupRoute } from './Setup'
 
 function Board({ session: s }: Panel) {
   const local = location.hostname === '127.0.0.1' || location.hostname === 'localhost'
@@ -44,7 +45,11 @@ function Board({ session: s }: Panel) {
           </h2>
           <p>
             {s.ready ? (
-              'Enable sound at low volume. Calibrate each gesture, then release.'
+              s.contact.ready ? (
+                'Setup complete. All four channels responded. Enable sound at low volume.'
+              ) : (
+                'Enable sound at low volume. Calibrate each gesture, then release.'
+              )
             ) : waiting ? (
               'Waiting for one second of valid Ganglion samples.'
             ) : local ? (
@@ -110,7 +115,7 @@ function Recorder({ session: s }: Panel) {
   const free = s.mode === 'free'
   const recording = !!s.recording
   return (
-    <section className="capture panel" aria-label="Record signals">
+    <section id="record" className="capture panel" aria-label="Record signals">
       <div className="row">
         <div>
           <div className="eyebrow">
@@ -208,29 +213,49 @@ function Live() {
       ),
   )
   const root = useRef<HTMLElement>(null)
+  const [route, setRoute] = useState(() => location.hash)
+  const setup = setupRoute(route)
+  useLayoutEffect(() => {
+    function navigate() {
+      const hash = location.hash
+      if (setupRoute(hash) && (s.recording || s.calibration)) {
+        history.replaceState(null, '', '#play')
+        return
+      }
+      if (s.contact.running && hash !== '#signals') s.stop()
+      s.setSetup(setupRoute(hash))
+      setRoute(hash)
+      window.scrollTo(0, 0)
+    }
+    navigate()
+    window.addEventListener('hashchange', navigate)
+    return () => window.removeEventListener('hashchange', navigate)
+  }, [s])
   useLayoutEffect(() => s.present())
   useEffect(() => {
-    if (location.hash === '#train' || location.hash === '#connect') {
-      document.getElementById(location.hash.slice(1))?.scrollIntoView()
+    if (route === '#train' || route === '#connect' || route === '#record') {
+      document.getElementById(route.slice(1))?.scrollIntoView({ block: 'center' })
     }
-  }, [])
+    document.title = setup ? 'Electrode setup · Ganglion Live' : 'Ganglion Live · Telepathy Studio'
+  }, [route, setup])
   useEffect(() => {
-    const paint = painter(s, root.current!)
+    const paint = setup ? undefined : painter(s, root.current!)
     let frame = 0
     function draw(time: number) {
-      if (!document.hidden) paint(time)
+      if (!document.hidden) paint?.(time)
       frame = requestAnimationFrame(draw)
     }
     const tick = window.setInterval(() => {
       if (!document.hidden) s.tick(performance.now())
     }, 10)
-    frame = requestAnimationFrame(draw)
+    if (paint) frame = requestAnimationFrame(draw)
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && e.type === 'keydown') {
         root.current?.querySelectorAll('audio').forEach((a) => a.pause())
         s.panic()
         return
       }
+      if (s.inSetup) return
       const i = keys.indexOf(e.key.toUpperCase())
       if (i < 0 || s.physical || s.auto) return
       if (e.type === 'keyup') {
@@ -280,9 +305,10 @@ function Live() {
       window.removeEventListener('pagehide', hide)
       window.removeEventListener('beforeunload', leave)
       document.removeEventListener('visibilitychange', visibility)
-      s.dispose()
     }
-  }, [s])
+  }, [s, setup])
+  // Switching views must keep the current board connection and sample clock alive.
+  useEffect(() => () => s.dispose(), [s])
   const busy = s.busy
   useLayoutEffect(() => {
     if (!busy) return
@@ -292,6 +318,7 @@ function Live() {
   useEffect(() => {
     if (s.result) root.current?.querySelector('.review')?.scrollIntoView({ block: 'nearest' })
   }, [s.result])
+  if (setup) return <Setup session={s} route={route} />
   return (
     <>
       <header>
@@ -308,6 +335,11 @@ function Live() {
         </nav>
       </header>
       <main ref={root}>
+        {!busy && (
+          <a className="setupLink" href="#setup">
+            <Cable /> Electrode setup <ArrowRight />
+          </a>
+        )}
         <div className="lead">
           <div>
             <div className="eyebrow">OpenBCI · Four-channel EMG</div>

@@ -222,7 +222,7 @@ def studio_url(mode, music=False):
     if music:
         if mode not in ("usb", "native"):
             raise SetupError("Choose USB or native for live music.")
-        return SITE + "/live/?source=ganglion"
+        return SITE + "/live/?source=ganglion#setup"
     return SITE + ("/#openbci" if mode in ("practice", "check") else "/recorder/")
 
 
@@ -268,11 +268,13 @@ async def session(mode, auto_open, music=False):
             try:
                 print("Studio:", url)
                 print("Channel lab:", SITE + "/channels/")
-                print("Ganglion Live:", SITE + ("/live/" if options.synthetic else "/live/?source=ganglion"))
+                print("Ganglion Live:", SITE + "/live/#setup" if options.synthetic else studio_url(mode, True))
                 if options.synthetic:
                     print("Choose Connect bridge to see test traces. In the recorder choose Practice.")
                 elif music:
-                    print("Choose Connect Ganglion. Lower volume, enable sound and calibrate all four voices.")
+                    print("Check the nine electrodes, then connect in the local tab.")
+                    print("Check each channel for six seconds. Rest, gently activate, then release.")
+                    print("Keep the tab visible. Start with the volume low when playing.")
                     print("Save JSON before leaving the tab. Use Train.command with a guided take.")
                 else:
                     print("Choose Connect Ganglion. Select the muscle channel you verified in the GUI.")
@@ -295,7 +297,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", nargs="?", choices=MODES, default="check")
     parser.add_argument("--no-browser", action="store_true", help="Print the local URL without opening it")
-    parser.add_argument("--music", action="store_true", help="Open the local four-channel instrument")
+    parser.add_argument("--music", action="store_true", help="Open electrode setup and the four-channel instrument")
     args = parser.parse_args()
     BoardShim.disable_board_logger()
     logging.getLogger("websockets.server").setLevel(logging.CRITICAL)

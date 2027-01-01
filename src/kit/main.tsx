@@ -8,6 +8,7 @@ import {
   FileText,
   Github,
   CirclePlay,
+  ScanLine,
   LockKeyhole,
   ShieldCheck,
 } from 'lucide-react'
@@ -16,7 +17,7 @@ import '@fontsource-variable/jetbrains-mono/index.css'
 import { ResearchCredit } from '../ui/ResearchCredit'
 import { packagedKit } from '../ui/packagedKit'
 import { SignalFigure } from './SignalFigure'
-import { Terminal } from './Terminal'
+import { Terminal, electrodeSetup } from './Terminal'
 import { Diagnostics } from './Diagnostics'
 import './kit.css'
 
@@ -28,20 +29,23 @@ const live = 'https://' + import.meta.env.PAGES_HOST + '/kit/'
 const files = import.meta.env.DEV ? live : './'
 
 function Intro() {
+  const setup = (
+    <a className={packagedKit ? 'primary' : 'setup-action'} href={electrodeSetup}>
+      <ScanLine size={18} /> Electrode setup <ArrowRight size={16} />
+    </a>
+  )
   return (
     <section className="intro">
       <div>
         <div className="label">OpenBCI · EXG Experiment Bundle</div>
         <h1>Ganglion on Mac</h1>
         <p>
-          Play four notes with four muscle signals, record a performance or collect examples for PyTorch.
-          The Mac kit runs Telepathy Studio locally.
+          Map nine electrodes and test four muscle signals. Play chords, record music and collect
+          examples for PyTorch on your Mac.
         </p>
         <div className="actions">
           {packagedKit ? (
-            <a className="primary" href="../recorder/">
-              Open local recorder <ArrowRight size={18} />
-            </a>
+            setup
           ) : window.isSecureContext ? (
             <a
               className="primary"
@@ -55,9 +59,13 @@ function Intro() {
               <LockKeyhole size={16} /> Open secure kit page
             </a>
           )}
-          <a href="./Ganglion-Mac-Quick-Start.pdf" target="_blank" rel="noreferrer">
-            <FileText size={17} /> View one-page PDF <ArrowUpRight size={15} />
-          </a>
+          {packagedKit ? (
+            <a href="../recorder/">
+              Open local recorder <ArrowRight size={18} />
+            </a>
+          ) : (
+            setup
+          )}
         </div>
         <div className="meta">
           {packagedKit ? (
@@ -108,9 +116,14 @@ function Guide() {
       <section className="guide" aria-labelledby="steps">
         <div className="guide-heading">
           <h2 id="steps">Setup guide</h2>
-          <a href={source + '/blob/claw/Start.command'} target="_blank" rel="noreferrer">
-            <Github size={17} /> Launcher source <ArrowUpRight size={15} />
-          </a>
+          <div className="guide-links">
+            <a href="./Ganglion-Mac-Quick-Start.pdf" target="_blank" rel="noreferrer">
+              <FileText size={17} /> View one-page PDF <ArrowUpRight size={15} />
+            </a>
+            <a href={source + '/blob/claw/Start.command'} target="_blank" rel="noreferrer">
+              <Github size={17} /> Launcher source <ArrowUpRight size={15} />
+            </a>
+          </div>
         </div>
         <ol>
           <li>
@@ -135,18 +148,18 @@ function Guide() {
           </li>
           <li>
             <div className="step">
-              <h3>Verify the muscle signal</h3>
+              <h3>Place nine electrodes</h3>
               <p>
-                Read the{' '}
+                <a href={electrodeSetup}>Open the placement map</a>. Check your revision in the{' '}
                 <a
                   href="https://docs.openbci.com/GettingStarted/Boards/GanglionGS/"
                   target="_blank"
                   rel="noreferrer"
                 >
                   Ganglion guide
-                </a>{' '}
-                for your board revision. Follow one wiring example and use the matching channel and
-                switch positions.
+                </a>
+                . For four muscle inputs, set all four switches up. Connect four +/− pairs, one per
+                muscle, plus the shared bottom D_G lead.
               </p>
               <p>
                 <strong>Use battery power only.</strong> Disconnect electrodes before charging. Stop if
@@ -160,14 +173,7 @@ function Guide() {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  CH1 · Forearm EMG <ArrowUpRight size={15} />
-                </a>
-                <a
-                  href={docs + '04-ExG-Setup.md#exg-measurement-with-ganglion-boards'}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  CH4 · Combined EXG <ArrowUpRight size={15} />
+                  OpenBCI EMG instructions <ArrowUpRight size={15} />
                 </a>
               </div>
               <p>
@@ -183,19 +189,44 @@ function Guide() {
                 >
                   OpenBCI GUI
                 </a>
-                , choose Ganglion (live), the receiver and your board ID. Check that a gentle flex and
-                release change the intended channel. <strong>Quit the GUI</strong> before launching the
-                bridge.
+                , choose Ganglion (live), the receiver and your board ID. Check each channel with a
+                gentle flex and release. <strong>Quit the GUI</strong> before launching the bridge.
               </p>
             </div>
           </li>
           <li>
             <div className="step">
-              <h3>Record two takes</h3>
+              <h3>Test all four channels</h3>
               <p>
-                Keep only your intended board powered on nearby. Run the <strong>USB dongle</strong>{' '}
-                command above for a BLED112, or <strong>Native BLE</strong> for compatible built-in
-                Bluetooth. Confirm with <kbd>y</kbd>. Keep Terminal open.
+                Choose <strong>6 · Ganglion Live</strong> in the launcher. Or select your receiver above,
+                check <strong>Open Ganglion Live</strong> and run the command. Confirm with <kbd>y</kbd>.
+                Keep only the intended board powered on nearby. Leave Terminal open.
+              </p>
+              <p>
+                The live setup opens at <code>127.0.0.1:4173</code> on your Mac. Keep this tab visible.
+              </p>
+            </div>
+            <div className="notes">
+              <p>
+                Connect the board in the local guide. Choose 50 or 60 Hz to match local power. For each
+                six-second check, rest, gently activate one muscle and release for two seconds each. If
+                another trace rises, check the leads and try again.
+              </p>
+              <p>
+                Continue to the instrument in the same tab to use your calibration. Start at low volume.
+                Choose <strong>Single notes</strong> or <strong>With chords</strong> for PyTorch labels.
+                Save your signal JSON before closing the tab. Press <kbd>Control</kbd> + <kbd>C</kbd> in
+                Terminal to release the board.
+              </p>
+            </div>
+          </li>
+          <li>
+            <div className="step">
+              <h3>Optional one-switch study</h3>
+              <p>
+                To compare two takes using one muscle, choose <strong>3 · Ganglion USB</strong> or
+                <strong> 4 · Ganglion native</strong> in the launcher. Confirm with <kbd>y</kbd>. Keep
+                Terminal open.
               </p>
               <p>
                 Use the <strong>local recorder</strong> that opens after the check passes. The kit
@@ -268,12 +299,27 @@ function Help() {
           <summary>How do I play music outside a session?</summary>
           <p>
             For four voices, choose <strong>6 · Ganglion Live</strong> in the Mac launcher and select
-            your receiver. In the local tab, connect, enable sound at low volume and calibrate. Choose a
-            guided take for PyTorch labels. <a href="../live/#connect">See the music setup</a>.
+            your receiver. Run the four signal checks in the local tab, then enable sound at low volume.
+            Choose a guided take for PyTorch labels. <a href={electrodeSetup}>See the music setup</a>.
           </p>
           <p>
             For one-switch play, open Signal settings in the studio. Choose Ganglion, connect the bridge,
             select one muscle channel, calibrate and choose Scan notes.
+          </p>
+        </details>
+        <details>
+          <summary>Can I use the combined EXG example?</summary>
+          <p>
+            OpenBCI’s{' '}
+            <a
+              href={docs + '04-ExG-Setup.md#exg-measurement-with-ganglion-boards'}
+              target="_blank"
+              rel="noreferrer"
+            >
+              CH4 · Combined EXG
+            </a>{' '}
+            example has different wiring and switch positions. Use the four-muscle EMG setup for Ganglion
+            Live.
           </p>
         </details>
       </div>

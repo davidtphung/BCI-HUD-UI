@@ -35,7 +35,7 @@ if [ -z "$mode" ]; then
   echo "3  Ganglion USB       BLED112 dongle on this Mac"
   echo "4  Ganglion native    Built-in Bluetooth on a compatible Mac"
   echo "5  Setup diagnostics  Offline checks, no installation or device access"
-  echo "6  Ganglion Live      Play music and record four channels for PyTorch"
+  echo "6  Ganglion Live      Check 9 electrodes and 4 channels, then play and train"
   echo "Q  Quit"
   while [ -z "$mode" ]; do
     printf 'Choose 1, 2, 3, 4, 5 or 6 [1] '

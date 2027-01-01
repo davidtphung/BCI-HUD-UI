@@ -21,6 +21,10 @@ export function Guide() {
             <b>Check your leads.</b> Use battery power only. Disconnect electrodes before charging. For
             four differential EMG inputs, OpenBCI specifies switches up, four +/− pairs and one shared
             bottom D_G lead. That’s nine leads and nine electrodes.{' '}
+            <a href="#setup">
+              Open placement map <ArrowRight />
+            </a>
+            {' · '}
             <a href={doc} target="_blank" rel="noreferrer">
               OpenBCI guide <ArrowUpRight />
             </a>
@@ -53,8 +57,9 @@ export function Guide() {
           Keep Terminal open.
         </p>
         <p>
-          In the local tab, connect, choose the line frequency and calibrate. Use Control+C in Terminal
-          to release the board after saving.
+          In the local tab, choose Test channels, connect, set the line filter and run all four checks
+          (24 s). Choose Play music to use those settings. The 15 s calibration on the instrument is an
+          alternative. Use Control+C in Terminal to release the board after saving.
         </p>
         <a className="next" href="../kit/">
           {packagedKit ? 'Kit diagnostics' : 'Get the Mac kit'} <ArrowRight />

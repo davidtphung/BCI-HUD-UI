@@ -1,6 +1,6 @@
 # Ganglion Live · record and train on your Mac
 
-[Play the instrument](https://linked.davidtphung.com/live/) · [Mac connection kit](https://linked.davidtphung.com/kit/) · [Board setup](https://github.com/davidtphung/BCI-HUD-UI/blob/claw/bridge/QUICKSTART.md) · [OpenBCI EMG instructions](https://github.com/OpenBCI/Documentation/blob/e168ecdce018c1d2ce7a4fa0c545c8def4776eec/website/docs/GettingStarted/Biosensing-Setups/02-EMG-Setup.md#obtain-emg-data-with-openbci-ganglion-board)
+[Interactive placement guide](https://linked.davidtphung.com/live/#setup) · [Play the instrument](https://linked.davidtphung.com/live/) · [Mac connection kit](https://linked.davidtphung.com/kit/) · [Board setup](https://github.com/davidtphung/BCI-HUD-UI/blob/claw/bridge/QUICKSTART.md) · [OpenBCI EMG instructions](https://github.com/OpenBCI/Documentation/blob/e168ecdce018c1d2ce7a4fa0c545c8def4776eec/website/docs/GettingStarted/Biosensing-Setups/02-EMG-Setup.md#obtain-emg-data-with-openbci-ganglion-board)
 
 This prototype turns **surface muscle signals** into music. Each of the four Ganglion inputs can open its own note. Notes can overlap. You can use the instrument without training a model. This is an experimental interface with no medical or diagnostic function.
 
@@ -15,6 +15,8 @@ Use battery power only. Remove all electrodes before charging. Follow OpenBCI's 
 | CH3 | EXG Channel 2 | 3 | G4 | D |
 | CH4 | EXG Channel 3 | 4 | C5 | F |
 
+The interactive guide shows one example, using your own left and right. Place each pair along the same muscle, clear of joints and tendons. CH1 and CH2 use your left and right forearm flexors. Gently close one hand for the cue. CH3 and CH4 use your left and right biceps. Gently bend one elbow. The illustration shows + toward the shoulder and − toward the hand. Use **Back view** for the shared D_G pad on the bony tip of the left elbow. The diagram adapts the [MakeHuman hm08 body mesh (CC0)](https://github.com/makehumancommunity/makehuman/blob/3c701a8e52f09e69922e8b598d23be2d7dfc49e3/makehuman/data/3dobjs/base.obj).
+
 In OpenBCI GUI, verify that a gentle gesture and release change the intended channel. Check each separately. Close the GUI and keep only your board on nearby. Use the extracted **Telepathy-Ganglion-Mac** folder in Downloads with Python 3.11 or 3.12. Run each command in Terminal. The first install needs internet.
 
 ```sh
@@ -25,12 +27,12 @@ bash Start.command usb --music
 
 The check uses generated samples. For a BLED112 choose the new `/dev/cu.*` port and confirm the board. For compatible built-in Bluetooth use `bash Start.command native --music` instead of the last command. Or run `bash Start.command`, press **6** and choose your receiver. Leave Terminal open.
 
-## 2 · Play
+## 2 · Check the signal and play
 
-In the new **local** tab at `http://127.0.0.1:4173/live/?source=ganglion` choose **Connect Ganglion**. The kit accepts only its own browser origin. Use a trusted Mac. The public practice page cannot reach this packaged bridge. The live monitor requires a verified USB (board 1) or native (board 46) stream with CH1–4 at 200 Hz. It rejects a synthetic BrainFlow board.
+In the new **local** tab at `http://127.0.0.1:4173/live/?source=ganglion#setup` choose **Test channels** and then **Connect Ganglion**. The kit accepts only its own browser origin. Use a trusted Mac. The public practice page cannot reach this packaged bridge. The live monitor requires a verified USB (board 1) or native (board 46) stream with CH1–4 at 200 Hz. It rejects a synthetic BrainFlow board.
 
-1. Choose 50 or 60 Hz to match local power. Lower the Mac volume and enable sound.
-2. Choose **Calibrate · 15s**. Rest for three seconds. Engage each prompted site gently for two seconds and release for one second. Release again before playing.
+1. Choose 50 or 60 Hz to match local power. Select **Test all channels**. Each site takes six seconds. Rest both arms, hold the prompted gesture gently and relax again for two seconds each. A full sequence takes 24 seconds. Inspect the traces and rest, hold and release levels in µV. Retry a missed gesture individually. If you change placement, repeat all four. A response cannot confirm placement, impedance or safety.
+2. After four responses, choose **Play music**. Lower the Mac volume, enable sound and relax before playing. The check carries your calibration into the instrument. Its separate **Calibrate · 15s** action replaces these settings if needed. To collect cues instead, choose **Record for PyTorch** and follow section 3. The check itself records no take.
 3. Play individual gestures or combine them for chords. Change pitches and gates under **Voice settings**. The default detector uses a line notch, bandpass, 100 ms rolling RMS and separate attack and release thresholds. Weak, flat or overlapping inputs stay silent. Check contact and placement, then recalibrate. Avoid pushing harder to force a note.
 4. Press **Esc** to stop and mute. Switching tabs, a dropped packet, a changed board or stale data stops the performance. Save the captured prefix for inspection. Reconnect and recalibrate before another hardware take.
 

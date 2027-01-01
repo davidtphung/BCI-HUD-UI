@@ -1,5 +1,8 @@
 import { useState } from 'react'
 import { Bluetooth, Check, Copy, FlaskConical, SquareTerminal, Usb, Waves } from 'lucide-react'
+import { packagedKit } from '../ui/packagedKit'
+
+export const electrodeSetup = packagedKit ? '../live/?source=ganglion#setup' : '../live/#setup'
 
 const modes = [
   {
@@ -74,7 +77,7 @@ export function Terminal({ index, choose }: { index: number; choose: (i: number)
       {physical && (
         <label className="music-option">
           <input type="checkbox" checked={live} onChange={(e) => setLive(e.target.checked)} />
-          Open Ganglion Live for music and PyTorch recording
+          Open Ganglion Live with electrode setup
         </label>
       )}
       <div className="terminal-code">
@@ -83,14 +86,17 @@ export function Terminal({ index, choose }: { index: number; choose: (i: number)
         </pre>
         <CopyCommand key={value} value={value} />
       </div>
-      <p role="status">{mode.tip}</p>
+      <p role="status">
+        {mode.tip}
+        {physical && live && ' The local tab opens the nine-electrode guide.'}
+      </p>
       <details>
         <summary>Moved the folder or prefer a menu?</summary>
         <p>
           Type <code>cd</code> followed by a space, drag the extracted folder into Terminal, then press
           Return. Run <code>bash Start.command</code> for the menu. Press 1 for the check, 2 to rehearse,
           3 for USB, 4 for native Bluetooth, 5 for <a href="#diagnostics">setup diagnostics</a> or 6 for
-          <a href="../live/"> Ganglion Live</a>.
+          <a href={electrodeSetup}> Ganglion Live</a>.
         </p>
       </details>
     </section>

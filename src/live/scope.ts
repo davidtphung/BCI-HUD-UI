@@ -29,7 +29,7 @@ function context(el: HTMLCanvasElement) {
   ctx.clearRect(0, 0, w, h)
   return { ctx, w, h }
 }
-function drawTrace(session: LiveSession, i: number, el: HTMLCanvasElement) {
+export function drawTrace(session: LiveSession, i: number, el: HTMLCanvasElement) {
   const { ctx, w, h } = context(el)
   const trace = session.history[i]
   const length = Math.min(session.count, 200)

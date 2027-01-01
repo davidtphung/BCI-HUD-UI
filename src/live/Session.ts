@@ -1,3 +1,4 @@
+import { ContactCheck } from './contact'
 import { openBridge } from '../recorder/bridge'
 import type { Sample } from '../recorder/protocol'
 import { Monitor } from './audio'
@@ -29,6 +30,9 @@ export class LiveSession {
   settings: Voice[]
   mode: Mode = 'free'
   scripted = false
+  readonly contact = new ContactCheck()
+  inSetup = false
+  pads: number[] = []
   calibration?: Calibration
   recording?: Capture
   result?: Take
@@ -59,7 +63,7 @@ export class LiveSession {
     return this.source === 'Practice' || this.connection === 'ready'
   }
   get busy() {
-    return !!this.recording || !!this.calibration
+    return !!this.recording || !!this.calibration || this.contact.running
   }
   get unsaved() {
     return !!this.recording || (!!this.result && !this.saved)
@@ -132,8 +136,55 @@ export class LiveSession {
     this.notice = reason
     this.render()
   }
+  setSetup(open: boolean) {
+    if (open === this.inSetup) return
+    if (this.busy) this.stop('Left the active session.')
+    this.silence()
+    this.audio.disable()
+    this.midi.close()
+    this.allowAutoSound = !this.physical
+    this.inSetup = open
+    if (open) this.notice = ''
+    if (!open && this.contact.ready)
+      this.notice = this.physical
+        ? 'Four voices calibrated. Enable sound at low volume and release before playing.'
+        : 'Simulation complete. Use A, S, D and F to play.'
+    this.render()
+  }
+  markPads(next: number[]) {
+    if (
+      !this.inSetup ||
+      this.busy ||
+      (next.length === this.pads.length && next.every((p) => this.pads.includes(p)))
+    )
+      return
+    this.pads = next
+    if (this.contact.results.some(Boolean) || (this.physical && this.ready)) {
+      this.contact.reset()
+      this.resetProfiles()
+      this.notice = 'Placement changed. Check all four channels again.'
+    }
+    this.render()
+  }
+  private resetProfiles() {
+    this.silence()
+    this.instrument.predictor = undefined
+    this.error = this.notice = ''
+    const defaults = voices(!this.physical)
+    this.settings.forEach((v, j) => {
+      v.profile = defaults[j].profile
+      v.threshold = defaults[j].threshold
+    })
+  }
+  testContacts(i?: number) {
+    if (!this.inSetup || this.busy || !this.ready) return
+    this.resetProfiles()
+    this.contact.start(i)
+    this.render()
+  }
   private reset(notch = this.instrument.notch) {
     this.silence()
+    this.contact.reset()
     this.instrument = new Instrument(notch)
     this.history.forEach((a) => a.fill(0))
     this.roll.fill(0)
@@ -161,6 +212,7 @@ export class LiveSession {
   changeNotch(notch: 50 | 60) {
     if (this.busy || this.instrument.notch === notch) return
     this.silence()
+    this.contact.reset()
     this.instrument = new Instrument(notch)
     const defaults = voices(!this.physical)
     this.settings.forEach((s, i) => {
@@ -226,6 +278,7 @@ export class LiveSession {
     if (this.busy || !this.ready) return
     this.silence()
     this.error = this.notice = ''
+    this.contact.reset()
     this.calibration = new Calibration()
     this.render()
   }
@@ -251,6 +304,10 @@ export class LiveSession {
   }
   stop(reason = '') {
     this.silence()
+    if (this.contact.running) {
+      this.contact.stop()
+      this.notice = reason || 'Check stopped. Repeat the unfinished channel.'
+    }
     if (this.calibration) {
       this.calibration = undefined
       this.notice = 'Calibration stopped. The previous settings are unchanged.'
@@ -305,6 +362,9 @@ export class LiveSession {
         const age = this.progress - cue.start
         keys = age >= 45 && age < span - 20 ? cue.target_mask : 0
       }
+      if (this.contact.running) {
+        keys = this.contact.phase === 'hold' ? 1 << this.contact.channel : 0
+      }
       this.input({ t_ms: this.count * 5, received_ms: now, ch: practiceRow(this.count, keys) })
     }
   }
@@ -312,7 +372,7 @@ export class LiveSession {
     const inst = this.instrument
     const previous = inst.mask
     const oldFlat = inst.flatMask
-    const mask = inst.step(row.ch, this.settings, !this.calibration)
+    const mask = inst.step(row.ch, this.settings, !this.calibration && !this.inSetup)
     const index = this.count++ % historyLength
     for (const i of indices) this.history[i][index] = row.ch[i]
     this.roll[index] = mask
@@ -321,7 +381,20 @@ export class LiveSession {
       this.audio.play(mask, this.settings)
       this.midi.play(mask, this.settings)
     }
-    if (this.calibration) {
+    if (this.contact.running) {
+      if (this.contact.add(inst.levels, inst.flatMask)) {
+        update = true
+        if (!this.contact.running) {
+          const profiles = this.contact.profiles
+          if (profiles && this.physical) {
+            this.settings.forEach((v, i) => {
+              v.profile = profiles[i]
+            })
+          }
+          this.silence()
+        }
+      }
+    } else if (this.calibration) {
       const before = this.step?.channel
       const profiles = this.calibration.add(inst.levels)
       if (profiles) {

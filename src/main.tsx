@@ -668,6 +668,9 @@ function App({ sample }: { sample?: StudioSample }) {
             <a href="./kit/">
               Mac connection kit <ArrowUpRight />
             </a>
+            <a href="./live/#setup">
+              Electrode setup <ArrowUpRight />
+            </a>
             <a href="./live/">
               Ganglion Live <ArrowUpRight />
             </a>

@@ -96,6 +96,9 @@ export function GanglionPanel({
         <a href="./kit/">
           Mac connection kit &amp; setup guide <ArrowUpRight size={15} />
         </a>
+        <a href="./live/#setup">
+          Place electrodes and check signals <ArrowUpRight size={15} />
+        </a>
         <a href="./live/">
           Ganglion Live · four-channel music <ArrowUpRight size={15} />
         </a>

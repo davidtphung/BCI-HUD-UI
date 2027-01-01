@@ -45,6 +45,14 @@ try {
   }
   assert.equal(await page.evaluate(() => window.isSecureContext), true)
   assert.equal(await page.locator('meta[name="telepathy-kit"]').count(), local ? 1 : 0)
+  const setup = origin + (local ? '/live/?source=ganglion#setup' : '/live/#setup')
+  for (const label of ['Electrode setup', 'Open the placement map']) {
+    assert.equal(await link(label).evaluate((a: HTMLAnchorElement) => a.href), setup)
+  }
+  await link('Electrode setup').click()
+  await page.waitForURL(setup)
+  await page.goto(kit)
+  await page.getByRole('heading', { name: 'Ganglion on Mac' }).waitFor()
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 860 })
     await page.evaluate(() => document.fonts.ready)
@@ -67,6 +75,9 @@ try {
       const music = page.getByRole('checkbox', { name: /Open Ganglion Live/ })
       await music.check()
       assert.equal(await page.locator('pre code').innerText(), command + ' --music')
+      await button('Copy').click()
+      await button('Copied').waitFor()
+      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), command + ' --music')
       await music.uncheck()
     }
   }
@@ -74,6 +85,7 @@ try {
     await question.click()
     assert.ok(await question.evaluate((el) => el.parentElement?.hasAttribute('open')))
   }
+  assert.equal(await link('See the music setup').evaluate((a: HTMLAnchorElement) => a.href), setup)
   assert.equal(downloads, 0)
   assert.equal(archiveRequests, 0)
   assert.equal(sockets, 0)

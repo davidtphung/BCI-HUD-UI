@@ -74,15 +74,15 @@ bash Start.command</pre>
 </div></section>
 <section><i>02</i><div>
  <h2>Verify the muscle signal in OpenBCI GUI</h2>
- <p>Use battery power only. Disconnect electrodes before charging. Check your <a href="https://docs.openbci.com/GettingStarted/Boards/GanglionGS/">board revision</a> and follow the OpenBCI EMG setup.</p>
+ <p>Use battery power only. Disconnect electrodes before charging. Check your <a href="https://docs.openbci.com/GettingStarted/Boards/GanglionGS/">board revision</a> and preview the <a href="https://linked.davidtphung.com/live/#setup">nine-electrode map</a> before powering on.</p>
  <div class="ports"><p><b>CH1 · One muscle</b>For a first test, follow the <a href="${docs}02-EMG-Setup.md#obtain-emg-data-with-openbci-ganglion-board">forearm EMG guide</a> for the channel 1 pair and D_G.</p>
- <p><b>CH1–4 · Four muscles</b>Use switches up, four +/− pairs and one bottom D_G. Nine leads and nine electrodes.</p></div>
- <p>In <a href="https://github.com/OpenBCI/OpenBCI_GUI/releases">OpenBCI GUI</a>, select <b>Ganglion (live)</b>, your receiver and board ID. Stream data. Check for a change on a gentle flex and release. <b>Quit the GUI.</b></p>
+ <p><b>CH1–4 · Four muscles</b>Switches up. Use one +/− pair per muscle and one shared bottom D_G. Nine electrodes in all.</p></div>
+ <p>In <a href="https://github.com/OpenBCI/OpenBCI_GUI/releases">OpenBCI GUI</a>, select <b>Ganglion (live)</b>, your receiver and board ID. Check each input with a gentle flex and release. <b>Quit the GUI.</b> Stop if uncomfortable.</p>
 </div></section>
 <section><i>03</i><div>
- <h2>Play and record in Ganglion Live</h2>
- <p>Run <code>bash Start.command</code> again. Choose <b>6</b>. Select your BLED112 and its new <code>/dev/cu.*</code> port or compatible built-in Bluetooth. Confirm with <b>y</b>. Keep Terminal open. Modes 3 and 4 open the one-switch study.</p>
- <p style="margin-top:7px">In the local tab, click <b>Connect Ganglion</b>. Set 50 or 60 Hz, enable sound quietly and calibrate for 15 seconds. Stop if uncomfortable. Record <b>Single notes</b> for 48 seconds. Save JSON and copy the <a href="https://linked.davidtphung.com/live/#train">training command</a> under the take.</p>
+ <h2>Check all four channels in Ganglion Live</h2>
+ <p>Run <code>bash Start.command</code> and choose <b>6</b>. Pick the BLED112 and its new <code>/dev/cu.*</code> port or compatible native Bluetooth. Confirm with <b>y</b>. Keep Terminal open.</p>
+ <p style="margin-top:7px">In the local guide, connect and set 50 or 60 Hz. Give each channel six seconds. Rest for two, gently activate for two, then release for two. Continue in the same tab to play at low volume. For PyTorch, record <b>Single notes</b> for 48 seconds, save JSON and copy the <a href="https://linked.davidtphung.com/live/#train">training command</a> under the take.</p>
  <p class="footnote"><b>Finish safely.</b> Raw JSON contains private signals. Save only what you need. Press Control+C in Terminal to release the board. For nonclinical use.</p>
 </div></section>
 <footer><b>NLT143 RESEARCH</b><span><a href="https://github.com/davidtphung/BCI-HUD-UI">GitHub</a><a href="https://linked.davidtphung.com/recorder/#signal-check">Try with Practice</a><a href="https://github.com/brainflow-dev/brainflow/tree/5.19.0">BrainFlow</a><a href="https://linked.davidtphung.com/case-study/#session">Case study</a></span></footer>

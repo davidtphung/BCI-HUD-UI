@@ -4,9 +4,11 @@ Use the **four-channel OpenBCI Ganglion** from your EXG Experiment Bundle. This 
 
 ## Play four voices and train on Mac
 
-Read **Play and train.txt** in the extracted kit. Verify each channel in OpenBCI GUI as described below and quit the GUI. Use a battery-powered board and disconnect electrodes before charging. OpenBCI’s four-muscle EMG setup needs four differential pairs plus the shared bottom D_G (nine leads and electrodes).
+1. Open [Electrode setup](https://linked.davidtphung.com/live/#setup) to preview the map before powering the board. Use battery power only. Disconnect electrodes before charging. For [four-muscle EMG](https://github.com/OpenBCI/Documentation/blob/e168ecdce018c1d2ce7a4fa0c545c8def4776eec/website/docs/GettingStarted/Biosensing-Setups/02-EMG-Setup.md#obtain-emg-data-with-openbci-ganglion-board), set the four switches up and use nine leads and nine electrodes. Each muscle gets a pair on the same numbered +/− inputs. The ninth electrode uses the shared bottom D_G pin. Check all four inputs separately in OpenBCI GUI and quit the GUI.
 
-From the extracted kit folder run `bash Start.command check`, then `bash Start.command usb --music` for the BLED112 or `bash Start.command native --music` for compatible built-in Bluetooth. Or choose **6** from the launcher. Keep Terminal open. In the local tab, choose **Connect Ganglion**, enable sound at low volume, set 50/60 Hz and calibrate for 15 seconds. Play individual notes or chords. Escape stops and mutes.
+2. From the extracted kit folder run `bash Start.command check`, then `bash Start.command usb --music` for the BLED112 or `bash Start.command native --music` for compatible built-in Bluetooth. Or choose **6** from the launcher. Keep Terminal open.
+3. Use the [local setup tab](http://127.0.0.1:4173/live/?source=ganglion#setup) on the same Mac. Connect the Ganglion there and select the local line frequency (50 or 60 Hz). Keep the tab visible. Run one six-second check for each channel. Rest for two seconds, gently activate only the prompted muscle for two seconds, then release for two seconds. Stop if uncomfortable. If the wrong trace rises or a channel stays flat, recheck the leads before retrying. These checks measure how distinct the signals are. They cannot confirm the physical placement.
+4. Continue in the same tab after checking all four channels. The calibration carries over to the instrument. Enable sound at low volume and try a single note before playing chords. Escape stops and mutes. Repeat the checks after changing leads or reconnecting. The instrument also has a separate 15-second calibration option.
 
 Choose **Free play** for music, or **Single notes** or **With chords** to collect training cues. Review missed trials and save the private signal JSON. Use the command under your take in a second Terminal in the kit folder. `bash Train.command "take.json"` trains on a complete guided take. Use `--prepare-only` to prepare unlabeled signals and `--practice` for generated takes. No signal upload is needed. Save before closing the tab and press Control+C in the first Terminal to release the board.
 
@@ -40,7 +42,7 @@ If the path differs, type `cd ` with a trailing space, drag the extracted folder
 | **3 · Ganglion USB** | For the Ganglion BLED112 receiver. Select the matching serial port, then confirm before opening a board. |
 | **4 · Ganglion native** | Uses built-in Bluetooth on a compatible Mac. Only grant Bluetooth permission to a trusted terminal. The BLED112 path is OpenBCI’s documented starting point. |
 | **5 · Setup diagnostics** | Checks the local setup offline. It opens no board, sends no data and installs nothing. See below for the meaning of each result. |
-| **6 · Ganglion Live** | Select a receiver to play and record four independent voices. The equivalent commands use USB or native with `--music`. |
+| **6 · Ganglion Live** | Select a receiver to open the nine-electrode map, test all four inputs, then play music and collect training examples. The equivalent commands use USB or native with `--music`. |
 
 To restart, run `bash Start.command` again. Direct modes are `check`, `practice`, `usb`, `native` and `doctor`, for example `bash Start.command usb`. Add `--no-browser` to leave browser navigation to you. Press Return at the menu for the software check or Q to quit. No hardware session starts without a confirmation.
 

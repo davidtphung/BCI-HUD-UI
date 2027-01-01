@@ -271,8 +271,9 @@ class LauncherTests(unittest.TestCase):
                            self.launch(mode, '--music', '--no-browser')]:
                 self.assertEqual(result.returncode, 0)
                 self.assertIn(f'Selected kit {mode} --music --no-browser', result.stdout)
-            self.assertEqual(kit.studio_url(mode, True), kit.SITE + '/live/?source=ganglion')
+            self.assertEqual(kit.studio_url(mode, True), kit.SITE + '/live/?source=ganglion#setup')
             self.assertEqual(kit.studio_url(mode), kit.SITE + '/recorder/')
+        self.assertEqual(kit.studio_url('practice'), kit.SITE + '/#openbci')
         self.assertEqual(self.launch('practice', '--music').returncode, 2)
         with self.assertRaises(kit.SetupError):
             kit.studio_url('practice', True)
