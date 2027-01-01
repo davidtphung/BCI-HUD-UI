@@ -29,6 +29,9 @@ try {
     'preview/?file=studio',
   ]
   for (const path of routes) {
+    // A fragment change on /live/ reuses the document and has no TLS response.
+    // Load every route as a fresh document so each certificate is checked.
+    await page.goto('about:blank')
     const response = await page.goto(root + path)
     assert.equal(response.status(), 200)
     if (path.includes('#')) await page.locator('#' + path.split('#')[1]).waitFor({ timeout: 12000 })
