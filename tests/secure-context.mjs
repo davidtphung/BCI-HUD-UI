@@ -19,6 +19,7 @@ try {
     'kit/#diagnostics',
     'datasets/',
     'channels/#pytorch',
+    'live/#setup',
     'live/#train',
     'usability/',
     'videos/',
@@ -31,6 +32,13 @@ try {
     const response = await page.goto(root + path)
     assert.equal(response.status(), 200)
     if (path.includes('#')) await page.locator('#' + path.split('#')[1]).waitFor({ timeout: 12000 })
+    if (path === 'live/#setup') {
+      await page.getByRole('button', { name: 'Test channels' }).waitFor()
+      assert.equal(await page.locator('.map-target').count(), 5)
+      await page.waitForFunction(() => Array.from(document.images).every(i => i.complete && i.naturalWidth > 0))
+      await page.getByRole('button', { name: 'Back view' }).click()
+      await page.locator('.map-target[href="#ground"]').waitFor()
+    }
     if (path === 'channels/#pytorch') {
       const release = page.getByRole('link', { name: 'Dataset bundle', exact: true })
       assert.equal(
@@ -46,7 +54,7 @@ try {
   }
   assert.deepEqual(failures, [])
   console.log(
-    '::notice title=Secure context::All 13 routes including Ganglion Live, the channel lab, datasets, signal check and diagnostics opened with valid TLS, secure context and no mixed content.',
+    '::notice title=Secure context::All 14 routes including the electrode map, Ganglion Live, the channel lab, datasets, signal check and diagnostics opened with valid TLS, secure context and no mixed content.',
   )
   const links = {
     'portfolio.pdf': 'preview/?file=portfolio',

@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 env:
-  EXPECTED_SHA256: 2b4a85e50ff7c2ffce1ee71347f88db9ceb403f59f6459ae3e1bebb8dddadf06
+  EXPECTED_SHA256: 70755a696713bf765ae457d0107d1e299ef386436208059989a8077e164a5d95
 jobs:
   first-visit:
     runs-on: ubuntu-latest
@@ -31,14 +31,14 @@ jobs:
         run: node tests/live-https.mjs
   studio-bridge:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - uses: actions/checkout@v6
         with:
-          ref: 28ed30dac180f365030c681adf49a79aad6f7c5d
+          ref: 34ff0d3c605c1f1d50a9f57f7c2687a61a41568d
           path: release
           sparse-checkout: |
             analysis/live
@@ -100,7 +100,7 @@ jobs:
             console.log('::notice title=Offline viewer::Opened both Mac ZIP viewers directly with networking disabled. CH3 flat lead, filtered traces and timing verified. Preset switch, nine checks and playback passed.')
           } finally {await browser.close()}
           JS
-          for test in live channels datasets kit-experience signal-check stream-guard; do
+          for test in setup live channels datasets kit-experience signal-check stream-guard; do
             ../node_modules/.bin/tsx "tests/$test-browser.ts" 2>&1 | tee "$RUNNER_TEMP/$test.log" || {
               echo "::error title=$test::$(tail -18 "$RUNNER_TEMP/$test.log" | tr '\n' ' ')"
               exit 1
@@ -146,7 +146,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: 28ed30dac180f365030c681adf49a79aad6f7c5d
+          ref: 34ff0d3c605c1f1d50a9f57f7c2687a61a41568d
           sparse-checkout: |
             analysis/live
             bridge
